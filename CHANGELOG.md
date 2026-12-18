@@ -16,6 +16,7 @@ and [Semantic Versioning](https://semver.org/).
 - Place transport and speed controls beside the mode tabs, move status and narration below the scene and remove the theme switch.
 - Project interlocking walnut boards and a diamond weave onto the slab, joining the runner inlays along the existing 26 edges.
 - Cache both wall orientations with diamond folds, channel tufting, brass skirting, capped rails and an upper-left sheen.
+- Set numbered doors, distinct delivery plaques, a concierge, lift and charging bay around a glazed marble atrium with a brass chandelier and seven curated props.
 
 ## [1.0.0] - 2026-12-18
 
