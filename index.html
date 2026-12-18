@@ -88,6 +88,22 @@ progress{width:100%;display:block;height:6px;accent-color:var(--ink)}
 #facts div+div{padding-left:32px;border-left:1px solid var(--line)}
 #facts dd{font-size:clamp(2rem,3.8vw,3.5rem);line-height:1}
 
+.story{padding:var(--section) 0}
+.story::before{content:"";display:block;margin:0 auto 48px;width:1px;height:96px;background:var(--line)}
+blockquote{max-width:19ch;margin:auto auto 96px;text-align:center;text-wrap:balance}
+#principles article,.mode{grid-column:span 4}
+#principles article{padding-top:24px;border-top:1px solid var(--line)}
+#principles span{margin-right:16px;vertical-align:middle;font-family:var(--body)}
+#principles p,.mode p{margin-top:16px;font-weight:400;color:var(--ink-2)}
+#modes{padding-bottom:var(--section)}
+#modes h2{margin-bottom:40px}
+.mode{border:1px solid var(--line);border-radius:2px;padding:32px;display:flex;flex-direction:column;align-items:start;transition:background .2s}
+.mode:hover,.mode:focus-visible{background:white;color:var(--ink)}
+.mode svg:first-child{margin-bottom:64px;transition:transform .45s var(--motion)}
+.mode:is(:hover,:focus-visible)>svg{transform:rotate(12deg)}
+.mode p{margin-bottom:40px;max-width:36ch}
+.mode .cta{margin-top:auto}
+
 </style>
   </head>
   <body>
@@ -412,6 +428,30 @@ const repository='https://github.com/AbidQayyumBaharuddin/Indoor-Delivery-Robot-
     <dl class="grid" id="facts"></dl>
   </section>
 
+<section class="story" aria-label="How the robot learns">
+  <blockquote>A robot that finds the shortest route from <em>reward</em> alone.</blockquote>
+  <div class="grid" id="principles"></div>
+</section>
+<section id="modes" aria-labelledby="modeTitle">
+  <h2 id="modeTitle">Three <em>modes</em></h2>
+  <div class="grid">
+    <a class="mode" href="#simulator" data-mode="replay">
+      <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><rect width="56" height="56" x="4" y="4"/></svg>
+      <h3>Learning Replay</h3><p>Watch the robot learn, checkpoint by checkpoint. Inspect every decision.</p>
+      <span class="cta">Watch training</span>
+    </a>
+    <a class="mode" href="#simulator" data-mode="demo">
+      <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31"/></svg>
+      <h3>Greedy Policy Demo</h3><p>Compare the trained policy with the optimal one under identical conditions.</p>
+      <span class="cta">Compare policies</span>
+    </a>
+    <a class="mode" href="#simulator" data-mode="td">
+      <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3 64 60H0Z"/></svg>
+      <h3>TD Example</h3><p>Trace the reward back three moves in the worked example at Junction J.</p>
+      <span class="cta">Work through it</span>
+    </a>
+  </div>
+</section>
       <header>
         <div class="row">
           <div class="logo" data-icon="robot"></div>
@@ -560,6 +600,12 @@ for(let i=0;i<4;i++){
 }
 document.getElementById('facts').innerHTML=[[nodes.length,'Nodes'],[states.length,'States'],[actions.length,'Actions'],[C.episodes,'Training episodes']].map(([n,k])=>`<div><dt class="overline">${k}</dt><dd class="display">${n.toLocaleString('en-US')}</dd></div>`).join('');
 document.querySelectorAll('.cta').forEach(el=>el.insertAdjacentHTML('beforeend',arrow));
+document.getElementById('principles').innerHTML=[
+ ['Observe and choose','The robot reads its location, battery, parcel and destination. It explores with probability ε and otherwise picks a move with the highest known value.'],
+ ['Act and be rewarded',`A move succeeds with probability ${C.success}, then drains one level with probability ${C.drain}. Each step costs ${C.stepCost}. Waiting costs ${C.stepCost+C.waitExtra} in total. Depletion adds ${C.depletion} and delivery adds +${C.DELIVERY_REWARD}.`],
+ ['Update and improve',`Each step shifts Q(s, a) toward the reward plus the discounted best value of the next state. Training repeats for ${C.episodes.toLocaleString('en-US')} episodes.`]
+].map(([title,text],i)=>`<article><h3><span class="overline">0${i+1}</span>${title}</h3><p>${text}</p></article>`).join('');
+for(const link of document.querySelectorAll('[data-mode]'))link.onclick=()=>switchMode(link.dataset.mode);
 // Renderer. World coordinates use a 2:1 dimetric projection. Cache the lit floor.
       const $ = (id) => document.getElementById(id),
         canvas = $('world'),

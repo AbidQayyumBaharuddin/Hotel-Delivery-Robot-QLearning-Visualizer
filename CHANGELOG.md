@@ -12,6 +12,7 @@ and [Semantic Versioning](https://semver.org/).
 - Updated setup instructions for private iterations and removed the live demo, public download and external badge links.
 - Define neutral interface tokens, Fontshare stacks, a single event colour and three scene fabrics outside the simulation engine.
 - Add the sticky navigation, selectable five-layer title, simulator shortcut and model-derived statistics.
+- Connect the three geometric mode cards to the existing player and source the probabilities, rewards and training length from CONFIG.
 
 ## [1.0.0] - 2026-12-18
 
