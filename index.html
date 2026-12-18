@@ -1813,8 +1813,9 @@
         box(M - 0.05, m, 0.05, L, 0, 9, '#ffe9b7', '#885236', '#593622');
         // Parcel shelving and a low counter, set into the space beside B3.
         local(
-          ...P(0.48, 2),
+          ...P(0.48, 1.94),
           () => {
+            g.scale(0.88, 0.9);
             glow(0, 0, 64, '#43233099', 0.43);
             rect(-35, -68, 70, 68, '#5a4940', 1, '#e4c593', 3);
             for (let y of [-3, -25, -47]) {
@@ -1861,9 +1862,9 @@
           [-0.37, -0.28, 1.18],
           [4.42, -0.33, 1.25],
           [4.4, 3.53, 1],
-          [0.49, 4.29, 0.9],
-          [1.51, 0.35, 0.9],
-          [2.49, 4.32, 1.02],
+          [0.51, 4.10, 0.74],
+          [1.51, 0.14, 0.75],
+          [2.51, 4.14, 0.8],
           [-0.37, 2.53, 0.86],
           [4.4, 1.8, 1],
           [0.48, 1.42, 0.7],
@@ -2000,8 +2001,9 @@
         door(3, -0.63, 204, false, drop[0]);
         door(4, 4.63, 209, true, drop[1]);
         local(
-          ...P(3.52, 1.81),
+          ...P(3.52, 2.03),
           () => {
+            g.scale(0.76, 0.79);
             const steel = grad(-37, 0, 37, 0, '#535968', '#e2edf3', '#7c909e', '#f6ffff', '#687584');
             rect(-40, -79, 80, 79, steel, 3, '#384459', 2);
             rect(-32, -63, 64, 63, '#141c2b');
@@ -2036,7 +2038,7 @@
         tag('Room 209', 621, 619, colors[1], 17);
         tag('D / DOCK', 109, 376, '#79dcff');
         tag('STORE', 372, 165, '#ffdb92');
-        tag('LIFT', 760, 329, '#e1f4ff', 14);
+        tag('LIFT', 722, 362, '#e1f4ff', 14);
       }
       function pose(from, ev, u, heading, time, ghost = false) {
         const { node, b, h, d } = from;
@@ -2064,9 +2066,12 @@
           o?.b === 3 ? 1 - v : 1,
           stop,
         );
-        if (!ghost && a === 4 && v < 1)
+        if (!ghost && a === 4 && u > 0 && v < 1)
           parcel(mix(400, x, v), mix(210, y - 67, v) - Math.sin(v * Math.PI) * 54, d);
-        if (!ghost && a === 5 && v > 0 && v < 1) parcel(x, mix(y - 67, y + (d ? 38 : -87), v), d);
+        if (!ghost && a === 5 && u > 0 && v < 1) {
+          const [doorX, doorY] = d ? P(4, 4.63, -26) : P(3, -0.63, 32);
+          parcel(mix(x, doorX, v), mix(y - 67, doorY, v), d);
+        }
         if (stop && !ghost) {
           const [xx, yy] = xy(nodes[node.to[a]]);
           obstacle((X + xx) / 2, (Y + yy) / 2, ev.kind, u);
@@ -2317,7 +2322,7 @@
         const result =
           a >= 4 ? 'No dice' : o.moved ? (o.drain ? 'Moved · drain' : 'Moved · steady') : 'Blocked';
         const brief = [
-          'State ' + s + ' / 287',
+          'State ' + s + ' / ' + (states.length - 1),
           '★ ' + actions[marked],
           choice,
           actions[a],
@@ -2684,6 +2689,7 @@
           g.restore();
         }
       }
+      let lastPaint = -Infinity;
       let last = 0,
         forward = false,
         seekTime = 0;
@@ -2714,11 +2720,13 @@
               for (let i = 0; i < 8 && playing; i++) advance(true);
             } else if (elapsed >= durations[phase]) advance();
           }
-          if (!turbo || (!playing && !forward))
+          if ((!turbo || (!playing && !forward)) && (playing || now - lastPaint > 42)) {
+            lastPaint = now;
             paint(
               reduce.matches ? 0 : now,
               playing ? clamp(elapsed / durations[phase]) : (pausedAt ?? 1),
             );
+          }
         }
         requestAnimationFrame(frame);
       }
@@ -2761,6 +2769,7 @@
         testing?.terminate();
         data = null;
         playback(false);
+        $('tools').inert = true;
         $('app').hidden = true;
         $('training').hidden = false;
         $('progress').max = C.episodes;
@@ -2770,6 +2779,7 @@
         };
         progress(0);
         trainer = worker('train', [seed], progress, (result) => {
+          $('tools').inert = false;
           data = result;
           optimal = solve(pDrain);
           $('training').hidden = true;
@@ -2780,6 +2790,7 @@
       $('seed').onchange = load;
 
       // Replay analytics. Prefix sums provide exact trailing windows, including early partial ones.
+      let rewardSpan = 80;
       let sums,
         hoverAt = 0,
         heatRows = [],
@@ -3011,7 +3022,7 @@
           const top = 29 + k * 143,
             base = top + 102,
             accent = color(k ? 'violet' : 'accent');
-          const Y = (v) => base - 102 * (k ? v : (v + 80) / 80);
+          const Y = (v) => base - 102 * (k ? v : (v + rewardSpan) / rewardSpan);
           txt(k ? 'Delivery success' : 'Total reward', L, top - 15, 'text', 'left');
           for (let i = 0; i <= 4; i++) {
             const y = base - i * 25.5;
@@ -3022,7 +3033,7 @@
               ],
               color('line'),
             );
-            txt(k ? i * 25 + '%' : (i - 4) * 20, L - 9, y, 'dim', 'right');
+            txt(k ? i * 25 + '%' : ((i - 4) * rewardSpan) / 4, L - 9, y, 'dim', 'right');
             if (i % 2 === 0) txt(f(i / 4, 1), R + 9, y, 'gold', 'left');
           }
           const pts = [];
@@ -3118,6 +3129,11 @@
           for (let i = 1; i < h.length; i++) sum[i] += sum[i - 1];
           return sum;
         });
+        // Include atypical first episodes in the chart without clipping the cursor.
+        rewardSpan = 80;
+        for (let e = 1; e <= C.episodes; e++) {
+          rewardSpan = Math.max(rewardSpan, Math.ceil(-mean(0, e) / 20) * 20);
+        }
         $('modeControls').innerHTML =
           '<div class="controls"><label>Checkpoint <select id="checkpoint">' +
           Object.keys(data.snapshots)
@@ -3140,6 +3156,9 @@
           inspector() +
           '</div>';
         $('scrub').value = ep;
+        if (!data.snapshots[ep]) {
+          $('checkpoint').insertAdjacentHTML('beforeend', '<option data-custom value="' + ep + '">' + fmt(ep) + '</option>');
+        }
         $('checkpoint').value = ep;
         function seek(v) {
           ep = +v;
