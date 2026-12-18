@@ -770,9 +770,76 @@ function context(c){
  const ctx=c.getContext('2d');ctx.setTransform(c.width/1080,0,0,c.height/700,0,22*c.height/700);
  ctx.lineCap=ctx.lineJoin='round';return ctx;
 }
+// A button sits at every capitonné seam intersection. Cache each direction of the pile.
+function upholstery(channels,left){
+ return layer(510,100,()=>{
+   rect(0,0,510,100,velvet);
+   if(channels){
+     const w=D*.2;
+     for(let x=0;x<510;x+=w){
+       rect(x,0,w+.2,100,grad(x,0,x+w,0,crease,crest,velvet,velvet,crease));
+       rect(x+1,0,.8,100,'#09040355');
+     }
+   } else {
+     const pitch=D*.25,w=pitch/2,h=15;
+     for(let j=-1;j<=8;j++)for(let i=-1;i<=22;i++){
+       const x=i*pitch+(j%2)*w,y=j*h+4;
+       local(x,y,()=>{
+         const tuft=g.createRadialGradient(-3,-5,1,0,0,15);
+         tuft.addColorStop(0,crest);tuft.addColorStop(.48,velvet);tuft.addColorStop(1,crease);
+         path([[0,-h],[w,0],[0,h],[-w,0]],tuft,crease,.9);
+         path([[-w+1,.2],[0,-h+1],[w-.6,0]],null,'#fff3cb25',.75);
+         for(const a of [-1,1])for(const b of [-1,1]){
+            path([[a*w,0],[a*(w-4),b*3],[a*(w-5),b*6]],null,'#12030860',.85);
+            path([[0,b*h],[a*2,b*10],[a*6,b*7]],null,'#10020666',.8);
+         }
+       });
+     }
+     for(let j=0;j<=7;j++)for(let i=0;i<=22;i++){
+       const x=i*pitch+(j%2)*w,y=j*h+4;
+       oval(x+.5,y+1,2.3,2.4,'#11080a88');
+       oval(x,y,1.75,1.85,velvet,brass,.75);
+       oval(x-.55,y-.75,.75,.55,highlight);
+     }
+   }
+   rect(0,0,510,100,grad(0,25,480,120,'#ffe9cd02','#ffe9cd12','#ffe9cd00','#13040725'));
+   if(!left)rect(0,0,510,100,'#10050725');
+   rect(0,86,510,14,grad(0,86,0,100,'#0e050300','#0e050385'));
+ },3);
+}
+const fabric=[false,true].map(channels=>[upholstery(channels,false),upholstery(channels,true)]);
+function panelFabric(x,y,w,h,channel=false,left=false){
+ const sheet=fabric[+channel][+left];
+ g.drawImage(sheet,0,(100-h)*3,w*3,h*3,x,y,w,h);
+}
+function trim(x,y,w,h=3){
+ rect(x,y,w,h,grad(x,y,x,y+h,highlight,brass,shadow));
+}
+function walls(){
+ const width=L*D;
+ for(const side of [-1,1]){
+   local(...P(m,m),()=>{
+     const x=side===1?0:-width;
+     panelFabric(x,-H,width,H,false,side<0);
+     for(const z of [0,24,H-3])trim(x,-z-3,width);
+     for(const end of [x,x+width-3])rect(end,-H,3,H,brass);
+   },side*.5);
+   const start=side===1?P(m,M):P(M,m);
+   local(...start,()=>{
+     const x=side===1?0:-width;
+     panelFabric(x,-23,width,23,true,side===1);
+     trim(x,-24,width,3);trim(x,-2,width,2);
+     for(const end of [x,x+width-2])rect(end,-24,2,24,highlight);
+   },side*.5);
+ }
+ const crown=[P(m,M,H),P(m,m,H),P(M,m,H)];
+ path(crown,null,shadow,5);
+ path(crown.map(([x,y])=>[x,y-1]),null,highlight,3);
+ path([P(m,M,24),P(M,M,24),P(M,m,24)],null,highlight,2);
+}
 function buildFloor(){
  g=context(bg);rect(0,-22,1080,700,S.backdrop);
- slab();
+ slab();walls();
  g=context(canvas);
 }
 

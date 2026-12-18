@@ -15,6 +15,7 @@ and [Semantic Versioning](https://semver.org/).
 - Connect the three geometric mode cards to the existing player and source the probabilities, rewards and training length from CONFIG.
 - Place transport and speed controls beside the mode tabs, move status and narration below the scene and remove the theme switch.
 - Project interlocking walnut boards and a diamond weave onto the slab, joining the runner inlays along the existing 26 edges.
+- Cache both wall orientations with diamond folds, channel tufting, brass skirting, capped rails and an upper-left sheen.
 
 ## [1.0.0] - 2026-12-18
 
