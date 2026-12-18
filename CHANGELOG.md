@@ -21,6 +21,7 @@ and [Semantic Versioning](https://semver.org/).
 - Give the active phase an inverted heading, draw thresholds and samples on a shared scale and expose state changes to screen readers.
 - Cache monochrome SVG curves and connect the accessible cursor, success gauge and epsilon dial to replay. Benchmark each policy with the same seeded draws.
 - Link the formula, pseudocode, references and MIT attribution to the live demonstration. Keep the test drain independent of training replay.
+- Respect reduced motion, provide keyboard chart seeking and rotation, and support narrow screens and blocked fonts. Test the single theme and retain the original engine suite.
 
 ## [1.0.0] - 2026-12-18
 
