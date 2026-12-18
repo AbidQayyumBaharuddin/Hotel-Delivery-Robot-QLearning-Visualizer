@@ -13,6 +13,7 @@ and [Semantic Versioning](https://semver.org/).
 - Define neutral interface tokens, Fontshare stacks, a single event colour and three scene fabrics outside the simulation engine.
 - Add the sticky navigation, selectable five-layer title, simulator shortcut and model-derived statistics.
 - Connect the three geometric mode cards to the existing player and source the probabilities, rewards and training length from CONFIG.
+- Place transport and speed controls beside the mode tabs, move status and narration below the scene and remove the theme switch.
 
 ## [1.0.0] - 2026-12-18
 

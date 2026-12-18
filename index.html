@@ -104,6 +104,64 @@ blockquote{max-width:19ch;margin:auto auto 96px;text-align:center;text-wrap:bala
 .mode p{margin-bottom:40px;max-width:36ch}
 .mode .cta{margin-top:auto}
 
+#simulator:focus{outline:0}
+.simhead{gap:16px;margin-bottom:32px}
+.simhead .tabs,.simhead .tools{gap:12px}
+.simhead .tools button{padding:8px 14px}
+#play{min-width:84px}
+.tabs button,.tabs button[aria-pressed],#speed,.plain{
+  background:none;border:0;border-radius:0;border-bottom:2px solid transparent;color:var(--ink-2);font-size:.875rem;padding:8px 0;line-height:1.2
+}
+.tabs button[aria-pressed=true],#speed,.tabs button:hover,.plain:hover{border-color:var(--ink);color:var(--ink)}
+.sim,.wide{grid-column:span 8}
+.trace,.narrow{grid-column:span 4}
+.stage{position:relative;background:#ececec;border:1px solid var(--line);border-radius:2px;padding:16px;isolation:isolate}
+.level{position:absolute;left:20px;top:20px;font-family:var(--display)}
+#world{display:block;width:100%;height:auto;aspect-ratio:1080/700}
+.viewTools{position:absolute;top:12px;right:16px;display:flex;gap:8px}
+.viewTools button{width:36px;min-height:36px;padding:0;font-size:20px;border-color:var(--line)}
+.tools,.stageTools{gap:8px}
+.stageTools button,.controls button,#follow{font-size:.8125rem;min-height:34px;padding:6px 12px}
+.stageTools button:last-child{margin-left:auto}
+#legend{position:absolute;right:16px;bottom:64px;padding:8px;background:var(--surface);border:1px solid var(--line);font-size:.75rem}
+.scale{display:inline-flex;width:60px;height:8px;margin-inline:4px}
+.scale i{flex:1;background:var(--ink)}
+#summary{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--surface);width:min(92%,440px);border-color:var(--line-strong);text-align:center}
+#summary p{margin-block:16px}
+.route{font-size:.875rem;max-height:120px;overflow:auto;margin:8px 0 24px;color:var(--ink-2)}
+.route strong{background:var(--ink);color:var(--bg);padding-inline:4px}
+.hud,.stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:20px 0;border-bottom:1px solid var(--line)}
+.hud>div,.stats>div{padding-inline:16px 4px;border-left:1px solid var(--line)}
+.hud>div:first-child,.stats>div:first-child{border:0;padding:0}
+.hud small,.stats small{display:block}
+.hud b,.stats b{display:block;font:700 clamp(1.125rem,1.7vw,1.5rem)/1 var(--display);letter-spacing:-.035em;margin-top:8px}
+.caption{max-width:none;height:80px;display:flex;align-items:center;font-size:1.125rem;line-height:1.35}
+.controls{border-top:1px solid var(--line);padding:16px 0;gap:12px}
+.controls label:has(input[type=range]){flex:1}
+#scrub,#drain{flex:1}
+.controls svg,#play svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5}
+.trace .heading{min-height:52px;padding-bottom:16px}
+.trace .scroll{max-height:280px}
+#log summary,.disclose summary{display:flex;align-items:center;gap:8px}
+summary::-webkit-details-marker{display:none}
+#log summary:after,.disclose summary:after{content:'+';margin-left:auto;font-size:1.25rem}
+details[open]>summary:after{content:'−'}
+#guide{color:var(--ink);padding:32px;max-width:min(90vw,520px);background:var(--surface)}
+#guide::backdrop{background:#1116}
+#guide dt{font-weight:700;margin-top:16px}
+#guide p{margin-top:24px}
+#analytics{margin-top:16px}
+#analytics .panel{padding:24px}
+#analytics .panel .padded{padding:16px 0 0}
+#slice{gap:8px;margin-bottom:16px}
+#example{margin:auto;max-width:960px}
+#example .heading{padding:24px;border-bottom:1px solid var(--line)}
+#example .math{margin-block:24px;min-height:48px}
+.journey{display:flex;align-items:center;gap:8px;margin-block:32px}
+.journey b{flex:1;display:grid;text-align:center;padding:16px 0;border:1px solid var(--line);font:700 1.5rem var(--display)}
+.journey .lit,.badgeCell{background:var(--ink);color:var(--bg)}
+.lit small{color:inherit}
+
 </style>
   </head>
   <body>
@@ -452,95 +510,51 @@ const repository='https://github.com/AbidQayyumBaharuddin/Indoor-Delivery-Robot-
     </a>
   </div>
 </section>
-      <header>
-        <div class="row">
-          <div class="logo" data-icon="robot"></div>
-          <div>
-            <h1>Indoor Delivery Robot: Q-Learning Visualizer</h1>
-            <p>Reinforcement learning in a simulated hotel</p>
-          </div>
-        </div>
-        <div class="row">
-          <label
-            >Seed
-            <input
-              type="number"
-              id="seed"
-              min="0"
-              max="4294967295"
-              value="2123"
-              title="Changing the seed trains a new reproducible policy"
-          /></label>
-          <button id="help" title="Glossary and keyboard shortcuts" data-icon="help">Guide</button
-          ><button
-            id="theme"
-            class="icon"
-            aria-label="Toggle light and dark theme"
-            data-icon="sun"
-          ></button>
-        </div>
-      </header>
-      <nav>
-        <div class="tabs">
-          <button id="replay" data-icon="replay" aria-pressed="true">Learning Replay</button
-          ><button id="demo" data-icon="route" aria-pressed="false">Greedy Policy Demo</button
-          ><button id="td" data-icon="book" aria-pressed="false">TD Example</button>
-        </div>
-        <div class="tools" id="tools">
-          <button id="play" class="primary" data-icon="play" title="Space">Play</button
-          ><button id="step" data-icon="step" title="Right arrow">Step</button
-          ><button id="phase" data-icon="phase" title="Shift + right arrow">Phase Step</button
-          ><button id="reset" data-icon="reset" title="R">Reset</button>
-          <select id="speed" aria-label="Playback speed">
-            <option value=".5">0.5×</option>
-            <option value="1" selected>1×</option>
-            <option value="2">2×</option>
-            <option value="4">4×</option>
-            <option value="100">Turbo</option>
-          </select>
-        </div>
-      </nav>
-      <div id="training" class="panel progress">
-        <div id="status">Training</div>
-        <progress id="progress"></progress>
+<section id="simulator" class="band" aria-labelledby="simTitle" tabindex="-1">
+<div class="heading simhead">
+ <h2 id="simTitle">Simulator</h2>
+ <div class="tabs" role="group" aria-label="Mode">
+  <button id="replay" aria-pressed="true">Learning Replay</button>
+  <button id="demo" aria-pressed="false">Greedy Policy Demo</button>
+  <button id="td" aria-pressed="false">TD Example</button>
+ </div>
+ <div class="tools" id="tools">
+  <button id="play" class="primary" title="Space">Play</button>
+  <button id="step" title="Right arrow">Step</button>
+  <button id="phase" title="Shift + right arrow">Phase Step</button>
+  <button id="reset" title="R">Reset</button>
+  <select id="speed" aria-label="Playback speed">
+   <option value=".5">0.5×</option><option value="1" selected>1×</option>
+   <option value="2">2×</option><option value="4">4×</option><option value="100">Turbo</option>
+  </select>
+  <label>Seed <input type="number" id="seed" min="0" max="4294967295" value="2123" title="Changing the seed trains a new reproducible policy"></label>
+ </div>
+</div>
+<div id="training" role="status"><div id="status">Training</div><progress aria-label="Training episodes" id="progress"></progress></div>
+<div id="app" hidden>
+ <div class="layout">
+  <div class="sim">
+    <figure class="stage">
+      <figcaption class="level">Level 2 / Boutique Wing</figcaption>
+      <div class="viewTools"><button id="leftView" aria-label="Rotate left" title="Rotate left (Q)">↶</button><button id="rightView" aria-label="Rotate right" title="Rotate right (E)">↷</button></div>
+      <canvas id="world" width="1620" height="1050" role="img" aria-label="Level 2, hotel floor"></canvas>
+      <div class="stageTools tools">
+        <button id="heat" aria-pressed="false">Value heatmap</button>
+        <button id="policy" aria-pressed="false">Policy arrows</button>
+        <button id="visits" aria-pressed="false">Visit counts</button>
+        <button id="labels" aria-pressed="false">Show node labels</button>
       </div>
-      <div id="app" hidden>
-        <div class="layout">
-          <section class="panel sim">
-            <div class="hud" id="hud"></div>
-            <div class="stage">
-              <canvas
-                id="world"
-                width="1620"
-                height="1050"
-                aria-label="Level 2 hotel with a delivery robot and a central atrium"
-              ></canvas>
-              <div class="level inline" data-icon="layers">LEVEL 2</div>
-              <div class="compass inline" data-icon="arrow">N</div>
-              <div class="stageTools">
-                <div class="tools">
-                  <button id="heat" data-icon="heat" aria-pressed="false">Value heatmap</button
-                  ><button id="policy" data-icon="route" aria-pressed="false">Policy arrows</button
-                  ><button id="visits" data-icon="eye" aria-pressed="false">Visit glow</button>
-                </div>
-                <button id="labels" data-icon="tag" aria-pressed="false" title="Show node labels">
-                  Labels
-                </button>
-              </div>
-              <div id="summary" class="panel padded" hidden></div>
-            </div>
-            <div class="caption">
-              <span data-icon="robot"></span><span id="narrate" aria-live="polite"></span>
-            </div>
-            <div id="modeControls"></div>
-          </section>
-          <section class="panel trace">
-            <div class="heading">
-              <h2 class="inline" data-icon="pulse">Decision panel</h2>
-              <span id="counter" class="badge"></span>
-            </div>
-            <div id="phases"></div>
-            <details id="log">
+      <div id="summary" class="panel padded" hidden></div>
+    </figure>
+    <div class="hud" id="hud"></div>
+    <p class="caption" id="narrate" aria-live="polite" aria-atomic="true"></p>
+    <div id="modeControls"></div>
+  </div>
+  <section class="trace" aria-labelledby="traceTitle">
+   <div class="heading"><h3 id="traceTitle">Decision panel</h3><span id="counter" class="overline"></span></div>
+   <div id="phases"></div>
+
+<details id="log">
               <summary>Step log <span id="logcount"></span></summary>
               <div class="scroll">
                 <table>
@@ -561,16 +575,16 @@ const repository='https://github.com/AbidQayyumBaharuddin/Indoor-Delivery-Robot-
             </details>
           </section>
         </div>
-        <div id="analytics"></div>
+        <div class="heading"><button class="plain" id="help" title="Glossary and keyboard shortcuts">Guide &amp; shortcuts</button></div><div id="analytics"></div>
       </div>
-      <div id="example" hidden></div>
+      <div id="example" hidden></div></section>
       <dialog id="guide" class="panel">
         <h2>How to read a decision</h2>
         <dl>
           <dt>ε · Exploration rate</dt>
           <dd>The chance of trying a random legal action.</dd>
           <dt>Greedy action</dt>
-          <dd>The action with the highest estimated return. A star marks the winner of a random tie.</dd>
+          <dd>The action with the highest estimated return. The GREEDY tag identifies the winner of a random tie.</dd>
           <dt>α · Learning rate</dt>
           <dd>How much of the new evidence changes an estimate.</dd>
           <dt>γ · Discount factor</dt>
@@ -582,7 +596,7 @@ const repository='https://github.com/AbidQayyumBaharuddin/Indoor-Delivery-Robot-
         </dl>
         <p>
           Space plays or pauses. → advances an action. Shift + → advances a phase. R resets. Keys 1–5
-          select speed.
+          select speed. Q and E rotate the floor.
         </p>
         <br />
         <form method="dialog"><button class="primary">Close</button></form>
@@ -1232,39 +1246,8 @@ for(const link of document.querySelectorAll('[data-mode]'))link.onclick=()=>swit
         return [x, y];
       }
       // UI. Inline icons and formatting shared by playback, charts and the inspector.
-      const icons = {
-        robot:
-          'M12 2v4 M10 2h4 M6 6h12q3 0 3 3v8q0 3-3 3H6q-3 0-3-3V9q0-3 3-3 M1 11v4m22-4v4 M8 11v2m8-2v2m-6 3h4',
-        help: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 4 3q-1 0-1 2m0 3h.1',
-        sun: 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
-        replay: 'M4 10a8 8 0 1 1 1 7 M4 4v6h6m1 0 4 3-4 2z',
-        route:
-          'M5 20a2 2 0 1 0 0-4 2 2 0 1 0 0 4M19 8a2 2 0 1 0 0-4 2 2 0 1 0 0 4M7 18h10a3 3 0 0 0 0-6H7a3 3 0 0 1 0-6h10',
-        book: 'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
-        play: 'M6 4l13 8-13 8z',
-        pause: 'M8 5v14m8-14v14',
-        step: 'M5 5l10 7-10 7zM19 5v14',
-        phase: 'M4 6l6 6-6 6m9-12 6 6-6 6',
-        reset: 'M4 10a8.5 8.5 0 1 1 1 7 M4 4v6h6',
-        pulse: 'M2 12h5l3-9 4 18 3-9h5',
-        layers: 'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
-        arrow: 'M12 2L4 21l8-5 8 5zM12 2v14',
-        heat: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
-        eye: 'M2 12q10-15 20 0-10 15-20 0M15 12a3 3 0 1 0-6 0 3 3 0 1 0 6 0',
-        tag: 'M3 3h9l10 10-9 9L3 12zM8 8h.1',
-        battery: 'M2 6h17v12H2zM22 10v4M6 10v4m4-4v4m4-4v4',
-        box: 'M2 7l10-5 10 5v10l-10 5-10-5zM2 7l10 5 10-5M12 12v10M7 5l10 5',
-        chart: 'M3 3v18h18M6 15l5-6 4 3 6-8',
-      };
-      const icon = (k) =>
-        '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' +
-        icons[k] +
-        '" ' +
-        (k === 'play' ? 'style="fill:currentColor"' : '') +
-        '></path></svg>';
-      document
-        .querySelectorAll('[data-icon]')
-        .forEach((el) => el.insertAdjacentHTML('afterbegin', icon(el.dataset.icon)));
+const icons={play:'M6 4l13 8-13 8z',pause:'M8 5v14m8-14v14',phase:'M4 6l6 6-6 6m9-12 6 6-6 6'};
+const icon=k=>icons[k]?`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${icons[k]}"/></svg>`:'';
       const fmt = (n) => n.toLocaleString('en-US'),
         f = (n, k = 3) => n.toFixed(k),
         pct = (n) => f(n * 100, 1) + '%';
@@ -1759,10 +1742,7 @@ for(const link of document.querySelectorAll('[data-mode]'))link.onclick=()=>swit
         advance();
       };
       $('reset').onclick = () => reset();
-      $('theme').onclick = () => {
-        document.body.classList.toggle('light');
-        refreshStats();
-      };
+
       $('help').onclick = () => $('guide').showModal();
       document.addEventListener('keydown', (e) => {
         if (
@@ -1775,7 +1755,8 @@ for(const link of document.querySelectorAll('[data-mode]'))link.onclick=()=>swit
           mode === 'td'
         )
           return;
-        if (e.code === 'Space' || e.key === 'ArrowRight' || e.key.toLowerCase() === 'r') {
+        if(e.code==='Space' && e.target.closest('button,summary,a'))return;
+if (e.code === 'Space' || e.key === 'ArrowRight' || e.key.toLowerCase() === 'r') {
           e.preventDefault();
           $(
             e.code === 'Space'
