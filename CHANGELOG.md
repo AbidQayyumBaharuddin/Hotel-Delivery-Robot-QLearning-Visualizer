@@ -5,6 +5,11 @@ and [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- The sync script creates a private GitHub repository, verifies visibility and Pages status before each push, and sends only main. Tags and releases stay local during development.
+- Moved the Pages workflow outside the active workflows directory for future use.
+
 ## [1.0.0] - 2026-12-18
 
 ### Added
