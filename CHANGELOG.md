@@ -17,3 +17,4 @@ and [Semantic Versioning](https://semver.org/).
 - Connect the worker and simulator to the playback controls, Q bars, reward and update arithmetic, narrator, step history and delivery summary.
 - Record a compact update journal, plot moving averages against reference values and link heat, policy and visit overlays to the state inspector.
 - Pair traffic and battery draws for ghost playback and testing, show full routes and recompute optimal performance when drain changes.
+- Animate nine fixed-alpha backups with exact intermediate values and show how arrival affects decisions one episode at a time.

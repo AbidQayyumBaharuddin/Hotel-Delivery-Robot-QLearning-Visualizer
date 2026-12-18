@@ -110,6 +110,14 @@ dt{color:var(--accent);font-weight:600;margin-top:9px}dd{margin:0}
 @media(min-width:1001px){.trace{contain:size;min-height:665px}.sim{min-height:675px}#phases{overflow:auto;min-height:0}.trace:has(details[open]){contain:none}.trace:has(details[open]) #phases{min-height:630px}}
 @media(max-width:1100px){.split{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr);row-gap:12px}}
 @media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}.stats b{font-size:15px}.stats small{font-size:9px}}
+#example{max-width:960px;margin:3vh auto}
+#example .padded{padding:clamp(15px,3vw,36px)}
+.journey{display:flex;align-items:center;justify-content:space-around;gap:6px;margin:24px 0}
+.journey b{display:grid;place-content:center;text-align:center;background:var(--row);border:1px solid var(--line);border-radius:12px;flex:1;min-height:82px;font-size:18px}
+.journey b.lit{background:var(--tint);border-color:var(--accent);color:var(--accent)}
+#example td{font-size:15px;padding:13px}#example .math{min-height:58px;display:flex;align-items:center;color:var(--accent);font-size:14px}
+@keyframes roll{from{transform:rotate(-160deg)}to{transform:rotate(0)}}
+.die{display:inline-block;animation:roll .35s;font-size:18px}
 </style>
 </head>
 <body>
@@ -699,7 +707,7 @@ function panel(){
   const result=a>=4?'No dice':o.moved?o.drain?'Moved · drain':'Moved · steady':'Blocked';
   const brief=['State '+s+' / 287','★ '+actions[greedy.a],choice,actions[a],result,'r = '+o.r,demo()?'Q frozen':'ΔQ '+f(uq.value-uq.old),o.end||'Continue · '+o.next];
   const detail=[chips(state),bars(s,phase>=6?best(q,s).a:greedy.a,phase===6&&!demo()?uq:null),
-    'u = '+flip+' · '+(explore?'⚄ Random action':'Best known action')+(greedy.k>1?' · '+greedy.k+' tied, random tie-break':'')+
+    'u = '+flip+' · '+(explore?'<span class="die">⚄</span> Random action':'Best known action')+(greedy.k>1?' · '+greedy.k+' tied, random tie-break':'')+
     '<div class="coin" title="Gold explores, blue exploits. Marker shows the draw."><div style="width:'+eps*100+'%"></div><i style="left:'+u*100+'%"></i></div>'+
     (explore&&a!==greedy.a?(q[s*8+a]<greedy.max?'Exploration: not the best-known move':'Exploration chose another tied action'):''),
     state.node.name+' → '+(a<4?nodes[state.node.to[a]].name:actions[a]),dice(ev),reward,arithmetic(ev),chips(o)];
@@ -1085,7 +1093,7 @@ function demoUI(){
   benchmarkTable();
 }
 function switchMode(next){
-  if(next===mode)return;
+  if(next===mode)return;clearInterval(exampleTimer);exampleTimer=null;
   playback(false);testing?.terminate();results=null;
   mode=next;extra=()=>{};compare=false;pDrain=C.drain;optimal=solve();
   for(const id of ['demo','replay','td'])press(id,id===next);
@@ -1093,6 +1101,32 @@ function switchMode(next){
   if(next==='td')worked();else if(data)setup();
 }
 for(const id of ['demo','replay','td'])$(id).onclick=()=>switchMode(id);
+// Separate fixed-alpha example. Each cell uses the previous episode's downstream value.
+let exampleTimer;
+function worked(){
+  const rows=junction(),notation=['Q₃','Q₂','Q₁','Arrival'];
+  const round=x=>(x<0?'−':'')+(Math.round(Math.abs(x)*100+1e-10)/100).toFixed(2);
+  let at=0;
+  $('example').innerHTML='<section class="panel"><div class="heading"><h2>TD Example · Junction J</h2><span class="badge">α = '+C.exampleAlpha+'　γ = '+C.gamma+'</span></div><div class="padded"><p>Three moves separate Junction J from a room worth '+C.arrival+'. In this example every move succeeds. Watch the arrival value travel back one move per episode.</p><div class="journey" id="journey"></div><table><thead><tr><th>Episode</th><th>Q₃ · Junction J</th><th>Q₂</th><th>Q₁</th></tr></thead><tbody id="workedRows"></tbody></table><div class="math" id="equation"></div><div class="tools"><button class="primary" id="animate">Play example</button><button id="nextCell">Next move</button><button id="restart">Reset</button></div></div></section>';
+  function render(){
+    const e=Math.ceil(at/3),a=(at+2)%3;
+    const vals=rows[e].map((x,i)=>e&&i>a?rows[e-1][i]:x);
+    $('journey').innerHTML=[...vals,C.arrival].map((v,i)=>'<b class="'+(at&&i===a?'lit':'')+'"><small>'+notation[i]+'</small>'+round(v)+'</b>').join(' → ');
+    $('workedRows').innerHTML=rows.map((row,k)=>'<tr><td>'+(k||'Start')+'</td>'+row.map((v,i)=>'<td class="'+(k===e&&i===a&&at?'badgeCell mint':'')+'" title="Unrounded value '+v+'">'+(!k||3*(k-1)+i<at?round(v):'—')+'</td>').join('')+'</tr>').join('');
+    const old=rows[e-1]?.[a],future=rows[e-1]?.[a+1]??C.arrival;
+    $('equation').textContent=at?notation[a]+' ← '+f(old,5)+' + '+C.exampleAlpha+' × ('+C.stepCost+' + '+C.gamma+' × '+f(future,5)+' − '+f(old,5)+') ≈ '+round(vals[a]):'All estimates start at zero. First update Q₃, then Q₂ and finally Q₁.';
+    if(at===9)stopExample();
+  }
+  function stopExample(){clearInterval(exampleTimer);exampleTimer=null;$('animate').textContent='Play example';}
+  $('animate').onclick=()=>{
+    if(exampleTimer){stopExample();return;}
+    if(at===9)at=0;
+    $('animate').textContent='Pause';exampleTimer=setInterval(()=>{at++;render();},1050);
+  };
+  $('restart').onclick=()=>{stopExample();at=0;render();};
+  $('nextCell').onclick=()=>{stopExample();at=at%9+1;render();};
+  render();
+}
 requestAnimationFrame(frame);
 load();
 </script>
