@@ -23,3 +23,4 @@ and [Semantic Versioning](https://semver.org/).
 - Advance the training cursor at the selected speed, skip rendering in Turbo and maintain a repeatable offline UI test across desktop and tablet sizes.
 - Explain the live results, model assumptions and walkthrough, refresh the captures and add contributor, citation and security guidance.
 - Define push and pull request checks, a least-privilege Pages deployment, Dependabot updates and structured issue and pull request templates.
+- Provide a resumable GitHub CLI publisher that validates ownership and history, pushes milestones, checks CI and Pages, publishes the tagged download and configures the roadmap and main branch.

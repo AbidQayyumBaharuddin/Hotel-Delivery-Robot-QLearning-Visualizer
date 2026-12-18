@@ -16,3 +16,4 @@ jobs:
           node-version: 22
       - run: node --test
       - run: npx --yes htmlhint@1.1.4 index.html
+      - run: bash -n scripts/publish.sh
