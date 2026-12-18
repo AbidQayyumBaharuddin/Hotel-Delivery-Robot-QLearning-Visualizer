@@ -118,6 +118,9 @@ dt{color:var(--accent);font-weight:600;margin-top:9px}dd{margin:0}
 #example td{font-size:15px;padding:13px}#example .math{min-height:58px;display:flex;align-items:center;color:var(--accent);font-size:14px}
 @keyframes roll{from{transform:rotate(-160deg)}to{transform:rotate(0)}}
 .die{display:inline-block;animation:roll .35s;font-size:18px}
+@media(min-width:1001px){#phases:has(.phase:nth-child(7).live) .phase{padding-block:3px}#phases:has(.phase:nth-child(7).live) .qrow{line-height:1.43}}
+@media(min-width:1001px) and (max-width:1170px){#phases:has(.phase:nth-child(7).live) .state{display:none}#phases .math{font-size:11px}}
+@media(max-width:470px){#example th{font-size:9px;letter-spacing:0;padding:4px}#example td{padding:6px}#example .padded{padding:10px}.phaseTop{gap:5px}.phaseTop>span:last-child{white-space:normal;text-align:right}.qrow{grid-template-columns:100px 1fr 46px 49px}.hud{padding-inline:4px}.tabs{flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -624,7 +627,7 @@ function pose(from,ev,u,heading,time,ghost=false){
   const x=mix(X,tx,v)+(stop&&!reduce.matches?Math.sin(u*33)*3:0), y=mix(Y,ty,v);
   const end=a<4?(a-.5)*Math.PI/2:heading;
   const angle=heading+Math.atan2(Math.sin(end-heading),Math.cos(end-heading))*smooth(clamp(u*5));
-  bot(x,y,v>=.95?goal===node&&a!==6?b:o?.b??b:b,a===5&&u>0?0:a===4&&v===1?1:h,d,angle,time,ghost,o?.b===3?1-v:1,stop);
+  bot(x,y,v>=.95?(o?.b??b):b,a===5&&u>0?0:a===4&&v===1?1:h,d,angle,time,ghost,o?.b===3?1-v:1,stop);
   if(!ghost && a===4 && v<1)parcel(mix(400,x,v),mix(210,y-67,v)-Math.sin(v*Math.PI)*54,d);
   if(!ghost && a===5 && v>0&&v<1)parcel(x,mix(y-67,y+(d?38:-87),v),d);
   if(stop&&!ghost){
@@ -660,6 +663,7 @@ const durations=[450,520,850,800,720,550,1150,450];
 const isOn=id=>$(id)?.getAttribute('aria-pressed')==='true';
 const press=(id,v)=>$(id).setAttribute('aria-pressed',v);
 let data,seed,ep=C.episodes,mode='replay',q,n,optimal,rand,traffic,state,ev,phase=0,elapsed=0;
+let pausedAt=null;
 let playing=false,single=false,finished=false,stepNo=0,total,discounted,trail,heading,trial=0;
 let compare=false,clean=false,goal='random',pDrain=C.drain,ghost,ghostEv,ghostHeading,ghostDone;
 let overlay=()=>{},refreshStats=()=>{},extra=()=>{},updateSlice=()=>{};
@@ -720,6 +724,8 @@ function panel(){
     demo()?'Q frozen. The robot follows its trained policy.':'The target is '+f(uq.target)+'. '+actions[a]+' changes from '+f(uq.old)+' to '+f(uq.value)+'.',
     state.node.name+' → '+o.node.name+' · '+choice+' · '+result+' · Reward '+o.r+'. '+(o.end||'Continue to the next decision.')];
   $('narrate').innerHTML=captions[phase];
+  const phases=$('phases'),active=phases.querySelector('.live');
+  phases.scrollTop=phase<3?0:Math.max(0,active.getBoundingClientRect().bottom-phases.getBoundingClientRect().bottom+phases.scrollTop+8);
   updateSlice();extra();
 }
 function prepare(){
@@ -734,9 +740,11 @@ function prepare(){
     const ga=best(optimal.q,ghost.s,tie).a;
     ghostEv={a:ga,out:outcome(ghost.s,ga)};
   }
-  phase=elapsed=0;panel();
+  phase=elapsed=0;pausedAt=null;panel();
 }
 function playback(on,once=false){
+  if(!on&&playing)pausedAt=clamp(elapsed/durations[phase]);
+  if(on)pausedAt=null;
   playing=on;single=once;
   $('play').innerHTML=icon(on?'pause':'play')+(on?'Pause':'Play');
 }
@@ -750,7 +758,7 @@ function reset(newTrial=false){
     const [idx,val]=data.journal[i>>>16],j=idx[i&65535];
     q[j]=val[i&65535];n[j]++;
   }
-  const key=seed+ep*7591+trial*17713;
+  const key=seed+(demo()?C.episodes:ep)*7591+trial*17713;
   rand=mulberry32(key);traffic=mulberry32(key^0x537dae);
   const d=demo()&&goal!=='random'?+goal:+(rand()<.5);
   state=states[start(d)];ghost=state;ghostDone=false;heading=ghostHeading=.6;
@@ -778,7 +786,7 @@ function advance(skip=false){
     }
     prepare();return;
   }
-  phase++;
+  phase++;pausedAt=null;
   const o=ev.out;
   if(phase===6&&!demo())update(q,n,state.s,ev.a,o);
   if(phase===7){
@@ -809,19 +817,23 @@ document.addEventListener('keydown',e=>{
 function paint(time,u){
   g.clearRect(0,0,1080,700);g.drawImage(bg,0,0,1080,700);
   const o=ev.out,a=ev.a, motion=phase<3?0:phase===3?u:1;
+  const blocked=a<4&&!o.moved;
+  const actionTime=blocked&&phase===3?u*.65:blocked&&phase===4?.65+.35*u:motion;
   const open=state.node.name==='D3'||o.node.name==='D3';
   scenery(time,open?Math.sin(motion*Math.PI):0,[0,1].map(d=>a===5&&d===o.d?motion:0),a===6&&phase===3);
+  if(a===6&&phase===3)oval(...P(0,4),46+5*Math.sin(time/80),23,null,'#77ffb5',4);
   overlay();
   for(const [i,t] of trail.slice(-7).entries()){
     const [x,y]=xy(t.node);g.globalAlpha=(i+1)/10;oval(x,y,9,5,rings[t.b]);g.globalAlpha=1;
   }
   signage();
   if(compare){g.save();g.translate(33,12);pose(ghost,ghostEv,motion,ghostHeading,time,true);g.restore();}
-  const [x,y]=pose(state,ev,motion,heading,time);
-  if(phase===2||phase===3)tag(ev.explore?'Exploring · random':'Exploiting · best Q',Math.max(112,Math.min(968,x)),y-102,'#a2ffec',15);
+  const [x,y]=pose(state,ev,actionTime,heading,time);
+  if(phase===2||(phase===3&&!blocked))tag(ev.explore?'Exploring · random':'Exploiting · best Q',Math.max(112,Math.min(968,x)),y-102,'#a2ffec',15);
   if(phase>=4&&phase<=6&&o.end&&o.end!=='Timeout'){
+    g.save();if(phase===6)g.globalAlpha=1-u;
     const won=a===5;
-    tag(won?'Ding! +'+C.DELIVERY_REWARD:'Battery empty '+C.depletion,Math.max(122,Math.min(958,x)),y-87-10*(phase-4+u),won?'#77ffbe':'#ff8892');
+    tag(won?'Ding! +'+C.DELIVERY_REWARD:'Battery empty '+C.depletion,Math.max(122,Math.min(958,x)),y-87-10*(phase-4+u),won?'#77ffbe':'#ff8892');g.restore();
   }
 }
 let last=0;
@@ -834,7 +846,7 @@ function frame(now){
       if(turbo){for(let i=0;i<8&&playing;i++)advance(true);}
       else if(elapsed>=durations[phase])advance();
     }
-    if(!turbo||!playing)paint(reduce.matches?0:now,playing?clamp(elapsed/durations[phase]):1);
+    if(!turbo||!playing)paint(reduce.matches?0:now,playing?clamp(elapsed/durations[phase]):pausedAt??1);
   }
   requestAnimationFrame(frame);
 }
@@ -994,7 +1006,9 @@ function replayUI(){
   $('scrub').value=ep;$('checkpoint').value=ep;
   function seek(v){
     ep=+v;trial=0;$('scrub').value=ep;
-    $('checkpoint').value=Object.keys(data.snapshots).filter(x=>+x<=ep).pop();
+    $('checkpoint').querySelector('[data-custom]')?.remove();
+    if(!data.snapshots[ep])$('checkpoint').insertAdjacentHTML('beforeend','<option data-custom value="'+ep+'">'+fmt(ep)+'</option>');
+    $('checkpoint').value=ep;
     reset();
   }
   $('scrub').oninput=e=>seek(e.target.value);$('checkpoint').onchange=e=>seek(e.target.value);
@@ -1038,7 +1052,7 @@ function testPolicies(){
 function pairedRoutes(){
   const d=state.d;
   paired=[q,optimal.q].map(policy=>{
-    const tape=mulberry32((seed+ep*7591+trial*17713)^0x537dae);
+    const tape=mulberry32((seed+C.episodes*7591+trial*17713)^0x537dae);
     let s=start(d),score=0,route=[];
     for(let t=1;t<=C.maxSteps;t++){
       const a=best(policy,s,tape()).a,m=tape(),b=tape(),out=transition(s,a,clean?0:m,clean?1:b,pDrain,t);
@@ -1065,7 +1079,7 @@ function demoUI(){
   $('destination').value=goal;$('clean').checked=clean;$('compare').checked=compare;
   $('destination').onchange=e=>{goal=e.target.value;trial=0;reset();};
   $('clean').onchange=e=>{clean=e.target.checked;reset();};
-  $('compare').onchange=e=>{compare=e.target.checked;setup();};
+  $('compare').onchange=e=>{compare=e.target.checked;testing?.terminate();setup();};
   $('evaluate').onclick=testPolicies;
   const iteration=()=>$('iteration').textContent='Value Iteration · '+optimal.iter+' sweeps · residual '+optimal.delta.toExponential(1);
   iteration();

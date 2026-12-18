@@ -18,3 +18,4 @@ and [Semantic Versioning](https://semver.org/).
 - Record a compact update journal, plot moving averages against reference values and link heat, policy and visit overlays to the state inspector.
 - Pair traffic and battery draws for ghost playback and testing, show full routes and recompute optimal performance when drain changes.
 - Animate nine fixed-alpha backups with exact intermediate values and show how arrival affects decisions one episode at a time.
+- Preserve partial motion on pause, extend the safety stop through the traffic draw, and keep the current episode and active phase visible at smaller widths.
