@@ -1620,6 +1620,21 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
 }
 @media(max-width:440px){.trace h3{font-size:20px}.trace .tabs{gap:2px}#rail button[aria-current=step]:after{display:none}.trace .heading{height:68px}.trace .num{font-size:40px}.qrow{gap:2px;grid-template-columns:56px 1fr 46px 48px}}
 
+#explore{margin-top:24px}
+#explore summary{min-height:56px}
+#explore .controls{margin-bottom:20px}
+#explore label{min-height:40px}
+#explore small{display:block;font-size:12px}
+#explore #analytics{margin:0}
+#slice,#pair{margin:20px 0}
+#pair .padded{padding-inline:0}
+#values{max-width:680px;margin-block:16px}
+#inspector .qrow{min-height:32px}
+#inspector .qhead{font-size:12px}
+#inspector .track{margin-right:64px}
+#inspector .track i{height:4px}
+#explore summary small{margin-left:10px;letter-spacing:normal;font-family:var(--body)}
+
 </style>
   </head>
   <body>
@@ -2077,8 +2092,8 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
               </details>
             </section>
           </div>
-<div id="modeControls"></div>
-          <div id="analytics"></div>
+<details id="explore" class="disclose"><summary>Explore <small id="drawerHint"></small></summary><div id="modeControls"></div>
+<div id="analytics"></div></details>
         </div>
         <div id="example" hidden></div>
       </section>
@@ -4054,29 +4069,34 @@ $('help').onclick=()=>{closeMenu();$('guide').showModal()};
       }
       function selector(id, items, name) {
         return (
-          '<select aria-label="' +
+          '<label>'+name+'<select aria-label="' +
           name +
           '" id="' +
           id +
           '">' +
           items.map((x, i) => '<option value="' + i + '">' + x + '</option>').join('') +
-          '</select>'
+          '</select></label>'
         );
       }
-      function inspector() {
-        return (
-          '<section id="inspector" class="panel"><div class="heading"><h2>Q-table inspector</h2><button id="follow" aria-pressed="true">Follow robot</button></div><div class="padded"><div id="slice" class="row">' +
-          selector(
-            'node',
-            nodes.map((n) => n.name),
-            'Node',
-          ) +
-          selector('level', batteries.slice(0, 3), 'Battery') +
-          selector('held', ['Empty tray', 'Carrying'], 'Parcel') +
-          selector('room', rooms, 'Room') +
-          '</div><label><input type="checkbox" id="invalid">Show invalid actions</label><div id="values"></div><p class="muted">Click any pad to inspect it. Battery, parcel and room also control the floor overlays.</p></div></section>'
-        );
-      }
+function inspector(){
+ return `<section id="inspector"><div id="slice" class="row">
+ ${selector('node',nodes.map(n=>n.name),'Node')}
+ ${selector('level',batteries.slice(0,3),'Battery')}
+ ${selector('held',['Empty tray','Carrying'],'Parcel')}
+ ${selector('room',rooms,'Room')}
+ <button id="follow" aria-pressed="true">Follow robot</button>
+ </div><label><input type="checkbox" id="invalid">Show invalid actions</label><div id="values"></div>
+ <p class="muted">Click a pad to inspect it. Battery, parcel and room also control the floor overlays.</p></section>`;
+}
+let inspectorTab=false;
+function chooseInspector(show){
+ if(demo()){
+ inspectorTab=show;
+ $('pair').hidden=show;
+ $('inspector').hidden=!show;
+ press('routesTab',!show);press('inspectTab',show);
+ }
+}
       function inspect() {
         if (!data || !$('node')) return;
         if (isOn('follow')) {
@@ -4088,7 +4108,7 @@ $('help').onclick=()=>{closeMenu();$('guide').showModal()};
         }
         const args = [+$('level').value, +$('held').value, +$('room').value];
         const s = indexOfState(+$('node').value, ...args);
-        $('values').innerHTML = '<div class="overline">State ' + s + '</div>' + bars(s, best(q, s).a);
+        $('values').innerHTML = '<div class="overline">' + stateName(s) + '</div>' + bars(s, best(q, s).a);
         heatRows = nodes.map((node) => {
           const st = indexOfState(node.id, ...args),
             { a, max } = best(q, st);
@@ -4217,7 +4237,7 @@ $('help').onclick=()=>{closeMenu();$('guide').showModal()};
           press('follow', false);
           $('node').value = id;
           inspect();
-          $('inspector').scrollIntoView({ block: 'nearest' });
+          $('explore').open=true;chooseInspector(true);$('inspector').scrollIntoView({ block: 'nearest' });
         }
       };
       $('viewport').insertAdjacentHTML('afterend', '<div id="legend" hidden></div>');
@@ -4407,7 +4427,7 @@ $('help').onclick=()=>{closeMenu();$('guide').showModal()};
           '</button><button id="watch">' +
           icon('play') +
           ' Watch one episode here</button></div>';
-        $('analytics').innerHTML = inspector();
+        $('analytics').innerHTML = '<h3>Inspect Q-values</h3>'+inspector();
         $('scrub').value = ep;
         if (!data.snapshots[ep]) {
           $('checkpoint').insertAdjacentHTML(
@@ -4452,7 +4472,14 @@ $('help').onclick=()=>{closeMenu();$('guide').showModal()};
         updateSlice = inspect;
         overlay = overlays;
         refreshStats = stats;
-        $('slice').onchange = () => {
+$('invalid').onchange=inspect;
+ $('drawerHint').textContent=demo()?'Destination, routes and estimates':'Training timeline and estimates';
+ if(demo()){
+ $('routesTab').onclick=()=>chooseInspector(false);
+ $('inspectTab').onclick=()=>chooseInspector(true);
+ chooseInspector(inspectorTab);
+ }
+ $('slice').onchange = () => {
           press('follow', false);
           inspect();
         };
@@ -4610,7 +4637,7 @@ $('help').onclick=()=>{closeMenu();$('guide').showModal()};
         $('modeControls').innerHTML =
           '<div class="controls"><label>Destination <select id="destination"><option value="random">Random</option><option value="0">R204</option><option value="1">R209</option></select></label><label title="No blocking or battery drain"><input type="checkbox" id="clean">Deterministic route</label><label><input type="checkbox" id="compare">Compare with optimal</label></div>';
         $('analytics').innerHTML =
-          '<div class="section split"><section class="panel" id="pair"></section>' +
+          '<div class="tabs" role="group" aria-label="Explore"><button id="routesTab">Routes</button><button id="inspectTab">Inspect Q-values</button></div><div><section id="pair"></section>' +
           inspector() +
           '</div>';
         $('pair').innerHTML =
