@@ -5,136 +5,164 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Indoor Delivery Robot: Q-Learning Visualizer</title>
     <link rel="icon" href="data:," />
+    <link rel="preconnect" href="https://api.fontshare.com" />
+    <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&amp;f[]=satoshi@400,500,700&amp;display=swap"
+    />
     <style>
       :root {
-        color-scheme: dark;
-        --back: #090f1c;
-        --panel: #121c2e;
-        --well: #0d1626;
-        --line: #27364d;
-        --text: #eef4ff;
-        --dim: #a1b1ca;
-        --accent: #55e3ca;
-        --tint: #133438;
-        --blue: #82b5ff;
-        --violet: #b59cff;
-        --bad: #ff8793;
-        --gold: #ffca76;
-        --row: #1a283d;
-      }
-      body.light {
+        --bg: #f2f2f2;
+        --surface: #fff;
+        --ink: #111;
+        --ink-2: #5c5c5c;
+        --mute: #838282;
+        --mute-2: #b6b5b5;
+        --line: rgba(30, 30, 30, 0.1);
+        --line-strong: #1e1e1e;
+        --echo-1: #bfbfbf;
+        --echo-2: #c9c9c9;
+        --echo-3: #d1d1d1;
+        --echo-4: #d9d9d9;
+        --dark: #1e1e1e;
+        --on-dark: rgb(246 246 246/0.6);
+        --signal: #e5401a;
+        --display: 'Clash Display', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        --body: 'Satoshi', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        --motion: cubic-bezier(0.77, 0, 0.175, 1);
+        --gutter: 32px;
+        --section: 160px;
+        --radius: 2px;
         color-scheme: light;
-        --back: #eef3f9;
-        --panel: #fff;
-        --well: #f6f9fc;
-        --line: #d6e0eb;
-        --text: #142339;
-        --dim: #506581;
-        --accent: #006e62;
-        --tint: #d8f6f0;
-        --blue: #1c57ac;
-        --violet: #6840a8;
-        --bad: #b5213c;
-        --gold: #935300;
-        --row: #e9f0f8;
+        scroll-behavior: smooth;
+        scroll-padding-top: 96px;
       }
       * {
         box-sizing: border-box;
+        font-variant-numeric: tabular-nums;
       }
       [hidden] {
         display: none !important;
       }
       body {
         margin: 0;
-        background: var(--back);
-        color: var(--text);
-        font:
-          14px/1.45 system-ui,
-          sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        font: 500 1rem/1.6 var(--body);
         font-variant-numeric: tabular-nums;
-      }
-      main {
-        max-width: 1600px;
-        margin: auto;
-        padding: 0 clamp(14px, 2.25vw, 42px) 40px;
-      }
-      header,
-      nav,
-      .row,
-      .heading,
-      .bar,
-      .tabs,
-      .hud,
-      .caption,
-      .tools,
-      .controls,
-      .inline,
-      .state,
-      .actions {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
-      header,
-      nav,
-      .heading,
-      .controls {
-        justify-content: space-between;
-      }
-      header {
-        padding: 19px 0 15px;
       }
       h1,
       h2,
       h3,
-      p {
+      p,
+      figure,
+      dl,
+      dd,
+      pre,
+      blockquote {
         margin: 0;
       }
-      h1 {
-        font-size: clamp(17px, 1.6vw, 26px);
-        letter-spacing: -0.75px;
-        font-weight: 710;
+      h1,
+      h2,
+      h3,
+      blockquote,
+      .display,
+      .wordmark,
+      .num {
+        font: 700 clamp(2.25rem, 5vw, 3.75rem) / 0.9 var(--display);
+        letter-spacing: -0.05em;
       }
       h2 {
-        font-size: 17px;
-        letter-spacing: -0.35px;
+        font-size: clamp(1.75rem, 3vw, 2.5rem);
+        line-height: 0.9;
       }
       h3 {
-        font-size: 14px;
+        font-size: 1.25rem;
+        line-height: 0.9;
+        letter-spacing: -0.05em;
+      }
+      em {
+        font:
+          italic 400 1em/1 Georgia,
+          'Times New Roman',
+          serif;
+        letter-spacing: normal;
+      }
+      p {
+        max-width: 68ch;
       }
       small,
-      .muted,
-      header p {
-        color: var(--dim);
-        font-size: 12px;
+      .muted {
+        font-size: 0.875rem;
+        color: var(--ink-2);
       }
-      header p {
-        margin-top: 1px;
-        letter-spacing: 0.25px;
+      .overline,
+      th,
+      .badge,
+      .level,
+      .stats small,
+      .hud small,
+      .chip,
+      .tag {
+        font-size: 0.75rem;
+        line-height: 1.35;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        font-weight: 700;
       }
-      svg {
-        width: 17px;
-        height: 17px;
-        vertical-align: middle;
-        flex-shrink: 0;
-        fill: none;
-        stroke: currentColor;
-        stroke-width: 1.8;
-        stroke-linecap: round;
-        stroke-linejoin: round;
+      .overline,
+      th,
+      .stats small,
+      .hud small {
+        color: var(--ink-2);
       }
-      .logo {
-        background: #54e2c7;
-        color: #0a2630;
-        width: 44px;
-        height: 44px;
-        border-radius: 13px;
+      .wrap {
+        width: 100%;
+        max-width: 1440px;
+        margin: auto;
+        padding-inline: var(--gutter);
+      }
+      .grid,
+      .layout,
+      .split {
         display: grid;
-        place-items: center;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 32px;
       }
-      .logo svg {
-        width: 30px;
-        height: 30px;
+      .grid > *,
+      .layout > *,
+      .split > * {
+        min-width: 0;
+      }
+      .band {
+        padding-block: var(--section);
+        border-top: 1px solid var(--line);
+      }
+      .row,
+      .heading,
+      .controls,
+      .tools,
+      .tabs,
+      .inline,
+      .state,
+      .cta {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      .heading,
+      .controls {
+        justify-content: space-between;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+        transition: color 120ms;
+      }
+      a:hover {
+        color: var(--ink-2);
       }
       button,
       select,
@@ -142,889 +170,1568 @@
       summary {
         font: inherit;
         color: inherit;
+        cursor: pointer;
+        accent-color: var(--ink);
       }
       button,
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border: 1px solid var(--line-strong);
+        color: var(--ink);
+        background: transparent;
+        min-height: 40px;
+        padding: 8px 18px;
+        border-radius: 9999px;
+        font-size: 0.875rem;
+        line-height: 1.2;
+        font-weight: 700;
+        white-space: nowrap;
+        transition:
+          color 0.2s,
+          background-color 0.2s;
+      }
+      .primary,
+      button[aria-pressed='true'],
+      button:hover,
+      .button:hover {
+        background: var(--ink);
+        color: var(--bg);
+      }
+      button.primary:hover,
+      a.primary:hover,
+      button[aria-pressed='true']:hover {
+        background: var(--surface);
+        color: var(--ink);
+      }
+      button:disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
       select,
       input[type='number'] {
         border: 1px solid var(--line);
-        border-radius: 8px;
-        background: var(--row);
-        font-size: 13px;
-        font-weight: 590;
-        padding: 0 11px;
-        height: 35px;
-        cursor: pointer;
-      }
-      button,
-      .inline {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 7px;
-        white-space: nowrap;
-      }
-      button:hover,
-      select:hover {
-        border-color: var(--accent);
-        color: var(--accent);
-      }
-      button:disabled {
-        opacity: 0.55;
-        cursor: wait;
-      }
-      button[aria-pressed='true'],
-      .active {
-        color: var(--accent);
-        background: var(--tint);
-        border-color: var(--accent);
-      }
-      :focus-visible {
-        outline: 2px solid var(--blue);
-        outline-offset: 2px;
-      }
-      input {
-        accent-color: var(--accent);
+        background: var(--surface);
+        border-radius: 2px;
+        padding: 6px 8px;
+        font-size: 0.875rem;
+        min-height: 36px;
       }
       input[type='number'] {
-        width: 90px;
+        width: 88px;
         cursor: text;
       }
       input[type='range'] {
-        min-width: 50px;
-        cursor: pointer;
+        min-width: 64px;
+        margin: 0;
       }
       label {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        font-size: 13px;
-        color: var(--dim);
-        white-space: nowrap;
-      }
-      label input,
-      label select {
-        color: var(--text);
-      }
-      .icon {
-        width: 36px;
-        padding: 0;
-      }
-      .primary,
-      .primary:hover {
-        background: #54e2c7;
-        color: #09272d;
-        border-color: #54e2c7;
-        font-weight: 740;
-        min-width: 90px;
-      }
-      .primary:hover {
-        background: #8fffe9;
-      }
-      nav {
-        border-bottom: 1px solid var(--line);
-        margin-bottom: 16px;
-        flex-wrap: wrap;
-      }
-      .tabs {
-        gap: 19px;
-      }
-      .tabs button {
-        height: 53px;
-        font-size: 14px;
-        padding: 0 3px;
-        background: none;
-        border: 0;
-        border-radius: 0;
-        border-bottom: 3px solid transparent;
-        color: var(--dim);
-      }
-      .tabs button[aria-pressed='true'] {
-        color: var(--accent);
-        border-color: currentColor;
-      }
-      .tools {
-        gap: 8px;
-        flex-wrap: wrap;
-      }
-      .tools select {
-        background: var(--well);
-      }
-      .panel {
-        border-radius: 15px;
-        background: var(--panel);
-        border: 1px solid var(--line);
-        overflow: hidden;
-      }
-      .layout {
-        display: grid;
-        grid-template-columns: minmax(0, 1.57fr) minmax(420px, 1fr);
-        gap: 16px;
-        align-items: stretch;
-      }
-      .hud {
-        justify-content: space-around;
-        gap: 4px;
-        padding: 12px 6px;
-        border-bottom: 1px solid var(--line);
-        flex-wrap: wrap;
-      }
-      .hud > div {
-        display: grid;
-        gap: 2px;
-        justify-items: start;
-      }
-      .hud b {
-        font-size: 14px;
-        display: flex;
-        align-items: center;
-        gap: 5px;
-      }
-      .overline,
-      .hud small,
-      .stats small,
-      th {
-        font-size: 10.5px;
-        letter-spacing: 1.1px;
-        color: var(--dim);
-        font-weight: 680;
-        text-transform: uppercase;
-      }
-      .mint,
-      .heading svg,
-      .caption svg,
-      .positive {
-        color: var(--accent);
-      }
-      .negative {
-        color: var(--bad);
-      }
-      .purple {
-        color: var(--violet);
-      }
-      .gold {
-        color: var(--gold);
-      }
-      .stage {
-        position: relative;
-        background:
-          radial-gradient(ellipse at 56% 90%, #66445988, transparent 73%),
-          linear-gradient(165deg, #111d33, #1b2c47 55%, #352438);
-        isolation: isolate;
-        flex: 1;
-        display: flex;
-        align-items: center;
-      }
-      .stage:before {
-        content: '';
-        position: absolute;
-        inset: 0;
-        z-index: -1;
-        opacity: 0.16;
-        background-image: radial-gradient(#8194af 1px, transparent 1px);
-        background-size: 22px 22px;
-        mask-image: linear-gradient(black, transparent);
-      }
-      #world {
-        display: block;
-        width: 100%;
-        filter: drop-shadow(0 15px 14px #03091daf);
-      }
-      .level,
-      .compass {
-        position: absolute;
-        top: 16px;
-        color: #c6d6ef;
-        pointer-events: none;
-      }
-      .level {
-        left: 16px;
-        letter-spacing: 1.6px;
-        font-size: 11px;
-        font-weight: 730;
-        background: #0c1426ad;
-        border: 1px solid #ffffff30;
-        padding: 7px 10px;
-        border-radius: 7px;
-      }
-      .compass {
-        right: 22px;
-        font: bold 12px system-ui;
-      }
-      .compass svg {
-        width: 36px;
-        height: 36px;
-        transform: rotate(63deg);
-      }
-      .stageTools {
-        position: absolute;
-        bottom: 12px;
-        left: 14px;
-        right: 14px;
-        display: flex;
-        gap: 6px;
-        justify-content: space-between;
-        align-items: end;
-      }
-      .stageTools button {
-        background: #101a2ade;
-        color: #c5d4ed;
-        border-color: #475069;
-        font-size: 12px;
-        height: 31px;
-        padding: 0 9px;
-        backdrop-filter: blur(7px);
-      }
-      .stageTools button[aria-pressed='true'] {
-        color: #77f7de;
-        border-color: #54e2c7;
-      }
-      .stageTools svg {
-        width: 15px;
-      }
-      .caption {
-        border-block: 1px solid var(--line);
-        padding: 9px 16px;
-        min-height: 57px;
-        font-size: 13px;
-        background: var(--well);
-      }
-      .caption svg {
-        height: 21px;
-        width: 21px;
-      }
-      .sim,
-      .trace {
-        display: flex;
-        flex-direction: column;
-      }
-      .controls {
-        padding: 13px 16px;
-        flex-wrap: wrap;
-        gap: 10px;
-      }
-      .controls label {
-        flex: 1;
-      }
-      .controls select {
-        font-size: 12px;
-      }
-      #scrub {
-        flex: 1;
-        width: 100%;
-      }
-      .progress {
-        padding: 16px;
-        text-align: center;
-      }
-      progress {
-        display: block;
-        width: 100%;
-        accent-color: var(--accent);
-      }
-      .heading {
-        padding: 14px 17px;
-        border-bottom: 1px solid var(--line);
-        flex-wrap: wrap;
-      }
-      .badge,
-      .chip {
         display: inline-flex;
         align-items: center;
-        gap: 5px;
-        font-size: 12px;
-        font-weight: 600;
-        border-radius: 6px;
-        padding: 4px 8px;
-        background: var(--row);
+        gap: 8px;
+        font-size: 0.875rem;
       }
-      .badge {
-        color: var(--accent);
-        background: var(--tint);
+      :focus-visible {
+        outline: 2px solid var(--ink);
+        outline-offset: 3px;
       }
-      #phases {
-        padding: 8px 12px;
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        gap: 3px;
+      svg {
+        vertical-align: middle;
       }
-      .phase {
-        border: 1px solid transparent;
-        border-radius: 9px;
-        padding: 6px 9px;
-        flex: auto;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
+      .cta {
+        display: inline-flex;
+        gap: 12px;
+        font-weight: 700;
+        letter-spacing: 0.025em;
+        font-size: 0.9375rem;
       }
-      .phase.live {
-        background: var(--tint);
-        border-color: color-mix(in srgb, var(--accent) 52%, transparent);
+      .cta svg {
+        transition: transform 0.2s;
       }
-      .phaseTop {
-        display: flex;
-        align-items: center;
-        gap: 9px;
-        line-height: 21px;
-        font-size: 13px;
-        font-weight: 635;
+      .cta:hover svg,
+      a:hover .cta svg {
+        transform: translateX(4px);
       }
-      .phaseTop > span:last-child {
-        margin-left: auto;
-        font-size: 12px;
-        font-weight: 500;
-        color: var(--dim);
-        white-space: nowrap;
+      .panel,
+      .tile {
+        border: 1px solid var(--line);
+        border-radius: 2px;
       }
-      .num {
-        display: grid;
-        place-items: center;
-        color: var(--dim);
-        border-radius: 6px;
-        width: 22px;
-        height: 22px;
-        background: var(--row);
-        font: 600 12px monospace;
-      }
-      .live .num {
-        background: var(--accent);
-        color: var(--panel);
-      }
-      .live .phaseTop,
-      .done .num {
-        color: var(--accent);
-      }
-      .state {
-        flex-wrap: wrap;
-        gap: 5px;
-        margin: 7px 0 1px 30px;
-      }
-      .state .chip {
-        background: var(--well);
-      }
-      .qrow {
-        display: grid;
-        grid-template-columns: 1.1fr 1.6fr 64px 53px;
-        gap: 10px;
-        align-items: center;
-        font:
-          12px/1.6 ui-monospace,
-          monospace;
-        text-align: right;
-      }
-      .qrow > span:first-child {
-        text-align: left;
-        font: 12px system-ui;
-        white-space: nowrap;
-      }
-      .qhead,
-      .invalid {
-        color: var(--dim);
-      }
-      .invalid {
-        opacity: 0.58;
-      }
-      .invalid span:first-child {
-        text-decoration: line-through;
-      }
-      .track {
-        height: 7px;
-        border-radius: 5px;
-        overflow: hidden;
-        background: var(--line);
-      }
-      .track i {
-        display: block;
-        height: 100%;
-        background: var(--blue);
-        border-radius: 5px;
-      }
-      .best {
-        color: var(--accent);
-      }
-      .best i {
-        background: var(--accent);
-      }
-      .qhead {
-        margin: 5px 0;
-        font-size: 11px;
-      }
-      @keyframes flash {
-        from {
-          width: var(--old);
-          filter: brightness(2);
-        }
-      }
-      .flash i {
-        animation: flash 0.57s ease-out;
-      }
-      .explain {
-        font-size: 12px;
-        margin: 6px 0 1px 31px;
-        line-height: 1.6;
-      }
-      .coin {
-        margin: 7px 0;
-        position: relative;
-        height: 6px;
-        background: var(--blue);
-        border-radius: 4px;
-      }
-      .coin div {
-        background: var(--gold);
-        height: 100%;
-        border-radius: 4px;
-      }
-      .coin i {
-        position: absolute;
-        top: -4px;
-        background: var(--text);
-        width: 3px;
-        height: 14px;
-      }
-      .math {
-        font:
-          12px/1.6 ui-monospace,
-          monospace;
-      }
-      @keyframes appear {
-        from {
-          opacity: 0;
-          transform: translateY(4px);
-        }
-      }
-      .math div {
-        animation: appear 0.2s both;
-        animation-delay: calc(var(--i) * 0.11s);
+      .padded {
+        padding: 24px;
       }
       details {
         border-top: 1px solid var(--line);
       }
       summary {
-        cursor: pointer;
-        padding: 12px 16px;
-        color: var(--dim);
-        font-size: 13px;
-        font-weight: 600;
-      }
-      summary:hover {
-        color: var(--text);
+        padding-block: 16px;
+        font-weight: 700;
       }
       .scroll {
         overflow: auto;
-        max-height: 240px;
       }
       table {
-        width: 100%;
         border-collapse: collapse;
-        font-size: 13px;
+        width: 100%;
+        font-size: 0.875rem;
         text-align: right;
       }
       td,
       th {
-        padding: 9px;
-        border-bottom: 1px solid var(--line);
+        padding: 12px 8px;
         white-space: nowrap;
+        border-bottom: 1px solid var(--line);
       }
-      th:first-child,
-      td:first-child {
+      td:first-child,
+      th:first-child {
         text-align: left;
+        padding-left: 0;
       }
-      .section {
-        margin-top: 16px;
+      td:last-child,
+      th:last-child {
+        padding-right: 0;
       }
-      .padded {
-        padding: 18px;
-      }
-      #summary {
-        position: absolute;
-        top: 44%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        width: min(410px, 88%);
-        box-shadow: 0 20px 60px #030714bb;
-        text-align: center;
-      }
-      #summary p {
-        margin: 12px 0;
-      }
-      .route {
-        max-height: 88px;
-        overflow: auto;
-        font: 12px/1.7 monospace;
-        color: var(--dim);
-        margin-bottom: 14px;
-      }
-      dialog {
-        padding: 22px;
-        max-width: min(90vw, 480px);
-        color: var(--text);
-      }
-      dialog::backdrop {
-        background: #020819aa;
-      }
-      dt {
-        color: var(--accent);
-        font-weight: 600;
-        margin-top: 9px;
-      }
-      dd {
-        margin: 0;
-      }
-      @media (max-width: 1150px) {
-        .layout {
-          grid-template-columns: minmax(0, 1.4fr) minmax(385px, 1fr);
-        }
-        .tabs {
-          gap: 10px;
-        }
-        .tabs button {
-          font-size: 13px;
-        }
-        .tools {
-          gap: 5px;
-        }
-        .controls {
-          padding: 10px;
-        }
-        .stageTools {
-          bottom: 9px;
-        }
-        .stageTools button {
-          padding: 0 6px;
-        }
-        .phase {
-          padding: 4px 6px;
-        }
-        .qrow {
-          gap: 6px;
-          grid-template-columns: 104px 1fr 52px 40px;
-        }
-      }
-      @media (max-width: 1000px) {
-        nav {
-          padding-bottom: 10px;
-        }
-        .layout {
-          grid-template-columns: 1fr;
-        }
-        .sim,
-        .trace {
-          min-width: 0;
-        }
-        .qrow {
-          line-height: 2;
-        }
-        header {
-          flex-wrap: wrap;
-        }
-        .stageTools {
-          bottom: 7px;
-        }
-      }
-      @media (max-width: 640px) {
-        main {
-          padding: 0 9px 24px;
-        }
-        .logo {
-          width: 35px;
-          height: 35px;
-        }
-        .tabs {
-          gap: 6px;
-        }
-        .tabs button {
-          font-size: 11px;
-        }
-        .tabs svg,
-        .tools button:not(.primary) svg,
-        .compass {
-          display: none;
-        }
-        .tools button,
-        .tools select {
-          padding: 0 7px;
-          font-size: 12px;
-        }
-        .primary {
-          min-width: 70px;
-        }
-        .level {
-          font-size: 8px;
-          top: 5px;
-          left: 5px;
-          padding: 4px;
-        }
-        .hud small {
-          font-size: 8px;
-          letter-spacing: 0;
-        }
-        .hud b {
-          font-size: 11px;
-        }
-        .hud svg {
-          display: none;
-        }
-        .stageTools {
-          left: 5px;
-          right: 5px;
-        }
-        .stageTools button {
-          font-size: 10px;
-          height: 25px;
-          padding: 0 5px;
-        }
-        .stageTools svg {
-          display: none;
-        }
-        .stage {
-          padding-bottom: 25px;
-        }
-        .state {
-          margin-left: 0;
-        }
-        .phaseTop {
-          font-size: 12px;
-        }
-        .phaseTop > span:last-child {
-          font-size: 10px;
-        }
-        .controls label {
-          flex: auto;
-        }
-        .math {
-          font-size: 11px;
-        }
-        .row {
-          flex-wrap: wrap;
-        }
+      progress {
+        width: 100%;
+        display: block;
+        height: 6px;
+        accent-color: var(--ink);
       }
       @media (prefers-reduced-motion: reduce) {
-        * {
-          animation: none !important;
+        :root {
+          scroll-behavior: auto;
+        }
+        *,
+        *::before,
+        *::after {
           transition: none !important;
+          animation: none !important;
         }
       }
-      .stats {
-        display: grid;
-        grid-template-columns: repeat(6, 1fr);
-        padding: 14px 0;
+
+      .skip {
+        position: fixed;
+        left: 16px;
+        top: -120px;
+        z-index: 100;
+      }
+      .skip:focus {
+        top: 16px;
+      }
+      .mast {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: rgba(242, 242, 242, 0.9);
+        backdrop-filter: blur(12px);
         border-bottom: 1px solid var(--line);
+        height: 80px;
       }
-      .stats div {
-        padding: 0 18px;
-        border-right: 1px solid var(--line);
+      .mast .wrap,
+      .mast nav {
+        display: flex;
+        align-items: center;
+        gap: 32px;
+        height: 100%;
       }
-      .stats b {
-        display: block;
-        font-size: 19px;
-        font-weight: 650;
-        letter-spacing: -0.45px;
-        margin-top: 4px;
+      .mast nav {
+        margin-left: auto;
       }
-      #charts {
+      .mast nav a {
+        text-transform: uppercase;
+        font-size: 0.875rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+      }
+      .mast nav a:hover {
+        color: var(--mute-2);
+      }
+      .wordmark {
+        font-size: clamp(1.125rem, 1.75vw, 1.5rem);
+        white-space: nowrap;
+      }
+      .hero {
+        min-height: clamp(640px, calc(100svh - 80px), 1050px);
+        display: flex;
+        flex-direction: column;
+      }
+      .intro {
+        display: flex;
+        flex: auto;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        flex-direction: column;
+        gap: 32px;
+        padding-block: 72px;
+      }
+      #echo {
         position: relative;
-        padding: 0 12px 10px;
+        isolation: isolate;
+        font-size: min(11vw, 180px);
+        padding: 0.16em 0 0 0.16em;
+        line-height: 0.9;
       }
-      #curves {
-        width: 100%;
-        height: 308px;
-        display: block;
-        cursor: crosshair;
+      #echo span::before {
+        content: attr(data-word);
       }
-      #hover {
-        pointer-events: none;
+      #echo span {
         position: absolute;
-        top: 46px;
-        padding: 10px;
-        font-size: 12px;
-        box-shadow: 0 6px 15px #0004;
+        inset: 0.16em 0 0 0.16em;
+        pointer-events: none;
+        user-select: none;
+        z-index: -1;
       }
-      .split {
-        display: grid;
-        grid-template-columns: 1.15fr 1fr;
+      #echo span:nth-child(1) {
+        color: var(--echo-1);
+        transform: translate(-0.04em, -0.04em);
+      }
+      #echo span:nth-child(2) {
+        color: var(--echo-2);
+        transform: translate(-0.08em, -0.08em);
+        z-index: -2;
+      }
+      #echo span:nth-child(3) {
+        color: var(--echo-3);
+        transform: translate(-0.12em, -0.12em);
+        z-index: -3;
+      }
+      #echo span:nth-child(4) {
+        color: var(--echo-4);
+        transform: translate(-0.16em, -0.16em);
+        z-index: -4;
+      }
+      .intro p {
+        font-size: clamp(1.125rem, 1.45vw, 1.25rem);
+        line-height: 1.4;
+      }
+      .intro .row {
+        gap: 32px;
+        justify-content: center;
+      }
+      .intro .primary {
+        font-size: 1rem;
+        min-height: 52px;
+        padding: 12px 28px;
+      }
+      #facts {
+        border-top: 1px solid var(--line-strong);
+        border-bottom: 1px solid var(--line);
+        padding-block: 32px;
+      }
+      #facts div {
+        display: flex;
+        flex-direction: column-reverse;
+        gap: 12px;
+        grid-column: span 3;
+      }
+      #facts div + div {
+        padding-left: 32px;
+        border-left: 1px solid var(--line);
+      }
+      #facts dd {
+        font-size: clamp(2rem, 3.8vw, 3.5rem);
+        line-height: 1;
+      }
+
+      .story {
+        padding: var(--section) 0;
+      }
+      .story::before {
+        content: '';
+        display: block;
+        margin: 0 auto 48px;
+        width: 1px;
+        height: 96px;
+        background: var(--line);
+      }
+      blockquote {
+        max-width: 19ch;
+        margin: auto auto 96px;
+        text-align: center;
+        text-wrap: balance;
+      }
+      #principles article,
+      .mode {
+        grid-column: span 4;
+      }
+      #principles article {
+        padding-top: 24px;
+        border-top: 1px solid var(--line);
+      }
+      #principles span {
+        margin-right: 16px;
+        vertical-align: middle;
+        font-family: var(--body);
+      }
+      #principles p,
+      .mode p {
+        margin-top: 16px;
+        font-weight: 400;
+        color: var(--ink-2);
+      }
+      #modes {
+        padding-bottom: var(--section);
+      }
+      #modes h2 {
+        margin-bottom: 40px;
+      }
+      .mode {
+        border: 1px solid var(--line);
+        border-radius: 2px;
+        padding: 32px;
+        display: flex;
+        flex-direction: column;
+        align-items: start;
+        transition: background 0.2s;
+      }
+      .mode:hover,
+      .mode:focus-visible {
+        background: white;
+        color: var(--ink);
+      }
+      .mode svg:first-child {
+        margin-bottom: 64px;
+        transition: transform 0.45s var(--motion);
+      }
+      .mode:is(:hover, :focus-visible) > svg {
+        transform: rotate(12deg);
+      }
+      .mode p {
+        margin-bottom: 40px;
+        max-width: 36ch;
+      }
+      .mode .cta {
+        margin-top: auto;
+      }
+
+      #simulator:focus {
+        outline: 0;
+      }
+      .simhead {
         gap: 16px;
+        margin-bottom: 32px;
       }
-      .split > section {
-        min-width: 0;
+      .simhead .tabs,
+      .simhead .tools {
+        gap: 12px;
       }
-      .split .qrow {
-        line-height: 2;
+      .simhead .tools button {
+        padding: 8px 14px;
       }
-      #slice {
-        flex-wrap: wrap;
-        gap: 7px;
-        margin-bottom: 12px;
+      #play {
+        min-width: 84px;
       }
-      #slice select {
-        padding: 0 6px;
+      .tabs button,
+      .tabs button[aria-pressed],
+      #speed,
+      .plain {
+        background: none;
+        border: 0;
+        border-radius: 0;
+        border-bottom: 2px solid transparent;
+        color: var(--ink-2);
+        font-size: 0.875rem;
+        padding: 8px 0;
+        line-height: 1.2;
+      }
+      .tabs button[aria-pressed='true'],
+      #speed,
+      .tabs button:hover,
+      .plain:hover {
+        border-color: var(--ink);
+        color: var(--ink);
+      }
+      .sim,
+      .wide {
+        grid-column: span 8;
+      }
+      .trace,
+      .narrow {
+        grid-column: span 4;
+      }
+      .stage {
+        position: relative;
+        background: #ececec;
+        border: 1px solid var(--line);
+        border-radius: 2px;
+        padding: 16px;
+        isolation: isolate;
+      }
+      .level {
+        position: absolute;
+        left: 20px;
+        top: 20px;
+        font-family: var(--display);
+      }
+      #world {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1080/700;
+      }
+      .viewTools {
+        position: absolute;
+        top: 12px;
+        right: 16px;
+        display: flex;
+        gap: 8px;
+      }
+      .viewTools button {
+        width: 36px;
+        min-height: 36px;
+        padding: 0;
+        font-size: 20px;
+        border-color: var(--line);
+      }
+      .tools,
+      .stageTools {
+        gap: 8px;
+      }
+      .stageTools button,
+      .controls button,
+      #follow {
+        font-size: 0.8125rem;
+        min-height: 34px;
+        padding: 6px 12px;
+      }
+      .stageTools button:last-child {
+        margin-left: auto;
       }
       #legend {
         position: absolute;
-        right: 15px;
-        bottom: 57px;
-        font-size: 11px;
-        background: #0b1223df;
-        border-radius: 7px;
-        padding: 6px;
-        color: white;
+        right: 16px;
+        bottom: 64px;
+        padding: 8px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        font-size: 0.75rem;
       }
       .scale {
-        display: inline-block;
-        width: 74px;
+        display: inline-flex;
+        width: 60px;
         height: 8px;
-        border-radius: 3px;
-        background: linear-gradient(90deg, #e86269, #efd85b, #39dda0);
+        margin-inline: 4px;
+      }
+      .scale i {
+        flex: 1;
+        background: var(--ink);
+      }
+      #summary {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        background: var(--surface);
+        width: min(92%, 440px);
+        border-color: var(--line-strong);
+        text-align: center;
+      }
+      #summary p {
+        margin-block: 16px;
+      }
+      .route {
+        font-size: 0.875rem;
+        max-height: 120px;
+        overflow: auto;
+        margin: 8px 0 24px;
+        color: var(--ink-2);
+      }
+      .route strong {
+        background: var(--ink);
+        color: var(--bg);
+        padding-inline: 4px;
+      }
+      .hud,
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        padding: 20px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .hud > div,
+      .stats > div {
+        padding-inline: 16px 4px;
+        border-left: 1px solid var(--line);
+      }
+      .hud > div:first-child,
+      .stats > div:first-child {
+        border: 0;
+        padding: 0;
+      }
+      .hud small,
+      .stats small {
+        display: block;
+      }
+      .hud b,
+      .stats b {
+        display: block;
+        font: 700 clamp(1.125rem, 1.7vw, 1.5rem) / 1 var(--display);
+        letter-spacing: -0.035em;
+        margin-top: 8px;
+      }
+      .caption {
+        max-width: none;
+        height: 80px;
+        display: flex;
+        align-items: center;
+        font-size: 1.125rem;
+        line-height: 1.35;
+      }
+      .controls {
+        border-top: 1px solid var(--line);
+        padding: 16px 0;
+        gap: 12px;
+      }
+      .controls label:has(input[type='range']) {
+        flex: 1;
+      }
+      #scrub,
+      #drain {
+        flex: 1;
+      }
+      .controls svg,
+      #play svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.5;
+      }
+      .trace .heading {
+        min-height: 52px;
+        padding-bottom: 16px;
+      }
+      .trace .scroll {
+        max-height: 280px;
+      }
+      #log summary,
+      .disclose summary {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      #log summary:after,
+      .disclose summary:after {
+        content: '+';
+        margin-left: auto;
+        font-size: 1.25rem;
+      }
+      details[open] > summary:after {
+        content: '−';
       }
       #guide {
-        overflow-y: auto;
+        color: var(--ink);
+        padding: 32px;
+        max-width: min(90vw, 520px);
+        background: var(--surface);
       }
-      .scroll::-webkit-scrollbar,
-      #phases::-webkit-scrollbar {
-        width: 6px;
-        height: 6px;
+      #guide::backdrop {
+        background: #1116;
       }
-      .scroll::-webkit-scrollbar-thumb,
-      #phases::-webkit-scrollbar-thumb {
-        background: var(--line);
-        border-radius: 6px;
+      #guide dt {
+        font-weight: 700;
+        margin-top: 16px;
       }
-      @media (min-width: 1001px) {
-        .trace {
-          contain: size;
-          min-height: 665px;
-        }
-        .sim {
-          min-height: 675px;
-        }
-        #phases {
-          overflow: auto;
-          min-height: 0;
-        }
-        .trace:has(details[open]) {
-          contain: none;
-        }
-        .trace:has(details[open]) #phases {
-          min-height: 630px;
-        }
+      #guide p {
+        margin-top: 24px;
       }
-      @media (max-width: 1100px) {
-        .split {
-          grid-template-columns: 1fr;
-        }
-        .stats {
-          grid-template-columns: repeat(3, 1fr);
-          row-gap: 12px;
-        }
+      #analytics {
+        margin-top: 16px;
       }
-      @media (max-width: 640px) {
-        .stats {
-          grid-template-columns: repeat(2, 1fr);
-        }
-        .stats b {
-          font-size: 15px;
-        }
-        .stats small {
-          font-size: 9px;
-        }
+      #analytics .panel {
+        padding: 24px;
+      }
+      #analytics .panel .padded {
+        padding: 16px 0 0;
+      }
+      #slice {
+        gap: 8px;
+        margin-bottom: 16px;
       }
       #example {
+        margin: auto;
         max-width: 960px;
-        margin: 3vh auto;
       }
-      #example .padded {
-        padding: clamp(15px, 3vw, 36px);
+      #example .heading {
+        padding: 24px;
+        border-bottom: 1px solid var(--line);
+      }
+      #example .math {
+        margin-block: 24px;
+        min-height: 48px;
       }
       .journey {
         display: flex;
         align-items: center;
-        justify-content: space-around;
-        gap: 6px;
-        margin: 24px 0;
+        gap: 8px;
+        margin-block: 32px;
       }
       .journey b {
-        display: grid;
-        place-content: center;
-        text-align: center;
-        background: var(--row);
-        border: 1px solid var(--line);
-        border-radius: 12px;
         flex: 1;
-        min-height: 82px;
-        font-size: 18px;
+        display: grid;
+        text-align: center;
+        padding: 16px 0;
+        border: 1px solid var(--line);
+        font: 700 1.5rem var(--display);
       }
-      .journey b.lit {
-        background: var(--tint);
-        border-color: var(--accent);
-        color: var(--accent);
+      .journey .lit,
+      .badgeCell {
+        background: var(--ink);
+        color: var(--bg);
       }
-      #example td {
-        font-size: 15px;
-        padding: 13px;
+      .lit small {
+        color: inherit;
       }
-      #example .math {
-        min-height: 58px;
+
+      .phase {
+        border-top: 1px solid var(--line);
+        color: var(--ink-2);
+        font-size: 0.875rem;
+        line-height: 1.4;
+      }
+      .phaseTop {
         display: flex;
         align-items: center;
-        color: var(--accent);
-        font-size: 14px;
+        gap: 12px;
+        padding: 12px;
       }
-      @keyframes roll {
-        from {
-          transform: rotate(-160deg);
-        }
-        to {
-          transform: rotate(0);
-        }
+      .phaseTop .num {
+        font-size: 1.6rem;
+        min-width: 1.42em;
+        white-space: nowrap;
       }
-      .die {
+      .phaseTop span:last-child {
+        margin-left: auto;
+        text-align: right;
+        font-size: 0.8125rem;
+      }
+      .phaseTop .overline {
+        color: inherit;
+        letter-spacing: 0.05em;
+      }
+      .phase.live {
+        background: var(--ink);
+        color: var(--bg);
+        padding-bottom: 12px;
+      }
+      .phase .explain,
+      .state {
+        padding: 0 12px 12px;
+      }
+      .state {
+        gap: 8px;
+      }
+      .chip,
+      .tag {
+        border: 1px solid currentColor;
+        border-radius: 9999px;
+        padding: 3px 8px;
         display: inline-block;
-        animation: roll 0.35s;
-        font-size: 18px;
+        letter-spacing: 0.04em;
       }
-      @media (min-width: 1001px) {
-        #phases:has(.phase:nth-child(7).live) .phase {
-          padding-block: 3px;
-        }
-        #phases:has(.phase:nth-child(7).live) .qrow {
-          line-height: 1.43;
+      .tag {
+        background: var(--ink);
+        color: white;
+        border-color: var(--ink);
+      }
+      .tag.explore {
+        background: none;
+        border-style: dashed;
+        color: var(--ink);
+      }
+      .sheet,
+      .math {
+        background: white;
+        color: var(--ink);
+        padding: 12px;
+      }
+      .sheet {
+        margin: 0 8px;
+      }
+      .qrow {
+        display: grid;
+        align-items: center;
+        grid-template-columns: minmax(68px, 1.2fr) 1fr minmax(58px, 0.8fr) minmax(52px, 0.65fr);
+        text-align: right;
+        gap: 6px;
+        min-height: 24px;
+        font-size: 0.8125rem;
+      }
+      .qrow span:first-child {
+        text-align: left;
+      }
+      .qhead {
+        font-size: 0.75rem;
+        color: var(--ink-2);
+      }
+      .qrow.invalid {
+        color: var(--ink-2);
+        text-decoration: line-through var(--mute-2);
+      }
+      .track,
+      .draw {
+        display: block;
+        position: relative;
+        height: 1px;
+        background: var(--line);
+      }
+      .track i {
+        display: block;
+        height: 2px;
+        background: var(--echo-1);
+      }
+      .best {
+        font-weight: 700;
+      }
+      .best i,
+      .chosen i {
+        background: var(--ink);
+      }
+      .best .track:before {
+        content: 'GREEDY';
+        position: absolute;
+        top: -14px;
+        left: 0;
+        font-size: 10px;
+        letter-spacing: 0.05em;
+        border: 1px solid;
+        border-radius: 9999px;
+        padding: 0 4px;
+        line-height: 1.1;
+      }
+      .best .track {
+        margin-top: 12px;
+      }
+      .best.qrow {
+        min-height: 32px;
+      }
+      .flash i {
+        animation: adjust 0.6s var(--motion);
+      }
+      @keyframes adjust {
+        from {
+          width: var(--old);
         }
       }
-      @media (min-width: 1001px) and (max-width: 1170px) {
-        #phases:has(.phase:nth-child(7).live) .state {
-          display: none;
-        }
-        #phases .math {
-          font-size: 11px;
-        }
+      .draw {
+        margin: 16px 4px;
+        background: var(--ink);
       }
-      @media (max-width: 470px) {
-        #example th {
-          font-size: 9px;
-          letter-spacing: 0;
-          padding: 4px;
+      .draw b {
+        display: block;
+        position: absolute;
+        bottom: 0;
+        border-right: 1px dashed;
+        height: 12px;
+        background: #1112;
+      }
+      .draw i {
+        position: absolute;
+        width: 8px;
+        height: 8px;
+        background: var(--ink);
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+      }
+      .draw i:after {
+        content: '';
+        position: absolute;
+        left: 3px;
+        height: 12px;
+        width: 1px;
+        background: inherit;
+      }
+      .math div,
+      .ledger td {
+        padding-block: 6px;
+        border-bottom: 1px solid var(--line);
+      }
+      .math div:last-child {
+        border: 0;
+        font-weight: bold;
+      }
+      .negative {
+        border-bottom: 2px solid var(--signal);
+        font-weight: 700;
+      }
+      .math .negative {
+        color: var(--signal);
+        font-size: 1.1875rem;
+      }
+      .ledger tr:last-child {
+        font-weight: bold;
+      }
+      #inspector .qrow {
+        min-height: 32px;
+        font-size: 0.875rem;
+      }
+      #inspector .qhead {
+        font-size: 0.75rem;
+      }
+      .split > * {
+        grid-column: span 6;
+      }
+      #analytics > .panel #values {
+        max-width: 800px;
+      }
+      #analytics h2,
+      #windows h2 {
+        font-size: 1.5rem;
+      }
+      #values {
+        margin: 12px 0 16px;
+      }
+
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+      .showcase {
+        margin: 48px 0 32px;
+        align-items: center;
+      }
+      .tile {
+        position: relative;
+        background: var(--surface);
+        opacity: 0.86;
+        transition: opacity 0.12s;
+      }
+      .tile:hover,
+      .tile:focus,
+      .tile:focus-within {
+        opacity: 1;
+      }
+      .gauge,
+      .dial,
+      .graphic,
+      .veil {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+      }
+      .gauge,
+      .dial {
+        overflow: hidden;
+        border-radius: 9999px;
+      }
+      .gauge {
+        height: 500px;
+        align-self: center;
+      }
+      .gauge span {
+        max-width: 16ch;
+        line-height: 1.4;
+      }
+      .graphic {
+        position: relative;
+        height: 100%;
+        width: 100%;
+        gap: 16px;
+        isolation: isolate;
+      }
+      .graphic,
+      #charts,
+      #bench {
+        transition: transform 0.4s var(--motion);
+      }
+      .tile:is(:hover, :focus) .graphic,
+      #trainingCharts:hover #charts,
+      .benchmark:hover #bench {
+        transform: scale(1.05);
+      }
+      .fill {
+        position: absolute;
+        inset: auto 0 0;
+        background: var(--echo-3);
+        border-top: 1px solid var(--line-strong);
+        z-index: -1;
+      }
+      .graphic b {
+        font-size: clamp(3.5rem, 6.8vw, 6.5rem);
+      }
+      .veil {
+        position: absolute;
+        background: var(--bg);
+        width: min(216px, 72%);
+        aspect-ratio: 1;
+        border: 1px solid var(--ink);
+        border-radius: 50%;
+        font-size: 1.125rem;
+        line-height: 1.35;
+        padding: 24px;
+        opacity: 0;
+        transition: opacity 0.2s;
+      }
+      .tile:hover .veil,
+      .tile:focus .veil {
+        opacity: 1;
+      }
+      .dial {
+        grid-column: span 5;
+        aspect-ratio: 1;
+      }
+      .dial svg {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+      }
+      .benchmark {
+        grid-column: span 7;
+        align-self: stretch;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: start;
+        gap: 16px;
+      }
+      .benchmark .heading,
+      #bench {
+        width: 100%;
+      }
+      #bench td {
+        padding-block: 16px;
+      }
+      #trainingCharts {
+        min-height: 500px;
+      }
+      .stats {
+        padding-block: 16px;
+        border: 0;
+      }
+      .stats > div {
+        padding-left: 10px;
+      }
+      .stats b {
+        font-size: clamp(1rem, 1.28vw, 1.25rem);
+      }
+      #charts {
+        position: relative;
+      }
+      #curves {
+        width: 100%;
+        height: 322px;
+        cursor: crosshair;
+        display: block;
+        overflow: visible;
+      }
+      #curves text {
+        font: 500 12px var(--body);
+        fill: var(--ink-2);
+      }
+      #hover {
+        position: absolute;
+        top: 40px;
+        background: var(--surface);
+        padding: 12px;
+        font-size: 0.875rem;
+        border-color: var(--line-strong);
+        pointer-events: none;
+      }
+      #windows .panel {
+        padding: 24px;
+      }
+      #windows .padded {
+        padding: 16px 0 0;
+      }
+
+      #method .grid {
+        margin-top: 56px;
+        row-gap: 64px;
+      }
+      #method .grid > * {
+        grid-column: span 6;
+      }
+      #method h3.overline {
+        font: 700 0.75rem var(--body);
+        letter-spacing: 0.08em;
+      }
+      .formula {
+        margin-block: 32px 16px;
+        font-size: clamp(1.625rem, 3.75vw, 3.5rem);
+      }
+      .target {
+        font-size: clamp(1.125rem, 2.3vw, 2rem);
+        line-height: 1.25;
+      }
+      #terms {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        align-items: start;
+        margin-top: 32px;
+      }
+      #terms > * {
+        padding: 16px 24px 16px 0;
+        border-top: 1px solid var(--line);
+      }
+      #terms dt {
+        font: 700 1.5rem/1 var(--display);
+        height: 100%;
+      }
+      #terms dd {
+        font-weight: 400;
+      }
+      pre {
+        font:
+          0.875rem/1.85 ui-monospace,
+          monospace;
+        white-space: pre-wrap;
+        padding: 32px;
+        border: 1px solid var(--line);
+        border-bottom: none;
+      }
+      #method p {
+        margin-top: 16px;
+      }
+      #experiment {
+        margin-bottom: 16px;
+      }
+      #experiment small {
+        flex-basis: 100%;
+      }
+      footer {
+        background: var(--dark);
+        color: var(--on-dark);
+        padding-block: 80px;
+        border-top: 1px solid rgb(255 255 255/0.05);
+        font-size: 0.875rem;
+      }
+      footer .grid > * {
+        grid-column: span 3;
+        display: flex;
+        align-items: start;
+        flex-direction: column;
+        gap: 8px;
+      }
+      footer h3 {
+        color: var(--bg);
+        margin-bottom: 16px;
+      }
+      footer p {
+        margin-bottom: 16px;
+      }
+      footer a {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        overflow-wrap: anywhere;
+      }
+      footer a:hover {
+        color: white;
+      }
+      footer a:focus-visible {
+        outline-color: white;
+      }
+
+      .band {
+        scroll-margin-top: calc(-1 * var(--section) + 16px);
+      }
+      #top {
+        scroll-margin-top: 80px;
+      }
+      #simulator .heading,
+      #analytics,
+      .layout {
+        overflow-wrap: anywhere;
+      }
+      #app {
+        min-height: 850px;
+      }
+      #training {
+        min-height: 850px;
+      }
+      #training progress {
+        margin-top: 16px;
+      }
+      #guide dl {
+        margin: 0;
+      }
+      #play {
+        min-width: 96px;
+      }
+      #modeControls .controls {
+        min-height: 72px;
+      }
+      #results .overline,
+      .tile small,
+      #curves text,
+      .tile th {
+        color: #494949;
+        fill: #494949;
+      }
+      #log[open] summary:after,
+      .disclose[open] summary:after {
+        content: '−';
+      }
+      #curves:focus-visible {
+        outline-offset: 1px;
+      }
+      #bench,
+      #charts,
+      .mode svg {
+        transform-origin: center;
+      }
+      @media (max-width: 1280px) {
+        .simhead .tools {
+          flex: 1 0 100%;
+          gap: 16px;
         }
-        #example td {
-          padding: 6px;
+        .simhead label {
+          margin-left: auto;
         }
-        #example .padded {
-          padding: 10px;
+        .hud > div {
+          padding-left: 8px;
+        }
+        .hud small,
+        .stats small {
+          letter-spacing: 0.025em;
         }
         .phaseTop {
-          gap: 5px;
+          padding-inline: 8px;
+          gap: 8px;
         }
-        .phaseTop > span:last-child {
-          white-space: normal;
-          text-align: right;
+        .phaseTop .overline {
+          letter-spacing: 0;
         }
         .qrow {
-          grid-template-columns: 100px 1fr 46px 49px;
+          gap: 4px;
+        }
+        .phase .sheet {
+          padding: 8px;
+          margin-inline: 4px;
+        }
+        .stageTools button {
+          padding-inline: 10px;
+        }
+        .mode {
+          padding: 24px;
+        }
+        footer .grid > *:first-child {
+          grid-column: span 4;
+        }
+        footer .grid > nav {
+          grid-column: span 2;
+        }
+      }
+      @media (max-width: 1024px) {
+        :root {
+          --section: 96px;
+        }
+        .mast .wrap,
+        .mast nav {
+          gap: 16px;
+        }
+        .mast nav a {
+          font-size: 0.75rem;
+        }
+        .sim,
+        .trace,
+        .split > *,
+        #method .grid > * {
+          grid-column: 1/-1;
+        }
+        .trace .heading {
+          padding-top: 16px;
+        }
+        .trace {
+          border-top: 1px solid var(--line-strong);
+        }
+        .mode {
+          padding: 16px;
+        }
+        .mode svg:first-child {
+          margin-bottom: 32px;
+        }
+        .stats {
+          grid-template-columns: repeat(3, 1fr);
+          row-gap: 16px;
+        }
+        .stats > div:nth-child(4) {
+          padding: 0;
+          border: 0;
+        }
+        #trainingCharts {
+          padding: 16px;
+        }
+        #principles span {
+          display: block;
+          margin-bottom: 12px;
+        }
+        .gauge {
+          width: 100%;
+        }
+        #method .grid {
+          row-gap: 32px;
+        }
+        .benchmark {
+          padding: 16px;
+        }
+        .dial .graphic b {
+          font-size: 3.25rem;
+        }
+        footer .grid > *:nth-child(n) {
+          grid-column: span 6;
+        }
+      }
+      @media (max-width: 900px) {
+        .mast .wrap {
+          display: grid;
+          grid-template-columns: 1fr auto;
+          gap: 0 8px;
+        }
+        .mast nav {
+          grid-column: 1/-1;
+          grid-row: 2;
+          margin: 0;
+          justify-content: space-between;
+        }
+        .mast .button {
+          min-height: 30px;
+          padding: 6px 12px;
+          font-size: 0.75rem;
+        }
+        .simhead .tools {
+          gap: 8px;
+        }
+      }
+      @media (max-width: 768px) {
+        :root {
+          --gutter: 16px;
+          --section: 64px;
+        }
+        #principles article,
+        .mode,
+        .showcase > * {
+          grid-column: 1/-1;
+        }
+        .mode {
+          padding: 24px;
+        }
+        .mode p {
+          max-width: none;
+          margin-bottom: 24px;
+        }
+        .mode svg:first-child {
+          width: 48px;
+          height: 48px;
+        }
+        .story:before {
+          height: 64px;
+          margin-bottom: 32px;
+        }
+        blockquote {
+          margin-bottom: 48px;
+        }
+        .intro .row {
+          gap: 16px;
+        }
+        #facts {
+          gap: 24px 16px;
+          padding-block: 24px;
+        }
+        #facts div {
+          grid-column: span 6;
+        }
+        #facts div + div {
+          padding-left: 16px;
+        }
+        #facts div:nth-child(odd) {
+          border: 0;
+          padding: 0;
+        }
+        .simhead label {
+          margin-left: 0;
+        }
+        .simhead .tabs {
+          width: 100%;
+          justify-content: space-between;
+        }
+        .simhead .tools button {
+          padding-inline: 10px;
+        }
+        .stage {
+          padding: 8px 0 12px;
+        }
+        .level {
+          position: static;
+          display: inline-block;
+          margin: 8px 12px;
+        }
+        .viewTools {
+          top: 6px;
+          right: 8px;
+        }
+        .viewTools button {
+          min-height: 32px;
+          width: 32px;
+        }
+        #legend {
+          position: static;
+          margin: 8px 12px;
+        }
+        .stageTools {
+          padding-inline: 12px;
+          gap: 8px;
+        }
+        .stageTools button:last-child {
+          margin: 0;
         }
         .hud {
-          padding-inline: 4px;
+          grid-template-columns: repeat(3, 1fr);
+          row-gap: 16px;
         }
-        .tabs {
+        .hud > div:nth-child(4) {
+          padding: 0;
+          border: 0;
+        }
+        .dial,
+        .gauge {
+          justify-self: center;
+          width: min(100%, 440px);
+        }
+        .gauge {
+          width: min(100%, 360px);
+        }
+        .showcase {
+          margin-top: 32px;
+        }
+        .caption {
+          height: 96px;
+        }
+        .controls label:has(input[type='range']) {
+          flex-basis: 100%;
+        }
+        #analytics .panel,
+        .padded,
+        #windows .panel,
+        pre {
+          padding: 16px;
+        }
+        .journey {
+          gap: 4px;
+        }
+        .journey b {
+          font-size: 1.125rem;
+        }
+        #example .heading {
+          padding: 16px;
+        }
+        footer {
+          padding-block: 48px;
+        }
+      }
+      @media (max-width: 480px) {
+        .grid,
+        .layout,
+        .split {
+          column-gap: 16px;
+        }
+        #facts dd {
+          font-size: clamp(1.5rem, 7.2vw, 2rem);
+        }
+        .simhead .tabs button {
+          min-height: 48px;
+        }
+        .simhead .tabs {
+          align-items: stretch;
+        }
+        .wordmark {
+          font-size: clamp(0.9rem, 4.5vw, 1.125rem);
+        }
+        .mast nav {
+          gap: 4px;
+        }
+        .mast .button {
+          padding: 6px 8px;
+        }
+        .intro {
+          padding-block: 48px;
+        }
+        .intro .row {
+          flex-direction: column;
+        }
+        .intro p {
+          max-width: 30ch;
+        }
+        .simhead .tabs {
+          gap: 8px;
+        }
+        .tabs button {
+          font-size: 0.75rem;
+          white-space: normal;
+          flex: 1;
+        }
+        .stageTools {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+        }
+        .stageTools button {
+          padding: 6px;
+          font-size: 0.75rem;
+        }
+        .hud small,
+        .stats small {
+          font-size: 0.6875rem;
+        }
+        .caption {
+          height: 112px;
+        }
+        .controls button {
+          padding: 6px 10px;
+        }
+        .stats b {
+          font-size: 0.94rem;
+        }
+        #summary {
+          padding: 12px;
+        }
+        .route {
+          max-height: 64px;
+        }
+        #summary button {
+          padding: 8px;
+          font-size: 0.75rem;
+        }
+        .phaseTop {
           flex-wrap: wrap;
+        }
+        .phaseTop span:last-child {
+          font-size: 0.75rem;
+        }
+        #trainingCharts {
+          padding: 12px;
+        }
+        .tile:hover #charts,
+        .benchmark:hover #bench {
+          transform: none;
+        }
+        .dial .graphic b {
+          font-size: 2.875rem;
+        }
+        #example .padded {
+          overflow-x: auto;
+        }
+        footer .grid > *:nth-child(n) {
+          grid-column: 1/-1;
+        }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .reveal {
+          clip-path: inset(100% 0 0 0);
+          transition: clip-path 700ms var(--motion);
+        }
+        .reveal.visible,
+        .reveal:focus-within {
+          clip-path: inset(-8px);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .mode:hover > svg,
+        .mode:focus-visible > svg,
+        .tile:is(:hover, :focus) .graphic,
+        #trainingCharts:hover #charts,
+        .benchmark:hover #bench,
+        .cta:hover svg,
+        a:hover .cta svg {
+          transform: none;
+        }
+      }
+
+      #tempo button {
+        padding-inline: 0;
+        min-height: 32px;
+      }
+      #tempo {
+        gap: 12px;
+        width: auto;
+      }
+      #tempo button:is(:hover, [aria-pressed='true']) {
+        background: none;
+        color: var(--ink);
+        border-color: var(--ink);
+      }
+      @media (min-width: 1281px) {
+        .simhead {
+          gap: 12px;
+        }
+        .simhead .tools button {
+          padding-inline: 10px;
+        }
+        .simhead .tools {
+          gap: 8px;
+        }
+      }
+      @media (max-width: 1024px) {
+        .simhead .tools label {
+          margin-left: 0;
+        }
+      }
+      @media (max-width: 480px) {
+        .simhead .tools {
+          gap: 8px;
+        }
+        .simhead .tools button {
+          padding-inline: 9px;
+        }
+        #tempo {
+          gap: 10px;
+        }
+        #tempo button {
+          font-size: 0.8125rem;
+        }
+        #play {
+          min-width: 78px;
+        }
+      }
+      @media (max-width: 370px) {
+        .mast .wordmark {
+          font-size: 0.85rem;
+        }
+        .mast .button {
+          font-size: 0.6875rem;
+        }
+        .mast nav a {
+          font-size: 0.6875rem;
+        }
+        .qrow {
+          font-size: 0.75rem;
+        }
+        .stageTools button {
+          white-space: normal;
+        }
+      }
+      #zoom {
+        display: none;
+      }
+      #viewport {
+        overflow-x: auto;
+      }
+      @media (max-width: 640px) {
+        #zoom {
+          display: inline-flex;
+        }
+        .level {
+          font-size: 0.6875rem;
+          letter-spacing: 0.04em;
+        }
+        #viewport.zoomed canvas {
+          width: 640px;
+        }
+      }
+      @media (max-width: 360px) {
+        .viewTools {
+          position: static;
+          padding-inline: 12px;
         }
       }
     </style>
@@ -1313,126 +2020,374 @@
         return rows;
       }
     </script>
-    <main>
-      <header>
-        <div class="row">
-          <div class="logo" data-icon="robot"></div>
-          <div>
-            <h1>Indoor Delivery Robot: Q-Learning Visualizer</h1>
-            <p>Reinforcement learning in a simulated hotel</p>
+    <script>
+      // Presentation settings are outside the worker source.
+      // Some Fontshare responses omit the second family. Only supplement a
+      // successful but incomplete stylesheet. A blocked stylesheet stays offline.
+      if (
+        Array.from(document.fonts).some((face) => face.family.includes('Clash Display')) &&
+        !Array.from(document.fonts).some((face) => face.family.includes('Satoshi'))
+      ) {
+        const satoshi = [
+          'https://cdn.fontshare.com/wf/TTX2Z3BF3P6Y5BQT3IV2VNOK6FL22KUT/7QYRJOI3JIMYHGY6CH7SOIFRQLZOLNJ6/KFIAZD4RUMEZIYV6FQ3T3GP5PDBDB6JY.woff2',
+          'https://cdn.fontshare.com/wf/P2LQKHE6KA6ZP4AAGN72KDWMHH6ZH3TA/ZC32TK2P7FPS5GFTL46EU6KQJA24ZYDB/7AHDUZ4A7LFLVFUIFSARGIWCRQJHISQP.woff2',
+          'https://cdn.fontshare.com/wf/LAFFD4SDUCDVQEXFPDC7C53EQ4ZELWQI/PXCT3G6LO6ICM5I3NTYENYPWJAECAWDD/GHM6WVH6MILNYOOCXHXB5GTSGNTMGXZR.woff2',
+        ];
+        satoshi.forEach((url, i) =>
+          document.fonts.add(
+            new FontFace('Satoshi', 'url(' + url + ')', {
+              weight: ['400', '500', '700'][i],
+              display: 'swap',
+            }),
+          ),
+        );
+      }
+      CONFIG.WORD = 'LEARN';
+      CONFIG.VERSION = '1.1.0';
+      CONFIG.SCENE = {
+        velvet: 'oxblood',
+        fabrics: {
+          oxblood: ['#4b1520', '#6a2230', '#2f0c14'],
+          emerald: ['#0f3d33', '#1c5a4b', '#08231d'],
+          midnight: ['#1b2342', '#2b3866', '#0e1327'],
+        },
+        brass: '#b08d57',
+        highlight: '#d4b57a',
+        shadow: '#7d6238',
+        ivory: '#ece4d6',
+        bone: '#f4efe6',
+        stone: '#e6dccb',
+        walnut: '#3a2a20',
+        joint: '#2a1d16',
+        edge: '#2a2522',
+        lacquer: '#2b1d17',
+        backdrop: '#ececec',
+      };
+    </script>
+    <a class="skip button primary" href="#simulator">Skip to simulator</a>
+    <header class="mast">
+      <div class="wrap">
+        <a class="wordmark" href="#top">Delivery Robot / Q-Learning</a>
+        <nav aria-label="Main navigation">
+          <a href="#simulator">Simulator</a><a href="#results">Results</a><a href="#method">Method</a
+          ><a href="#modes">Modes</a>
+        </nav>
+        <a
+          class="button"
+          href="https://github.com/AbidQayyumBaharuddin/Indoor-Delivery-Robot-QLearning-Visualizer"
+          >View on GitHub</a
+        >
+      </div>
+    </header>
+    <main id="top" class="wrap">
+      <section class="hero" aria-labelledby="echo">
+        <div class="intro">
+          <h1 id="echo"></h1>
+          <p>A hotel delivery robot teaches itself the floor plan, one reward at a time.</p>
+          <div class="row">
+            <a href="#simulator" class="button primary">Start the simulation</a>
+            <a class="cta" href="#method">Read the method</a>
           </div>
         </div>
-        <div class="row">
-          <label
-            >Seed
-            <input
-              type="number"
-              id="seed"
-              min="0"
-              max="4294967295"
-              value="2123"
-              title="Changing the seed trains a new reproducible policy"
-          /></label>
-          <button id="help" title="Glossary and keyboard shortcuts" data-icon="help">Guide</button
-          ><button
-            id="theme"
-            class="icon"
-            aria-label="Toggle light and dark theme"
-            data-icon="sun"
-          ></button>
+        <dl class="grid" id="facts"></dl>
+      </section>
+
+      <section class="story" aria-labelledby="storyTitle">
+        <h2 class="sr" id="storyTitle">How the robot learns</h2>
+        <blockquote>A robot that finds the shortest route from <em>reward</em> alone.</blockquote>
+        <div class="grid" id="principles"></div>
+      </section>
+      <section id="modes" aria-labelledby="modeTitle">
+        <h2 id="modeTitle">Three <em>modes</em></h2>
+        <div class="grid">
+          <a class="mode" href="#simulator" data-mode="replay">
+            <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
+              <rect width="56" height="56" x="4" y="4" />
+            </svg>
+            <h3>Learning Replay</h3>
+            <p>Watch the robot learn, checkpoint by checkpoint. Inspect every decision.</p>
+            <span class="cta">Watch training</span>
+          </a>
+          <a class="mode" href="#simulator" data-mode="demo">
+            <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
+              <circle cx="32" cy="32" r="31" />
+            </svg>
+            <h3>Greedy Policy Demo</h3>
+            <p>Compare the trained policy with the optimal one under identical conditions.</p>
+            <span class="cta">Compare policies</span>
+          </a>
+          <a class="mode" href="#simulator" data-mode="td">
+            <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
+              <path d="M32 3 64 60H0Z" />
+            </svg>
+            <h3>TD Example</h3>
+            <p>Trace the reward back three moves in the worked example at Junction J.</p>
+            <span class="cta">Work through it</span>
+          </a>
         </div>
-      </header>
-      <nav>
-        <div class="tabs">
-          <button id="replay" data-icon="replay" aria-pressed="true">Learning Replay</button
-          ><button id="demo" data-icon="route" aria-pressed="false">Greedy Policy Demo</button
-          ><button id="td" data-icon="book" aria-pressed="false">TD Example</button>
+      </section>
+      <section id="simulator" class="band" aria-labelledby="simTitle" tabindex="-1">
+        <div class="heading simhead">
+          <h2 id="simTitle">Simulator</h2>
+          <div class="tabs" role="group" aria-label="Mode">
+            <button id="replay" aria-pressed="true">Learning Replay</button>
+            <button id="demo" aria-pressed="false">Greedy Policy Demo</button>
+            <button id="td" aria-pressed="false">TD Example</button>
+          </div>
+          <div class="tools" id="tools">
+            <button id="play" class="primary" title="Space">Play</button>
+            <button id="step" title="Right arrow">Step</button>
+            <button id="phase" title="Shift + right arrow">Phase Step</button>
+            <button id="reset" title="R">Reset</button>
+            <div id="tempo" class="tabs" role="group" aria-label="Playback speed"></div>
+            <select id="speed" hidden aria-label="Playback speed">
+              <option value=".5">0.5×</option>
+              <option value="1" selected>1×</option>
+              <option value="2">2×</option>
+              <option value="4">4×</option>
+              <option value="100">Turbo</option>
+            </select>
+            <label
+              >Seed
+              <input
+                type="number"
+                id="seed"
+                min="0"
+                max="4294967295"
+                value="2123"
+                title="Changing the seed trains a new reproducible policy"
+            /></label>
+          </div>
         </div>
-        <div class="tools" id="tools">
-          <button id="play" class="primary" data-icon="play" title="Space">Play</button
-          ><button id="step" data-icon="step" title="Right arrow">Step</button
-          ><button id="phase" data-icon="phase" title="Shift + right arrow">Phase Step</button
-          ><button id="reset" data-icon="reset" title="R">Reset</button>
-          <select id="speed" aria-label="Playback speed">
-            <option value=".5">0.5×</option>
-            <option value="1" selected>1×</option>
-            <option value="2">2×</option>
-            <option value="4">4×</option>
-            <option value="100">Turbo</option>
-          </select>
+        <div id="training" role="status">
+          <div id="status">Training</div>
+          <progress aria-label="Training episodes" id="progress"></progress>
         </div>
-      </nav>
-      <div id="training" class="panel progress">
-        <div id="status">Training</div>
-        <progress id="progress"></progress>
-      </div>
-      <div id="app" hidden>
-        <div class="layout">
-          <section class="panel sim">
-            <div class="hud" id="hud"></div>
-            <div class="stage">
-              <canvas
-                id="world"
-                width="1620"
-                height="1050"
-                aria-label="Level 2 hotel with a delivery robot and a central atrium"
-              ></canvas>
-              <div class="level inline" data-icon="layers">LEVEL 2</div>
-              <div class="compass inline" data-icon="arrow">N</div>
-              <div class="stageTools">
-                <div class="tools">
-                  <button id="heat" data-icon="heat" aria-pressed="false">Value heatmap</button
-                  ><button id="policy" data-icon="route" aria-pressed="false">Policy arrows</button
-                  ><button id="visits" data-icon="eye" aria-pressed="false">Visit glow</button>
+        <div id="app" hidden>
+          <div class="layout">
+            <div class="sim">
+              <figure class="stage">
+                <figcaption class="level">Level 2 / Boutique Wing</figcaption>
+                <div class="viewTools">
+                  <button
+                    id="zoom"
+                    aria-pressed="false"
+                    aria-label="Enlarge floor"
+                    title="Enlarge floor"
+                  >
+                    +</button
+                  ><button id="leftView" aria-label="Rotate left" title="Rotate left (Q)">↶</button
+                  ><button id="rightView" aria-label="Rotate right" title="Rotate right (E)">↷</button>
                 </div>
-                <button id="labels" data-icon="tag" aria-pressed="false" title="Show node labels">
-                  Labels
-                </button>
+                <div id="viewport">
+                  <canvas
+                    id="world"
+                    width="1620"
+                    height="1050"
+                    role="img"
+                    aria-label="Level 2, hotel floor"
+                  ></canvas>
+                </div>
+                <div class="stageTools tools">
+                  <button id="heat" aria-pressed="false">Value heatmap</button>
+                  <button id="policy" aria-pressed="false">Policy arrows</button>
+                  <button id="visits" aria-pressed="false">Visit counts</button>
+                  <button id="labels" aria-pressed="false">Show node labels</button>
+                </div>
+                <div id="summary" class="panel padded" hidden></div>
+              </figure>
+              <div class="hud" id="hud"></div>
+              <p class="caption" id="narrate" aria-live="polite" aria-atomic="true"></p>
+              <div id="modeControls"></div>
+            </div>
+            <section class="trace" aria-labelledby="traceTitle">
+              <div class="heading">
+                <h3 id="traceTitle">Decision panel</h3>
+                <span id="counter" class="overline"></span>
               </div>
-              <div id="summary" class="panel padded" hidden></div>
-            </div>
-            <div class="caption">
-              <span data-icon="robot"></span><span id="narrate" aria-live="polite"></span>
-            </div>
-            <div id="modeControls"></div>
-          </section>
-          <section class="panel trace">
-            <div class="heading">
-              <h2 class="inline" data-icon="pulse">Decision panel</h2>
-              <span id="counter" class="badge"></span>
-            </div>
-            <div id="phases"></div>
-            <details id="log">
-              <summary>Step log <span id="logcount"></span></summary>
-              <div class="scroll">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>t</th>
-                      <th>State</th>
-                      <th>Action</th>
-                      <th>Choice</th>
-                      <th>r</th>
-                      <th>Next</th>
-                      <th>TD error</th>
-                    </tr>
-                  </thead>
-                  <tbody id="rows"></tbody>
-                </table>
-              </div>
-            </details>
-          </section>
+              <div id="phases"></div>
+
+              <details id="log">
+                <summary>Step log <span id="logcount"></span></summary>
+                <div class="scroll">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>t</th>
+                        <th>State</th>
+                        <th>Action</th>
+                        <th>Choice</th>
+                        <th>r</th>
+                        <th>Next</th>
+                        <th>TD error</th>
+                      </tr>
+                    </thead>
+                    <tbody id="rows"></tbody>
+                  </table>
+                </div>
+              </details>
+            </section>
+          </div>
+          <div class="heading">
+            <button class="plain" id="help" title="Glossary and keyboard shortcuts">
+              Guide &amp; shortcuts
+            </button>
+          </div>
+          <div id="analytics"></div>
         </div>
-        <div id="analytics"></div>
-      </div>
-      <div id="example" hidden></div>
+        <div id="example" hidden></div>
+      </section>
+      <section id="results" class="band" aria-labelledby="resultsTitle">
+        <div class="heading">
+          <h2 id="resultsTitle">Training <em>results</em></h2>
+          <span class="overline" id="resultSeed"></span>
+        </div>
+        <div class="grid showcase">
+          <article class="wide tile padded" id="trainingCharts">
+            <div class="heading">
+              <h3>Training curves</h3>
+              <small id="windowLabel"></small>
+            </div>
+            <div class="stats" id="stats"></div>
+            <div id="charts">
+              <svg
+                id="curves"
+                role="slider"
+                tabindex="0"
+                aria-label="Training episode"
+                aria-describedby="chartHelp"
+                aria-valuemin="1"
+                aria-valuenow="1"
+              ></svg>
+              <div id="hover" class="panel" hidden></div>
+            </div>
+            <small id="chartHelp"
+              >Click the chart or use the arrow keys to select a replay episode.</small
+            >
+          </article>
+          <figure class="narrow tile gauge" tabindex="0">
+            <div class="graphic">
+              <div class="fill" id="fill"></div>
+              <b class="display" id="success"></b><span id="gaugeLabel"></span>
+            </div>
+            <figcaption class="veil" id="reportRate"></figcaption>
+          </figure>
+          <figure class="tile dial" tabindex="0">
+            <div class="graphic">
+              <svg viewBox="0 0 240 240" aria-hidden="true">
+                <path
+                  id="track"
+                  d="M54 186A93.34 93.34 0 1 1 186 186"
+                  fill="none"
+                  stroke="var(--echo-1)"
+                  pathLength="100"
+                />
+                <use href="#track" stroke-width="9" stroke-dasharray=".24 1.76" />
+                <path
+                  id="arc"
+                  d="M54 186A93.34 93.34 0 1 1 186 186"
+                  pathLength="100"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="7"
+                />
+                <circle id="needle" cx="54" cy="186" r="6" />
+              </svg>
+              <b class="display" id="eps"></b><span class="overline">Epsilon</span>
+            </div>
+            <figcaption class="veil" id="schedule"></figcaption>
+          </figure>
+          <article class="tile padded benchmark">
+            <div class="heading">
+              <h3>Policy comparison</h3>
+              <span class="overline" id="testDrain"></span>
+            </div>
+            <p class="muted" id="benchNote"></p>
+            <progress id="testProgress" max="1" hidden aria-label="Testing policies"></progress>
+            <div class="scroll" id="bench"></div>
+            <p id="finding" aria-live="polite"></p>
+            <button class="primary" id="evaluate" disabled>Run test episodes</button>
+          </article>
+        </div>
+        <details class="disclose">
+          <summary>Compare training windows</summary>
+          <div id="windows"></div>
+        </details>
+      </section>
+      <section class="band" id="method" aria-labelledby="methodTitle">
+        <h2 id="methodTitle">The <em>method</em></h2>
+        <div class="grid">
+          <article>
+            <h3 class="overline">Q-Learning update</h3>
+            <div class="display formula">Q(s, a) ← Q(s, a) + αδ</div>
+            <p class="target">δ = r + γ max<sub>a′</sub> Q(s′, a′) − Q(s, a)</p>
+            <dl id="terms"></dl>
+          </article>
+          <div>
+            <pre>
+Start with Q = 0 and N = 0
+For each training episode
+  Start at the dock with a full battery
+  Repeat until delivery, depletion or timeout
+    Choose a legal action using ε-greedy
+    Observe reward r and next state s′
+    Increment N(s, a)
+    V ← 0 if terminal, else max Q(s′, ·)
+    δ ← r + γV − Q(s, a)
+    Q(s, a) ← Q(s, a) + αδ
+    s ← s′</pre
+            >
+            <details class="disclose">
+              <summary>Why Q-Learning</summary>
+              <ul>
+                <li>
+                  <b>Model-free.</b> The robot can learn from a trip without knowing the traffic or
+                  battery probabilities.
+                </li>
+                <li>
+                  <b>Small state space.</b> Every legal state and action fits in a table. Each estimate
+                  can be inspected.
+                </li>
+                <li>
+                  <b>Off-policy.</b> Even when the robot explores, the update uses the best estimated
+                  next action.
+                </li>
+              </ul>
+            </details>
+          </div>
+          <article>
+            <h3>What if the battery lasted longer?</h3>
+            <p>Failures come mainly from the battery design, not the learning method.</p>
+            <p class="muted">
+              Change the drain probability per successful move. Both policies face the same traffic. The
+              demo resets and the learned Q-table stays fixed.
+            </p>
+          </article>
+          <div>
+            <div id="experiment" class="controls" inert>
+              <label
+                >Battery drain <input id="drain" type="range" min="0" max=".5" step=".01" /><b
+                  id="prob"
+                ></b
+              ></label>
+              <button id="lowDrain">0.10</button><button id="normalDrain">Restore</button
+              ><small id="iteration"></small>
+            </div>
+
+            <a class="cta" href="#results">Compare results</a>
+          </div>
+        </div>
+      </section>
       <dialog id="guide" class="panel">
         <h2>How to read a decision</h2>
         <dl>
           <dt>ε · Exploration rate</dt>
           <dd>The chance of trying a random legal action.</dd>
           <dt>Greedy action</dt>
-          <dd>The action with the highest estimated return. A star marks the winner of a random tie.</dd>
+          <dd>
+            The action with the highest estimated return. The GREEDY tag identifies the winner of a
+            random tie.
+          </dd>
           <dt>α · Learning rate</dt>
           <dd>How much of the new evidence changes an estimate.</dd>
           <dt>γ · Discount factor</dt>
@@ -1444,24 +2399,108 @@
         </dl>
         <p>
           Space plays or pauses. → advances an action. Shift + → advances a phase. R resets. Keys 1–5
-          select speed.
+          select speed. Q and E rotate the floor.
         </p>
         <br />
         <form method="dialog"><button class="primary">Close</button></form>
       </dialog>
     </main>
+    <footer>
+      <div class="wrap grid">
+        <div>
+          <h3>Delivery Robot / Q-Learning</h3>
+          <p>A robot learns to deliver parcels to two hotel rooms on a single charge.</p>
+          <span id="version"></span>
+        </div>
+        <nav aria-label="Footer navigation">
+          <h3>Navigate</h3>
+          <a href="#simulator">Simulator</a><a href="#results">Results</a><a href="#method">Method</a
+          ><a href="#modes">Modes</a>
+        </nav>
+        <div>
+          <h3>Project</h3>
+          <a href="https://github.com/AbidQayyumBaharuddin/Indoor-Delivery-Robot-QLearning-Visualizer"
+            >GitHub repository</a
+          >
+          <a href="#simulator">Live demo</a>
+          <a
+            href="https://github.com/AbidQayyumBaharuddin/Indoor-Delivery-Robot-QLearning-Visualizer/releases"
+            >Releases</a
+          >
+          <a
+            href="https://github.com/AbidQayyumBaharuddin/Indoor-Delivery-Robot-QLearning-Visualizer/blob/main/CHANGELOG.md"
+            >Changelog</a
+          >
+          <a
+            href="https://github.com/AbidQayyumBaharuddin/Indoor-Delivery-Robot-QLearning-Visualizer/issues"
+            >Issues</a
+          >
+        </div>
+        <div>
+          <h3>Credits &amp; references</h3>
+          <a href="https://github.com/AbidQayyumBaharuddin">AbidQayyumBaharuddin</a>
+          <a href="https://doi.org/10.1007/BF00992698">Watkins &amp; Dayan (1992)</a>
+          <a href="https://incompleteideas.net/book/the-book-2nd.html">Sutton &amp; Barto (2018)</a>
+          <a
+            href="https://github.com/AbidQayyumBaharuddin/Indoor-Delivery-Robot-QLearning-Visualizer/blob/main/LICENSE"
+            >MIT License</a
+          >
+        </div>
+      </div>
+    </footer>
 
     <script>
       'use strict';
+      const arrow =
+        '<svg aria-hidden="true" width="24" height="16" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M0 8H22M15 1L22 8L15 15"/></svg>';
+      const echo = document.getElementById('echo');
+      echo.textContent = C.WORD;
+      for (let i = 0; i < 4; i++) {
+        const copy = document.createElement('span');
+        copy.setAttribute('aria-hidden', 'true');
+        copy.dataset.word = C.WORD;
+        echo.append(copy);
+      }
+      document.getElementById('facts').innerHTML = [
+        [nodes.length, 'Nodes'],
+        [states.length, 'States'],
+        [actions.length, 'Actions'],
+        [C.episodes, 'Training episodes'],
+      ]
+        .map(
+          ([n, k]) =>
+            `<div><dt class="overline">${k}</dt><dd class="display">${n.toLocaleString('en-US')}</dd></div>`,
+        )
+        .join('');
+      document.querySelectorAll('.cta').forEach((el) => el.insertAdjacentHTML('beforeend', arrow));
+      document.getElementById('principles').innerHTML = [
+        [
+          'Observe and choose',
+          'The robot reads its location, battery, parcel and destination. It explores with probability ε and otherwise picks a move with the highest known value.',
+        ],
+        [
+          'Act and be rewarded',
+          `A move succeeds with probability ${C.success}, then drains one level with probability ${C.drain}. Each step costs ${C.stepCost}. Waiting costs ${C.stepCost + C.waitExtra} in total. Depletion adds ${C.depletion} and delivery adds +${C.DELIVERY_REWARD}.`,
+        ],
+        [
+          'Update and improve',
+          `Each step shifts Q(s, a) toward the reward plus the discounted best value of the next state. Training repeats for ${C.episodes.toLocaleString('en-US')} episodes.`,
+        ],
+      ]
+        .map(
+          ([title, text], i) =>
+            `<article><h3><span class="overline">0${i + 1}</span>${title}</h3><p>${text}</p></article>`,
+        )
+        .join('');
+      for (const link of document.querySelectorAll('[data-mode]'))
+        link.onclick = () => switchMode(link.dataset.mode);
       // Renderer. World coordinates use a 2:1 dimetric projection. Cache the lit floor.
       const $ = (id) => document.getElementById(id),
         canvas = $('world'),
         bg = canvas.cloneNode();
       let g = bg.getContext('2d');
       const P = (x, y, z = 0) => [540 + (x - y) * 94, 145 + (x + y) * 47 - z];
-      const xy = (n) => P(n.x, n.y);
-      const colors = ['#ffc65b', '#c599ff'],
-        rings = ['#4cffa4', '#ffc34c', '#ff515f', '#596875'];
+
       function ink(fill, stroke, w = 1) {
         if (fill) {
           g.fillStyle = fill;
@@ -1494,33 +2533,725 @@
         cs.forEach((c, i) => a.addColorStop(i / (cs.length - 1), c));
         return a;
       }
-      function glow(x, y, r, c, aspect = 1) {
-        g.save();
-        g.translate(x, y);
-        g.scale(1, aspect);
-        const a = g.createRadialGradient(0, 0, 0, 0, 0, r);
-        a.addColorStop(0, c);
-        a.addColorStop(1, c.slice(0, 7) + '00');
-        oval(0, 0, r, r, a);
-        g.restore();
+      // The camera rotates node coordinates before the unchanged 2:1 projection.
+      const S = C.SCENE,
+        [velvet, crest, crease] = S.fabrics[S.velvet];
+      const { ivory, bone, stone, walnut, joint, brass, highlight, shadow, lacquer } = S;
+      const inkBlack = '#111111',
+        signal = getComputedStyle(document.documentElement).getPropertyValue('--signal').trim();
+      const m = -0.63,
+        M = 4.63,
+        L = M - m,
+        D = 94,
+        H = 92;
+      const sceneFont = getComputedStyle(document.documentElement).getPropertyValue('--display');
+      let rotation = 0,
+        labelSize = 15,
+        hoverVoid = false;
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+      const mix = (a, b, u) => a + (b - a) * u,
+        clamp = (x) => Math.max(0, Math.min(1, x));
+      function orient(x, y, k = rotation) {
+        for (let i = 0; i < (k + 4) % 4; i++) [x, y] = [4 - y, x];
+        return [x, y];
       }
-      function label(str, x, y, c, size = 14, weight = 700) {
-        g.font = weight + ' ' + size + 'px system-ui,sans-serif';
-        g.textBaseline = 'middle';
+      const xy = (n) => P(...orient(n.x, n.y));
+      const screen = (x, y, z = 0) => P(...orient(x, y), z);
+      function label(str, x, y, c, size = 15) {
+        g.font = '700 ' + Math.max(labelSize, size) + 'px ' + sceneFont;
         g.textAlign = 'center';
+        g.textBaseline = 'middle';
         g.fillStyle = c;
-        g.fillText(str, x, y);
+        g.fillText(str, x, y + 0.5);
       }
-      function tag(str, x, y, c = '#e7f6ff', size = 16) {
-        const w = str.length * size * 0.63 + 19;
+      function plate(str, x, y, color = inkBlack, size = 16) {
+        size = Math.max(labelSize, size);
+        g.font = '700 ' + size + 'px ' + sceneFont;
+        const width = g.measureText(str).width + size * 0.9;
+        rect(x - width / 2, y - size * 0.72, width, size * 1.44, bone, 1, shadow, 1);
+        label(str, x, y, color, size);
+      }
+      function contact(x, y, w, h, strength = 0.28) {
         g.save();
-        g.shadowColor = '#07092199';
-        g.shadowBlur = 9;
-        g.shadowOffsetY = 4;
-        rect(x - w / 2, y - 14, w, 28, '#121928f7', 8, c, 1.4);
+        g.translate(x + 3, y + 2);
+        g.scale(1, h / w);
+        const a = g.createRadialGradient(0, 0, 0, 0, 0, w);
+        a.addColorStop(0, 'rgba(20,13,9,' + strength + ')');
+        a.addColorStop(1, 'rgba(20,13,9,0)');
+        oval(0, 0, w, w, a);
         g.restore();
-        label(str, x, y + 1, c, size);
       }
+      // Build flat textures once at high resolution, then project them with canvas transforms.
+      function layer(w, h, draw, scale = 2) {
+        const sheet = document.createElement('canvas'),
+          old = g;
+        sheet.width = Math.round(w * scale);
+        sheet.height = Math.round(h * scale);
+        g = sheet.getContext('2d');
+        g.scale(scale, scale);
+        draw();
+        g = old;
+        return sheet;
+      }
+      const parquet = layer(600, 600, () => {
+        rect(0, 0, 600, 600, joint);
+        // Two interlocking boards per lattice cell, one horizontal and one vertical.
+        const grain = ['#3d2a20', walnut, '#473126', '#503a2a', '#422e24', '#39291f', '#473328'];
+        for (let i = -1; i < 10; i++)
+          for (let j = -24; j <= 24; j++)
+            for (let k = 0; k < 2; k++) {
+              const x = (4 * i - j + 4 * k) * 15,
+                y = (4 * i + j) * 15;
+              if (x < -60 || x > 600 || y < -60 || y > 600) continue;
+              local(x, y, () => {
+                if (k) {
+                  g.translate(15, 0);
+                  g.rotate(Math.PI / 2);
+                }
+                rect(0.35, 0.35, 59.3, 14.3, grain[Math.abs(i * 13 + j * 11 + k * 5) % grain.length]);
+                rect(0.6, 0.5, 59, 14, grad(0, 0, 0, 15, '#ffdbad12', '#ffdbad00', '#0f08051c'));
+                for (let z = 2; z < 15; z += 2.1) {
+                  g.beginPath();
+                  g.moveTo(1, z);
+                  g.quadraticCurveTo(29, z + Math.sin(z + j) * 2, 59, z);
+                  ink(null, z < 7 ? '#f6d6af0e' : '#1b100b30', 0.5);
+                }
+              });
+            }
+        rect(0, 0, 600, 600, grad(0, 0, 540, 540, '#fff0ca19', '#ffedd205', '#130b0638'));
+      });
+      const weave = layer(600, 600, () => {
+        rect(0, 0, 600, 600, grad(0, 0, 600, 600, bone, ivory, '#e2d6c4'));
+        for (let k = -600; k < 600; k += 7) {
+          path(
+            [
+              [k, 0],
+              [k + 600, 600],
+            ],
+            null,
+            '#92764e24',
+            0.65,
+          );
+          path(
+            [
+              [k + 600, 0],
+              [k, 600],
+            ],
+            null,
+            '#fffdfaab',
+            0.9,
+          );
+        }
+      });
+      function woodFloor() {
+        g.save();
+        g.translate(...P(0, 0));
+        g.transform(1, 0.5, -1, 0.5, 0, 0);
+        rect(m * D, m * D, L * D, L * D, stone);
+        const edge = m * D + 6,
+          span = L * D - 12;
+        g.save();
+        rect(edge, edge, span, span, null);
+        g.clip();
+        g.drawImage(parquet, -80, -80, 600, 600);
+        g.restore();
+        rect(edge, edge, span, span, null, 0, shadow, 1.5);
+        // A common path for each inset keeps intersections free of seams.
+        function runner(inset) {
+          g.beginPath();
+          const w = 0.25 * D - inset,
+            pad = 0.32 * D - inset;
+          for (const [a, b] of edges) {
+            const [x, y] = orient(a.x, a.y),
+              [X, Y] = orient(b.x, b.y);
+            g.rect(
+              Math.min(x, X) * D - w,
+              Math.min(y, Y) * D - w,
+              Math.abs(x - X) * D + 2 * w,
+              Math.abs(y - Y) * D + 2 * w,
+            );
+          }
+          for (const n of nodes) {
+            const [x, y] = orient(n.x, n.y);
+            g.roundRect(x * D - pad, y * D - pad, 2 * pad, 2 * pad, Math.max(2, 9 - inset));
+          }
+        }
+        for (const [i, c] of [
+          [-0.9, joint],
+          [0, ivory],
+          [0.04 * D, brass],
+        ]) {
+          runner(i);
+          ink(c);
+        }
+        g.save();
+        runner(0.04 * D + 1.2);
+        g.clip();
+        g.drawImage(weave, -80, -80, 600, 600);
+        g.restore();
+        for (const n of nodes) {
+          const [x, y] = orient(n.x, n.y);
+          local(x * D, y * D, () => {
+            oval(0, 0, 12, 12, null, brass, 1.2);
+            for (let j = 0; j < 4; j++) {
+              g.rotate(Math.PI / 2);
+              path(
+                [
+                  [0, 9],
+                  [0, 16],
+                ],
+                null,
+                shadow,
+                1.5,
+              );
+            }
+          });
+        }
+        for (let k = 0; k < 4; k++) {
+          g.translate(4 * D, 0);
+          g.rotate(Math.PI / 2);
+          rect(m * D, m * D, L * D, 15, grad(0, m * D, 0, m * D + 15, '#200f09a6', '#200f0900'));
+        }
+        g.restore();
+      }
+      function slab() {
+        const outline = [P(m, m), P(M, m), P(M, M), P(m, M)];
+        g.save();
+        g.shadowColor = 'rgba(36,29,21,.22)';
+        g.shadowBlur = 30;
+        g.shadowOffsetX = 10;
+        g.shadowOffsetY = 20;
+        path(
+          outline.map(([x, y]) => [x, y + 30]),
+          S.edge,
+        );
+        g.restore();
+        box(m, m, L, L, -32, 32, stone, '#39312a', S.edge);
+        for (const z of [-4, -29])
+          path([P(m, M, z), P(M, M, z), P(M, m, z)], null, z === -4 ? highlight : shadow, 1.5);
+        woodFloor();
+      }
+      function context(c) {
+        const ctx = c.getContext('2d');
+        ctx.setTransform(c.width / 1080, 0, 0, c.height / 700, 0, (22 * c.height) / 700);
+        ctx.lineCap = ctx.lineJoin = 'round';
+        return ctx;
+      }
+      // A button sits at every capitonné seam intersection. Cache each direction of the pile.
+      function upholstery(channels, left) {
+        return layer(
+          510,
+          100,
+          () => {
+            rect(0, 0, 510, 100, velvet);
+            if (channels) {
+              const w = D * 0.2;
+              for (let x = 0; x < 510; x += w) {
+                rect(x, 0, w + 0.2, 100, grad(x, 0, x + w, 0, crease, crest, velvet, velvet, crease));
+                rect(x + 1, 0, 0.8, 100, '#09040355');
+              }
+            } else {
+              const pitch = D * 0.25,
+                w = pitch / 2,
+                h = 15;
+              for (let j = -1; j <= 8; j++)
+                for (let i = -1; i <= 22; i++) {
+                  const x = i * pitch + (j % 2) * w,
+                    y = j * h + 4;
+                  local(x, y, () => {
+                    const tuft = g.createRadialGradient(-3, -5, 1, 0, 0, 15);
+                    tuft.addColorStop(0, crest);
+                    tuft.addColorStop(0.48, velvet);
+                    tuft.addColorStop(1, crease);
+                    path(
+                      [
+                        [0, -h],
+                        [w, 0],
+                        [0, h],
+                        [-w, 0],
+                      ],
+                      tuft,
+                      crease,
+                      0.9,
+                    );
+                    path(
+                      [
+                        [-w + 1, 0.2],
+                        [0, -h + 1],
+                        [w - 0.6, 0],
+                      ],
+                      null,
+                      '#fff3cb25',
+                      0.75,
+                    );
+                    for (const a of [-1, 1])
+                      for (const b of [-1, 1]) {
+                        path(
+                          [
+                            [a * w, 0],
+                            [a * (w - 4), b * 3],
+                            [a * (w - 5), b * 6],
+                          ],
+                          null,
+                          '#12030860',
+                          0.85,
+                        );
+                        path(
+                          [
+                            [0, b * h],
+                            [a * 2, b * 10],
+                            [a * 6, b * 7],
+                          ],
+                          null,
+                          '#10020666',
+                          0.8,
+                        );
+                      }
+                  });
+                }
+              for (let j = 0; j <= 7; j++)
+                for (let i = 0; i <= 22; i++) {
+                  const x = i * pitch + (j % 2) * w,
+                    y = j * h + 4;
+                  oval(x + 0.5, y + 1, 2.3, 2.4, '#11080a88');
+                  oval(x, y, 1.75, 1.85, velvet, brass, 0.75);
+                  oval(x - 0.55, y - 0.75, 0.75, 0.55, highlight);
+                }
+            }
+            rect(
+              0,
+              0,
+              510,
+              100,
+              grad(0, 25, 480, 120, '#ffe9cd02', '#ffe9cd12', '#ffe9cd00', '#13040725'),
+            );
+            if (!left) rect(0, 0, 510, 100, '#10050725');
+            rect(0, 86, 510, 14, grad(0, 86, 0, 100, '#0e050300', '#0e050385'));
+          },
+          3,
+        );
+      }
+      const fabric = [false, true].map((channels) => [
+        upholstery(channels, false),
+        upholstery(channels, true),
+      ]);
+      function panelFabric(x, y, w, h, channel = false, left = false) {
+        const sheet = fabric[+channel][+left];
+        g.drawImage(sheet, 0, (100 - h) * 3, w * 3, h * 3, x, y, w, h);
+      }
+      function trim(x, y, w, h = 3) {
+        rect(x, y, w, h, grad(x, y, x, y + h, highlight, brass, shadow));
+      }
+      function walls() {
+        const width = L * D;
+        for (const side of [-1, 1]) {
+          local(
+            ...P(m, m),
+            () => {
+              const x = side === 1 ? 0 : -width;
+              panelFabric(x, -H, width, H, false, side < 0);
+              for (const z of [0, 24, H - 3]) trim(x, -z - 3, width);
+              for (const end of [x, x + width - 3]) rect(end, -H, 3, H, brass);
+            },
+            side * 0.5,
+          );
+          const start = side === 1 ? P(m, M) : P(M, m);
+          local(
+            ...start,
+            () => {
+              const x = side === 1 ? 0 : -width;
+              panelFabric(x, -23, width, 23, true, side === 1);
+              trim(x, -24, width, 3);
+              trim(x, -2, width, 2);
+              for (const end of [x, x + width - 2]) rect(end, -24, 2, 24, highlight);
+            },
+            side * 0.5,
+          );
+        }
+        const crown = [P(m, M, H), P(m, m, H), P(M, m, H)];
+        path(crown, null, shadow, 5);
+        path(
+          crown.map(([x, y]) => [x, y - 1]),
+          null,
+          highlight,
+          3,
+        );
+        path([P(m, M, 24), P(M, M, 24), P(M, m, 24)], null, highlight, 2);
+      }
+      function archFrame(i, back) {
+        const [x, y] = orient(i, back ? 0 : 4);
+        const vertical = rotation % 2 === 1;
+        const high = (vertical ? x : y) === 0;
+        const edge = high ? m : M;
+        const center = vertical ? P(edge, y) : P(x, edge);
+        return { center, high, skew: vertical ? -0.5 : 0.5 };
+      }
+      function hatch(x, y, w, h) {
+        g.save();
+        rect(x, y, w, h, bone);
+        g.clip();
+        for (let i = -h; i < w; i += 5)
+          path(
+            [
+              [x + i, y + h],
+              [x + i + h, y],
+            ],
+            null,
+            inkBlack,
+            1.4,
+          );
+        g.restore();
+      }
+      function room(i, back, open = 0) {
+        const num = back ? 201 + i : 205 + i;
+        const { center, high, skew } = archFrame(i, back);
+        const low = !high || num === 209;
+        local(
+          ...center,
+          () => {
+            const h = low ? 23 : 81;
+            panelFabric(-35, -h, 70, h, true, skew < 0);
+            rect(-26, -h, 52, h, joint, 0, brass, 1.6);
+            trim(-28, -h - 2, 56, 3);
+            const width = 49 * (1 - open * 0.91);
+            if (num === 209) {
+              const lift = 8 + open * 10;
+              path(
+                [
+                  [-24, 0],
+                  [-24 + width, lift],
+                  [-24 + width, lift - h],
+                  [-24, -h],
+                ],
+                lacquer,
+                brass,
+                1.4,
+              );
+              trim(-28, -1, 56, 3);
+            } else {
+              rect(
+                -24,
+                -h + 2,
+                width,
+                h - 2,
+                grad(-24, 0, 24, 0, '#402f25', lacquer, '#211711'),
+                0,
+                shadow,
+                1,
+              );
+              if (!low) {
+                rect(-20, -h + 6, Math.max(1, width - 8), h - 12, null, 0, shadow, 1);
+                if (open < 0.6) {
+                  rect(width - 34, -34, 4, 12, brass);
+                  oval(width - 32, -30, 3, 2, highlight);
+                }
+              }
+            }
+          },
+          skew,
+        );
+        const [x, y] = center;
+        const size = Math.max(labelSize, num === 204 || num === 209 ? 20 : 14);
+        const w = Math.max(42, size * 2.15),
+          h = size * 1.3;
+        const offset = num === 209 ? -Math.min(25, w * 0.55) : 0;
+        const Y = num === 209 ? y - (high ? 48 : 16) : y - (low ? 12 : 54);
+        local(
+          x + offset,
+          Y,
+          () => {
+            if (num === 209) {
+              rect(-2, 0, 4, 24, brass);
+              oval(0, 24, 10, 3, shadow);
+              hatch(-w / 2 - 4, -h / 2 - 4, w + 8, h + 8);
+              rect(-w / 2, -h / 2, w, h, ivory, 0, brass, 1);
+              label(num, 0, 0, inkBlack, size);
+            } else {
+              rect(
+                -w / 2,
+                -h / 2,
+                w,
+                h,
+                num === 204 ? inkBlack : lacquer,
+                1,
+                num === 204 ? highlight : shadow,
+                1,
+              );
+              label(num, 0, 0, num === 204 ? highlight : stone, size);
+            }
+          },
+          skew,
+        );
+      }
+      function artwork(i) {
+        const center = rotation % 2 ? P(i, m) : P(m, i);
+        local(
+          ...center,
+          () => {
+            rect(-24, -75, 48, 47, joint, 0, brass, 2);
+            rect(-20, -71, 40, 39, bone);
+            if (i === 1) {
+              oval(-6, -55, 11, 11, inkBlack);
+              rect(6, -58, 8, 22, inkBlack);
+            } else if (i === 2) {
+              for (let j = 0; j < 4; j++) {
+                rect(-16 + 9 * j, -68, 4, 32, inkBlack);
+                rect(-16, -68 + 9 * j, 32, 3, inkBlack);
+              }
+            } else {
+              rect(-16, -68, 32, 32, inkBlack);
+              oval(0, -52, 13, 13, bone);
+              oval(0, -52, 7, 7, inkBlack);
+            }
+            rect(-18, -90, 36, 10, grad(0, -90, 0, -80, '#ffe4ad00', '#ffe4ad14'));
+            trim(-17, -82, 34, 3);
+          },
+          rotation % 2 ? 0.5 : -0.5,
+        );
+      }
+      function atrium() {
+        const pts = [P(1.38, 1.38), P(2.62, 1.38), P(2.62, 2.62), P(1.38, 2.62)];
+        g.save();
+        path(pts, S.edge, brass, 4);
+        g.clip();
+        for (let k = 1; k < 4; k++) {
+          const lip = pts.map(([x, y]) => [x, y + k * 7]);
+          path(lip, k === 3 ? joint : '#4b4035', shadow, 1);
+        }
+        g.clip();
+        for (let i = 0; i < 12; i++)
+          for (let j = 0; j < 12; j++) {
+            const a = 0.14;
+            tile(1 + i * a, 1 + j * a, a, a, (i + j) % 2 ? '#b9afa0' : '#413b37', -26, '#695d53', 0.45);
+          }
+        rect(420, 270, 240, 140, grad(0, 316, 0, 394, '#140e0cc9', '#140e0c0d'));
+        oval(540, 361, 55, 26, velvet, brass, 1.6);
+        oval(540, 361, 48, 23, null, shadow, 1.5);
+        g.restore();
+        function rail(i) {
+          const [x, y] = pts[i],
+            [X, Y] = pts[(i + 1) % 4];
+          path(
+            [
+              [x, y],
+              [X, Y],
+              [X, Y - 21],
+              [x, y - 21],
+            ],
+            'rgba(203,223,218,.15)',
+            '#fff9',
+            1,
+          );
+          for (let j = 0; j <= 4; j++) {
+            const a = mix(x, X, j / 4),
+              b = mix(y, Y, j / 4);
+            rect(a - 1.2, b - 21, 2.4, 21, grad(a - 1, 0, a + 1, 0, highlight, shadow));
+            oval(a, b, 2.8, 1.4, brass);
+          }
+          path(
+            [
+              [x, y - 21],
+              [X, Y - 21],
+            ],
+            null,
+            shadow,
+            4,
+          );
+          path(
+            [
+              [x, y - 22],
+              [X, Y - 22],
+            ],
+            null,
+            highlight,
+            2,
+          );
+        }
+        rail(0);
+        rail(3);
+        for (const k of [-1, 0, 1])
+          path(
+            [
+              [540, 278],
+              [540 + k * 37, 325],
+            ],
+            null,
+            brass,
+            1.5,
+          );
+        rect(534, 276, 12, 5, brass);
+        for (let i = 0; i < 3; i++) {
+          const y = 323 + i * 10,
+            w = 41 - i * 11;
+          oval(540, y + 2, w, w / 2, null, shadow, 4);
+          oval(540, y, w, w / 2, null, grad(500, y, 580, y, brass, '#eedbb8', brass, shadow), 3);
+        }
+        rail(1);
+        rail(2);
+      }
+      function seal(x, y, letter) {
+        const r = Math.max(labelSize * 0.78, 15);
+        oval(x, y, r, r, grad(x - r, y - r, x + r, y + r, '#f2ddab', highlight, brass), joint, 1.3);
+        oval(x, y, r - 3, r - 3, null, shadow, 1);
+        label(letter, x, y, inkBlack, 17);
+      }
+      function dock(charging = false) {
+        const [x, y] = xy(nodes[ids.A5]);
+        oval(x, y, 39, 19, grad(x - 38, y, x + 38, y, shadow, highlight, brass), shadow, 1);
+        oval(x, y, 33, 16, null, joint, 1.3);
+        const [a, b] = screen(-0.45, 4);
+        local(
+          a,
+          b,
+          () => {
+            panelFabric(-22, -40, 44, 40, true);
+            rect(-19, -34, 38, 32, brass, 1, shadow, 1);
+            rect(-15, -28, 30, 12, inkBlack);
+            for (let j = 0; j < 3; j++) rect(-12 + j * 9, -25, 6, 6, charging ? bone : brass);
+          },
+          rotation % 2 ? 0.5 : -0.5,
+        );
+        seal(x + (x >= 540 ? -1 : 1) * -48, y + 12, 'D');
+      }
+      function concierge() {
+        const [x, y] = screen(0.47, 1.96);
+        local(
+          x,
+          y,
+          () => {
+            contact(0, 0, 54, 22);
+            rect(-28, -68, 56, 68, joint, 0, shadow, 2);
+            for (const j of [-68, -34, -4]) {
+              rect(-26, j, 52, 5, walnut);
+              trim(-27, j, 54, 2);
+            }
+            for (let i = 0; i < 3; i++) {
+              const bx = i === 2 ? 1 : -22,
+                by = i === 0 ? -58 : i === 1 ? -30 : -25;
+              rect(bx, by, 20, by === -25 ? 19 : 22, ivory, 0, brass, 1);
+              rect(bx + 8, by, 4, 21, inkBlack);
+              rect(bx, by + 4, 20, 3, inkBlack);
+            }
+            for (const s of [-28, 25]) rect(s, -69, 3, 69, brass);
+            trim(-31, -70, 62);
+            trim(-30, -3, 60);
+          },
+          rotation % 2 ? 0.5 : -0.5,
+        );
+        seal(x, y - 69, 'S');
+      }
+      function liftDoor(open = 0) {
+        const [x, y] = screen(3.54, 2.05);
+        local(
+          x,
+          y,
+          () => {
+            contact(0, 0, 49, 19);
+            panelFabric(-31, -75, 62, 75, true);
+            rect(-25, -57, 50, 57, inkBlack, 0, brass, 2);
+            for (const k of [-1, 1]) {
+              const w = 23 * (1 - open),
+                xx = k === -1 ? -24 : 24 - w;
+              if (w > 0.01)
+                rect(xx, -55, w, 54, grad(xx, 0, xx + w, 0, '#a38b68', '#ebddc3', '#b29874', '#dbc7a6'));
+            }
+            trim(-32, -76, 64);
+            trim(-25, -1, 50);
+            const h = Math.max(19, labelSize * 1.15);
+            rect(-Math.max(13, h / 2), -66 - h / 2, Math.max(26, h), h, inkBlack, 0, brass, 1);
+            label(2, 0, -66, bone, 15);
+          },
+          rotation % 2 ? 0.5 : -0.5,
+        );
+        seal(x + 31, y - 16, 'L');
+      }
+      function furnishings() {
+        // All four freestanding objects sit outside the runners.
+        local(...screen(3.49, 2.48), () => {
+          contact(0, 0, 36, 14);
+          oval(0, -2, 19, 9, shadow);
+          rect(-20, -19, 40, 16, grad(-20, 0, 20, 0, crest, velvet, crease));
+          oval(0, -18, 20, 10, crest, brass, 1);
+          oval(0, -18, 3, 1.6, crease);
+        });
+        local(...screen(0.6, 2.4), () => {
+          contact(0, 0, 23, 8);
+          oval(0, 0, 12, 6, shadow);
+          oval(0, -2, 12, 5, brass);
+          rect(-1.8, -63, 3.6, 62, brass);
+          for (let i = 0; i < 20; i++) {
+            path(
+              [
+                [-12 + 1.2 * i, -79],
+                [-10.8 + 1.2 * i, -79],
+                [-16.2 + 1.8 * i, -56],
+                [-18 + 1.8 * i, -56],
+              ],
+              i % 2 ? ivory : '#c8b99e',
+            );
+          }
+          oval(0, -79, 12, 4, bone, brass);
+          oval(0, -56, 18, 5, stone, shadow);
+        });
+        local(...screen(-0.38, 3.43), () => {
+          contact(0, 0, 28, 14);
+          rect(-3, -20, 6, 20, shadow);
+          oval(0, 0, 12, 5, brass);
+          oval(0, -20, 18, 9, joint);
+          oval(0, -23, 18, 9, walnut, brass);
+          oval(0, -32, 7, 10, grad(-7, 0, 7, 0, bone, stone, '#a49380'));
+          rect(-3, -46, 6, 10, stone);
+          oval(0, -46, 3, 1.5, joint, brass);
+        });
+        local(...P(-0.39, -0.32), () => {
+          contact(0, 0, 31, 12);
+          oval(0, 0, 12, 5, shadow);
+          rect(-12, -21, 24, 21, grad(-12, 0, 12, 0, brass, highlight, shadow));
+          oval(0, -21, 12, 6, joint, highlight);
+          for (let i = -5; i <= 5; i++) {
+            g.save();
+            g.translate(0, -20);
+            g.rotate(i * 0.19);
+            const h = 50 - Math.abs(i) * 3 + 5 * (i % 2);
+            g.beginPath();
+            g.moveTo(0, 0);
+            g.quadraticCurveTo(-12, -h * 0.65, 0, -h);
+            g.quadraticCurveTo(11, -h * 0.6, 0, 0);
+            ink(i % 2 ? '#42472e' : '#606345');
+            path(
+              [
+                [0, 0],
+                [0, 3 - h],
+              ],
+              null,
+              '#bfba8766',
+              1,
+            );
+            g.restore();
+          }
+        });
+      }
+      function landmarks() {
+        for (let i = 1; i <= 3; i++) artwork(i);
+        for (let i = 0; i < 5; i++) {
+          room(i, true);
+          if (i) room(i, false);
+        }
+        atrium();
+        furnishings();
+        dock();
+        concierge();
+        liftDoor();
+      }
+      function buildFloor() {
+        g = context(bg);
+        rect(0, -22, 1080, 700, S.backdrop);
+        slab();
+        walls();
+        landmarks();
+        g = context(canvas);
+      }
+
       function tile(x, y, w, h, fill, z = 0, line, lw) {
         path([P(x, y, z), P(x + w, y, z), P(x + w, y + h, z), P(x, y + h, z)], fill, line, lw);
       }
@@ -1538,522 +3269,169 @@
         fn();
         g.restore();
       }
-      function plant(x, y, scale = 1) {
-        local(...P(x, y), () => {
-          g.scale(scale, scale);
-          glow(0, 0, 30, '#301224b0', 0.45);
-          const pot = grad(-13, 0, 13, 0, '#6e4c43', '#ffe2b9', '#ae7652', '#543133');
-          path(
-            [
-              [-14, -19],
-              [-10, 0],
-              [10, 0],
-              [14, -19],
-            ],
-            pot,
-          );
-          oval(0, 0, 10, 4, pot);
-          oval(0, -19, 14, 6, '#443537', '#ffc88a', 2);
-          for (let i = 0; i < 13; i++) {
-            g.save();
-            g.translate(0, -18 - (i % 4) * 4);
-            g.rotate(Math.sin(i * 4) * 1.25);
-            const h = 20 + (i % 5) * 4;
-            g.beginPath();
-            g.moveTo(0, 0);
-            g.quadraticCurveTo(-15, -h * 0.67, 0, -h);
-            g.quadraticCurveTo(13, -h * 0.55, 0, 0);
-            ink(['#136451', '#2a9470', '#80bf77', '#1a7758'][i % 4]);
-            path(
-              [
-                [0, 0],
-                [0, 5 - h],
-              ],
-              null,
-              '#d4f89977',
-            );
-            g.restore();
-          }
-        });
+      // Invert the shared CSS easing curve so a glide lasts 600 ms at normal speed.
+      function smooth(u) {
+        if (reduce.matches) return clamp(u * 6);
+        let lo = 0,
+          hi = 1;
+        for (let i = 0; i < 14; i++) {
+          const t = (lo + hi) / 2,
+            v = 1 - t;
+          if (3 * v * v * t * 0.77 + 3 * v * t * t * 0.175 + t * t * t < u) lo = t;
+          else hi = t;
+        }
+        if (u === 0 || u === 1) return u;
+        return lo * lo * (3 - 2 * lo);
       }
-      function door(x, y, num, south = false, opened = 0) {
-        const target = num === 204 || num === 209,
-          c = colors[+(num === 209)];
-        local(
-          ...P(x, y, south ? -49 : 0),
-          () => {
-            if (south) g.scale(1, 0.66);
-            rect(-30, -72, 60, 73, '#503139', 2, '#be8d5e', 2);
-            rect(-25, -68, 50, 69, '#150f1f');
-            g.save();
-            g.translate(-24, 0);
-            g.scale(1 - 0.92 * opened, 1);
-            rect(0, -67, 48, 67, grad(0, 0, 48, 0, '#653627', '#ad623b', '#733925'), 1, '#e0a059');
-            for (let i = 0; i < 2; i++) rect(5, -61 + 32 * i, 38, 24, '#481a1833', 1, '#eeba7066', 1.4);
-            oval(39, -24, 3, 3, '#ffd981');
-            rect(32, -25, 9, 2, '#ffe398');
-            if (target) glow(24, -49, 34, c + 'b0');
-            rect(6, -58, 36, 17, target ? c : '#58372a', 3, '#deb178');
-            label(num, 24, -49, target ? '#281425' : '#ffdb94', 13);
-            g.restore();
-          },
-          0.5,
-        );
-      }
-      function atrium() {
-        const points = [P(1.39, 1.39), P(2.61, 1.39), P(2.61, 2.61), P(1.39, 2.61)];
-        g.save();
-        path(points, '#0c162b', '#805635', 6);
-        g.clip();
-        for (let i = 0; i < 8; i++)
-          for (let j = 0; j < 8; j++)
-            tile(1.2 + i * 0.2, 1.2 + j * 0.2, 0.2, 0.2, (i + j) % 2 ? '#53536b' : '#777087', -21);
-        rect(410, 265, 260, 140, grad(0, 291, 0, 399, '#091226', '#19233887', '#080d2550'));
-        oval(540, 352, 40, 19, '#152643', '#c29063', 4);
-        oval(540, 348, 38, 17, '#247c99', '#b4cbbf', 3);
-        for (let i = 0; i < 3; i++) oval(540, 347, i * 8 + 10, i * 4 + 5, null, '#65e5ec', 1.3);
-        for (let i = -2; i <= 2; i++) {
-          g.beginPath();
-          g.moveTo(540, 345);
-          g.quadraticCurveTo(540 + 6 * i, 295 + i * i * 5, 540 + i * 10, 347);
-          ink(null, '#acfaff', 2);
-        }
-        plant(1.87, 2.53, 0.67);
-        glow(540, 337, 54, '#68f9ff55');
-        for (let i = -3; i <= 3; i++) glow(540 + i * 21, 303 + Math.abs(i) * 10, 8, '#ffd890');
-        g.restore();
-        for (let i = 0; i < 4; i++) {
-          const [x, y] = points[i],
-            [X, Y] = points[(i + 1) % 4];
-          path(
-            [
-              [x, y],
-              [X, Y],
-              [X, Y - 20],
-              [x, y - 20],
-            ],
-            '#36ccd75c',
-            '#aefaff',
-          );
-          for (let k = 0; k < 4; k++) {
-            const a = x + ((X - x) * k) / 4,
-              b = y + ((Y - y) * k) / 4;
-            path(
-              [
-                [a, b],
-                [a, b - 21],
-              ],
-              null,
-              '#dbc890',
-              2.3,
-            );
-          }
-          path(
-            [
-              [x, y - 21],
-              [X, Y - 21],
-            ],
-            null,
-            '#71442c',
-            5,
-          );
-          path(
-            [
-              [x, y - 23],
-              [X, Y - 23],
-            ],
-            null,
-            '#ffdc89',
-            3,
-          );
-        }
-      }
-      function buildFloor() {
-        g.setTransform(1.5, 0, 0, 1.5, 0, 0);
-        g.lineJoin = 'round';
-        g.lineCap = 'round';
-        const m = -0.63,
-          M = 4.63,
-          L = M - m;
-        box(m, m, L, L, -55, 55, '#cab08d', '#4a4855', '#34384b');
-        for (const z of [-55, -48, -7]) boxRim(z);
-        function boxRim(z) {
-          path(
-            [P(m, M, z), P(M, M, z), P(M, m, z)],
-            null,
-            z === -7 ? '#ffe09b' : '#191f32',
-            z === -7 ? 3 : 5,
-          );
-        }
-        for (let a = 0; a < 16; a++)
-          for (let b = 0; b < 16; b++) {
-            const u = L / 16;
-            tile(m + a * u, m + b * u, u, u, (a + b) % 2 ? '#e2c6a2' : '#ecd4b5', 0, '#c8ae8e', 0.9);
-          }
-        for (const west of [true, false]) {
-          const W = (a, b) => (west ? P(b, a) : P(a, b));
-          const wall = (z, h, fill) =>
-            path(
-              [
-                W(m, m).map((v, i) => v - i * z),
-                W(M, m).map((v, i) => v - i * z),
-                W(M, m).map((v, i) => v - i * (h + z)),
-                W(m, m).map((v, i) => v - i * (h + z)),
-              ],
-              fill,
-            );
-          wall(0, 78, west ? '#d7b48c' : '#f0d1a6');
-          wall(0, 34, west ? '#835438' : '#976043');
-          for (const z of [2, 29, 34, 73, 78]) wall(z, 3, z === 73 ? '#543435' : '#f0bd75');
-          for (let i = 0; i < 5; i++) {
-            local(
-              ...W(i, m),
-              () => {
-                rect(-40, -26, 80, 20, '#4e26281a', 0, '#d39c65');
-                if (west && i === 1) {
-                  rect(-32, -68, 64, 48, '#604131', 1, '#ffca72', 3);
-                  rect(-26, -62, 52, 36, '#396371');
-                  oval(6, -52, 7, 7, '#ffc664');
-                  path(
-                    [
-                      [-26, -26],
-                      [-15, -44],
-                      [0, -30],
-                      [12, -42],
-                      [26, -26],
-                    ],
-                    '#80ac92',
-                  );
-                }
-              },
-              west ? -0.5 : 0.5,
-            );
-          }
-          for (let i = -0.5; i <= 4.5; i++) {
-            const [x, y] = W(i, m);
-            glow(x, y - 42, 58, '#ffb52fd6');
-            glow(x, y, 52, '#ffb33778', 0.6);
-            rect(x - 4, y - 61, 8, 26, '#754024', 3);
-            rect(x - 6, y - 57, 12, 17, '#fffaad', 4, '#d08b34', 2);
-            glow(x, y - 49, 18, '#fffcab');
-          }
-        }
-        for (let i = 0; i < 5; i++) {
-          if (i !== 3) door(i, m, 201 + i);
-          if (i !== 4) door(i, M, i ? 205 + i : 210, true);
-        }
-        for (const [a, b] of edges) {
-          const [x, y] = xy(a),
-            [X, Y] = xy(b);
-          for (const [w, c] of [
-            [50, '#7a432e'],
-            [47, '#ffc371'],
-            [44, '#681431'],
-            [37, '#e19654'],
-            [35, '#912343'],
-          ])
-            path(
-              [
-                [x, y],
-                [X, Y],
-              ],
-              null,
-              c,
-              w,
-            );
-          for (let i = 1; i < 8; i++) {
-            const u = x + ((X - x) * i) / 8,
-              v = y + ((Y - y) * i) / 8;
-            path(
-              [
-                [u - 6, v],
-                [u, v - 3],
-                [u + 6, v],
-                [u, v + 3],
-              ],
-              '#bb4052',
-              '#ef9c6366',
-            );
-          }
-        }
-        for (const { x, y } of nodes)
-          local(...P(x, y), () => {
-            g.scale(1, 0.5);
-            g.rotate(Math.PI / 4);
-            rect(
-              -41,
-              -41,
-              82,
-              82,
-              grad(-40, 0, 39, 0, '#791839', '#aa3049', '#781634'),
-              18,
-              '#ffcb78',
-              3,
-            );
-            rect(-36, -36, 72, 72, null, 14, '#dfa159', 1.3);
-            oval(0, 0, 24, 24, '#63172d', '#db965d', 2);
-            for (let i = 0; i < 8; i++) {
-              g.rotate(Math.PI / 4);
-              path(
-                [
-                  [-5, 0],
-                  [0, i % 2 ? 21 : 13],
-                  [5, 0],
-                ],
-                i % 2 ? '#ffcf7c' : '#bd7746',
-              );
-            }
-            oval(0, 0, 5, 5, '#8e2841');
-          });
-        tile(2.72, -0.49, 0.56, 0.24, '#754835', 1, '#ecbc70', 2);
-        tile(3.72, 4.24, 0.56, 0.27, '#653985', 1, '#d9a2fc', 2);
-        tile(0.27, 1.69, 0.42, 0.64, '#7b293a', 1, '#ffcf85', 3);
-        atrium();
-        box(m, M - 0.05, L, 0.05, 0, 9, '#ffdda2', '#885236', '#593622');
-        box(M - 0.05, m, 0.05, L, 0, 9, '#ffe9b7', '#885236', '#593622');
-        // Parcel shelving and a low counter, set into the space beside B3.
-        local(
-          ...P(0.48, 1.94),
-          () => {
-            g.scale(0.88, 0.9);
-            glow(0, 0, 64, '#43233099', 0.43);
-            rect(-35, -68, 70, 68, '#5a4940', 1, '#e4c593', 3);
-            for (let y of [-3, -25, -47]) {
-              rect(-34, y, 68, 4, '#cac5bd');
-              for (let j = 0; j < 3; j++) {
-                const x = -32 + j * 22,
-                  h = 12 + ((j + 3 - y) % 7);
-                rect(x, y - h, 20, h, ['#e0a262', '#ae6332', '#fece8f'][j], 1, '#7b493a');
-                rect(x + 8, y - h, 4, h, '#ffda84');
-              }
-            }
-          },
-          -0.5,
-        );
-        box(0.55, 1.68, 0.14, 0.64, 0, 18, '#ffda96', '#9f6343', '#844537');
-        // Upholstered bench, reading lamp, wall charger and greenery.
-        box(3.38, 2.33, 0.26, 0.38, 0, 13, '#754932', '#52312a', '#4d2a28');
-        box(3.36, 2.31, 0.3, 0.42, 13, 7, '#28838a', '#15505d', '#153e47');
-        box(-0.54, 3.16, 0.26, 0.48, 0, 25, '#bd8251', '#734531', '#593127');
-        local(...P(-0.41, 3.4, 25), () => {
-          oval(0, 0, 10, 5, '#b2773b');
-          rect(-2, -27, 4, 27, '#71432c');
-          path(
-            [
-              [-13, -17],
-              [-8, -34],
-              [8, -34],
-              [13, -17],
-            ],
-            '#fff2a0',
-          );
-          glow(0, -21, 43, '#ffba46bf');
-        });
-        local(
-          ...P(-0.6, 4),
-          () => {
-            rect(-17, -51, 34, 48, '#213752', 4, '#a6e7ff', 3);
-            label('ϟ', 0, -32, '#71fffb', 27);
-            for (let i = 0; i < 6; i++) oval(12 + i * 4, -12 + i * 2, 6, 10, null, '#172336', 2);
-          },
-          -0.5,
-        );
-        for (const [x, y, s] of [
-          [-0.37, -0.28, 1.18],
-          [4.42, -0.33, 1.25],
-          [4.4, 3.53, 1],
-          [0.51, 4.10, 0.74],
-          [1.51, 0.14, 0.75],
-          [2.51, 4.14, 0.8],
-          [-0.37, 2.53, 0.86],
-          [4.4, 1.8, 1],
-          [0.48, 1.42, 0.7],
-        ])
-          plant(x, y, s);
-        g = canvas.getContext('2d');
-        g.setTransform(1.5, 0, 0, 1.5, 0, 0);
-        g.lineCap = g.lineJoin = 'round';
-      }
-      buildFloor();
-      g.drawImage(bg, 0, 0, 1080, 700);
-      // Robot and transient objects. Animation never consumes simulation randomness.
-      const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-      const mix = (a, b, u) => a + (b - a) * u,
-        clamp = (x) => Math.max(0, Math.min(1, x));
-      const smooth = (u) => (reduce.matches ? +(u >= 0.5) : u * u * (3 - 2 * u));
       function parcel(x, y, d) {
         local(x, y, () => {
-          path(
-            [
-              [-15, -8],
-              [0, -16],
-              [15, -8],
-              [0, 0],
-            ],
-            colors[d],
-            '#fff0ce',
-          );
-          path(
-            [
-              [-15, -8],
-              [0, 0],
-              [0, 14],
-              [-15, 6],
-            ],
-            d ? '#9460d2' : '#e19335',
-          );
-          path(
-            [
-              [15, -8],
-              [0, 0],
-              [0, 14],
-              [15, 6],
-            ],
-            d ? '#613898' : '#ad5d28',
-          );
-          path(
-            [
-              [-8, -12],
-              [8, -4],
-              [8, 9],
-            ],
-            null,
-            '#fff0b7',
-            4,
-          );
+          const A = [-16, -8],
+            B = [0, -16],
+            F = [16, -8],
+            T = [0, 0];
+          path([A, B, F, T], d ? bone : '#292929');
+          path([A, T, [0, 15], [-16, 7]], d ? ivory : '#191919');
+          path([F, T, [0, 15], [16, 7]], d ? '#c7baa5' : inkBlack);
+          if (d) {
+            g.save();
+            path([A, B, F, [16, 7], [0, 15], [-16, 7]], null);
+            g.closePath();
+            g.clip();
+            for (let i = -32; i < 32; i += 7)
+              path(
+                [
+                  [i, -18],
+                  [i - 12, 18],
+                ],
+                null,
+                inkBlack,
+                2.5,
+              );
+            g.restore();
+          } else {
+            path(
+              [
+                [-8, -12],
+                [8, -4],
+                [8, 11],
+              ],
+              null,
+              brass,
+              3.5,
+            );
+            path(
+              [
+                [8, -12],
+                [-8, -4],
+                [-8, 11],
+              ],
+              null,
+              highlight,
+              3.5,
+            );
+            for (const i of [-1, 1]) oval(4 * i, -11, 5, 3, null, highlight, 1.7);
+          }
         });
       }
-      function bot(x, y, b, h, d, dir, time, ghost = false, power = 1, stop = 0) {
+      function bot(x, y, b, h, d, dir, time, ghost, power, stop) {
         local(x, y, () => {
-          if (ghost) g.globalAlpha = 0.6;
-          const c = ghost ? '#c9adff' : stop ? '#ff405c' : rings[b];
-          glow(0, 1, 47, '#170f22e0', 0.47);
-          g.globalAlpha *= b === 2 ? 0.78 + Math.sin(time / 140) * 0.21 : 1;
-          oval(0, 0, 32, 16, null, c, 4);
-          glow(0, 0, 40, c + '80', 0.6);
-          g.globalAlpha = ghost ? 0.6 : 1;
-          for (const i of [-1, 1]) rect(i * 15 - 6, -11, 12, 14, '#111724', 4, '#465065', 2);
-          const shell = grad(-24, 0, 24, 0, '#8d9caf', '#edf4f9', '#ffffff', '#b9cce1', '#8191a5');
-          oval(0, -9, 25, 12, '#152137');
-          rect(-25, -43, 50, 33, shell, 9);
-          oval(0, -15, 25, 12, shell);
-          oval(0, -32, 25, 13, '#162031');
-          rect(-25, -45, 50, 15, '#152136', 5);
-          oval(0, -45, 25, 12, '#20304a');
-          g.globalAlpha *= power;
-          const dx = Math.cos(dir) * 15,
-            dy = Math.sin(dir) * 5;
-          glow(dx, -34 + dy, 21, ghost ? '#ad78ff' : '#31eeff93', 0.56);
-          rect(dx - 9, -37 + dy, 18, 6, ghost ? '#ecdfff' : '#56ffff', 3);
-          g.globalAlpha = ghost ? 0.6 : 1;
-          oval(0, -47, 26, 13, shell);
-          oval(0, -51, 26, 13, '#f6fcff', '#8fa6bc', 1.8);
-          oval(0, -52, 21, 10, '#3b4b61');
-          oval(0, -55, 11, 6, '#111c31');
-          oval(0, -59, 11, 5, '#768da5');
-          oval(8 * Math.cos(time / 200), -58 + 3 * Math.sin(time / 200), 2, 2, '#54f9ff');
-          if (h) parcel(0, -67, d);
-          if (ghost) label('VI', 0, -12, '#5e29a9', 12);
+          if (ghost) g.globalAlpha = 0.57;
+          contact(0, 1, 45, 21, 0.44);
+          if (stop) oval(0, 0, 37, 18, null, signal, 2);
+          const off = b === 3;
+          const shell = off ? '#838282' : grad(-26, 0, 26, 0, '#151515', '#333', '#151515', '#0d0d0d');
+          for (let i of [-1, 1]) rect(i * 16 - 5, -10, 10, 13, inkBlack, 3);
+          oval(0, -8, 25, 12, inkBlack);
+          rect(-26, -44, 52, 34, shell);
+          oval(0, -10, 26, 13, shell);
+          oval(0, -41, 26, 13, shell, null);
+          const rim = off ? '#838282' : highlight;
+          oval(0, -45, 27, 13, brass, shadow, 1);
+          oval(0, -48, 27, 13, off ? '#aaa' : '#f2f2f2', rim, 2);
+          oval(0, -49, 18, 8.5, null, inkBlack, 1.5);
+          oval(17 * Math.cos(time / 370), -49 + 8 * Math.sin(time / 370), 2.2, 1.8, inkBlack);
+          if (!off) {
+            g.save();
+            g.globalAlpha *= power;
+            const dx = Math.cos(dir) * 18,
+              dy = Math.sin(dir) * 6;
+            rect(dx - 7, -30 + dy, 14, 4, signal, 2);
+            path(
+              [
+                [dx - 2, -30 + dy],
+                [dx + 2, -30 + dy],
+              ],
+              null,
+              bone,
+              1.1,
+            );
+            g.restore();
+          }
+          if (h) parcel(0, -63, d);
+          rect(-19, 8, 38, 9, inkBlack, 2);
+          for (let i = 0; i < 3; i++) {
+            const on = i < 3 - b,
+              blink = b === 2 && on && !reduce.matches && Math.sin(time / 140) < 0;
+            rect(-16 + i * 11, 10, 10, 5, on && !blink ? (b === 2 ? signal : bone) : '#565656');
+          }
+          if (ghost) plate('VI', 0, -25, inkBlack, 14);
         });
       }
       function obstacle(x, y, kind, u) {
         local(x, y, () => {
-          g.globalAlpha = clamp(5 * (1 - u));
-          glow(0, 0, 29, '#230f20c9', 0.5);
-          if (kind === 3) {
+          g.globalAlpha *= reduce.matches ? 1 : clamp((1 - u) * 7) * clamp((u - 0.2) * 8);
+          contact(0, 0, 28, 12);
+          if (kind === 2) {
             path(
               [
-                [-17, 0],
-                [0, -36],
-                [17, 0],
+                [-15, 1],
+                [-6, -34],
+                [6, -34],
+                [14, 1],
               ],
-              '#ffcf32',
-              '#996300',
-              2,
+              highlight,
+              inkBlack,
+              1.5,
             );
-            label('!', 0, -12, '#452716', 18);
-          } else if (kind === 2) {
-            g.translate(15 * (u - 0.5), 0);
-            oval(0, -47, 9, 10, '#31263a');
-            rect(-10, -38, 20, 26, '#29324c', 7);
-            for (const k of [-1, 1])
-              path(
-                [
-                  [k * 4, -16],
-                  [k * (6 + Math.sin(u * 10) * 5), 0],
-                ],
-                null,
-                '#21263c',
-                7,
-              );
+            path(
+              [
+                [6, -34],
+                [21, -2],
+                [14, 1],
+              ],
+              shadow,
+              inkBlack,
+              1.5,
+            );
           } else {
-            for (const k of [-1, 1]) oval(k * 13, 0, 5, 5, '#181423');
-            rect(-19, -36, 38, 31, null, 8, '#e7b569', 4);
-            rect(-21, -8, 42, 6, '#503746');
-            if (kind) rect(-15, -27, 30, 21, '#bc6537', 4, '#ffb25c');
-            else for (let i = 0; i < 3; i++) rect(-17, -15 - 8 * i, 34, 8, '#def1ff', 3, '#8999ac');
+            for (let k of [-12, 12]) oval(k, 1, 4, 4, inkBlack);
+            rect(-19, -37, 38, 34, null, kind ? 14 : 3, inkBlack, 3.5);
+            rect(-19, -37, 38, 34, null, kind ? 14 : 3, brass, 1.6);
+            rect(-22, -6, 44, 5, lacquer);
+            if (kind) {
+              rect(-5, -29, 10, 8, null, 2, inkBlack);
+              rect(-14, -25, 28, 18, velvet, 2, inkBlack);
+              rect(5, -25, 2, 18, brass);
+            } else for (let i = 0; i < 3; i++) rect(-15, -14 - 7 * i, 30, 7, bone, 3, inkBlack);
           }
-          oval(0, -69, 14, 14, '#fa3655', '#fff', 2);
-          label('!', 0, -68, 'white', 20);
+          plate('!', 0, -54, signal, 19);
         });
       }
-      function scenery(time, lift, drop, charge) {
-        door(3, -0.63, 204, false, drop[0]);
-        door(4, 4.63, 209, true, drop[1]);
-        local(
-          ...P(3.52, 2.03),
-          () => {
-            g.scale(0.76, 0.79);
-            const steel = grad(-37, 0, 37, 0, '#535968', '#e2edf3', '#7c909e', '#f6ffff', '#687584');
-            rect(-40, -79, 80, 79, steel, 3, '#384459', 2);
-            rect(-32, -63, 64, 63, '#141c2b');
-            for (const k of [-1, 1]) rect(k < 0 ? -31 : 1 + 29 * lift, -62, 30 - 29 * lift, 62, steel);
-            rect(-18, -77, 36, 13, '#1c3040', 2);
-            label('▴ 2 ▾', 0, -70, '#dbffff', 12);
-            rect(-21, -98, 42, 16, '#16604e', 2, '#bbffe2');
-            label('EXIT', 0, -90, '#e2ffea', 11);
-            glow(0, -62, 35, '#d0faff8a', 0.45);
-          },
-          -0.5,
-        );
-        const [x, y] = P(0, 4),
-          c = charge ? '#43ffa2' : '#49cdff';
-        glow(x, y, 75, c + 'a8', 0.52);
-        oval(x, y, 49, 24, '#162c41', c, 4);
-        oval(x, y, 41, 20, null, c, 2);
-        label('ϟ', x, y, c, 29);
-        for (let i = 0; i < 3; i++)
-          oval(
-            540,
-            347,
-            14 + ((i * 7 + time / 120) % 21),
-            7 + ((i * 7 + time / 120) % 21) / 2,
-            null,
-            '#acfcff65',
-          );
-        glow(540, 388, 65, '#54fffd' + Math.round(35 + 15 * Math.sin(time / 380)).toString(16), 0.33);
-      }
-      function signage() {
-        tag('Room 204', 846, 139, colors[0], 17);
-        tag('Room 209', 621, 619, colors[1], 17);
-        tag('D / DOCK', 109, 376, '#79dcff');
-        tag('STORE', 372, 165, '#ffdb92');
-        tag('LIFT', 722, 362, '#e1f4ff', 14);
-      }
-      function pose(from, ev, u, heading, time, ghost = false) {
-        const { node, b, h, d } = from;
-        const a = ev?.a,
-          o = ev?.out,
-          goal = o?.node || node;
-        const [X, Y] = xy(node),
-          [tx, ty] = xy(goal);
+      function pose(from, action, u, dir, time, ghost = false) {
+        const { node, b, h, d } = from,
+          a = action?.a,
+          o = action?.out;
+        const [sx, sy] = xy(node),
+          [tx, ty] = xy(o?.node || node);
         const v = smooth(clamp((u - 0.2) / 0.8)),
           stop = a < 4 && !o.moved && u > 0.2 && u < 1;
-        const x = mix(X, tx, v) + (stop && !reduce.matches ? Math.sin(u * 33) * 3 : 0),
-          y = mix(Y, ty, v);
-        const end = a < 4 ? ((a - 0.5) * Math.PI) / 2 : heading;
+        const x = mix(sx, tx, v) + (stop && !reduce.matches ? Math.sin(34 * u) * 2 : 0),
+          y = mix(sy, ty, v);
+        const end = a < 4 ? ((a - 0.5) * Math.PI) / 2 : dir;
         const angle =
-          heading + Math.atan2(Math.sin(end - heading), Math.cos(end - heading)) * smooth(clamp(u * 5));
+          dir +
+          (rotation * Math.PI) / 2 +
+          Math.atan2(Math.sin(end - dir), Math.cos(end - dir)) * smooth(clamp(u * 5));
         bot(
           x,
           y,
@@ -2066,52 +3444,77 @@
           o?.b === 3 ? 1 - v : 1,
           stop,
         );
-        if (!ghost && a === 4 && u > 0 && v < 1)
-          parcel(mix(400, x, v), mix(210, y - 67, v) - Math.sin(v * Math.PI) * 54, d);
+        if (!ghost && a === 4 && u > 0 && v < 1) {
+          const [ax, ay] = screen(0.47, 1.96, 39);
+          parcel(mix(ax, x, v), mix(ay, y - 63, v) - Math.sin(Math.PI * v) * 46, d);
+        }
         if (!ghost && a === 5 && u > 0 && v < 1) {
-          const [doorX, doorY] = d ? P(4, 4.63, -26) : P(3, -0.63, 32);
-          parcel(mix(x, doorX, v), mix(y - 67, doorY, v), d);
+          const {
+            center: [ax, ay],
+            high,
+          } = archFrame(d ? 4 : 3, !d);
+          parcel(mix(x, ax, v), mix(y - 63, ay - (high && !d ? 32 : 7), v), d);
         }
         if (stop && !ghost) {
-          const [xx, yy] = xy(nodes[node.to[a]]);
-          obstacle((X + xx) / 2, (Y + yy) / 2, ev.kind, u);
+          const [X, Y] = xy(nodes[node.to[a]]);
+          obstacle((sx + X) / 2, (sy + Y) / 2, action.kind % 3, u);
         }
         return [x, y];
       }
+      // One composite for a given camera and overlay slice. Keep the actor pass small.
+      const backdrop = canvas.cloneNode();
+      let lastLayer = '';
+      function composeFloor() {
+        const key = JSON.stringify([
+          rotation,
+          compare,
+          ...['heat', 'visits', 'policy', 'labels'].map(isOn),
+          ...(compare || isOn('heat') || isOn('visits') || isOn('policy')
+            ? heatRows.map((r) => [r.a, r.k, r.max, r.count])
+            : []),
+        ]);
+        if (lastLayer === key) return;
+        lastLayer = key;
+        g = context(backdrop);
+        g.drawImage(bg, 0, -22, 1080, 700);
+        overlay();
+        g = context(canvas);
+      }
+      function rebuild() {
+        const width = canvas.getBoundingClientRect().width;
+        if (!width) return;
+        const scale = Math.min(2, Math.max(1, (width * devicePixelRatio) / 1080));
+        labelSize = Math.max(14, (11 * 1080) / width);
+        for (const c of [canvas, bg, backdrop]) {
+          c.width = Math.round(1080 * scale);
+          c.height = Math.round(700 * scale);
+        }
+        buildFloor();
+        lastLayer = '';
+      }
+      function turn(delta) {
+        rotation = (rotation + delta + 4) % 4;
+        if (data && mode !== 'td') hud(phase >= 4 ? ev.out : state);
+        rebuild();
+        if (data && mode !== 'td') {
+          composeFloor();
+          paint(0, playing ? elapsed / durations[phase] : 1);
+        }
+      }
+      $('leftView').onclick = () => turn(-1);
+      $('rightView').onclick = () => turn(1);
+      new ResizeObserver(rebuild).observe(canvas);
+      document.fonts.ready.then(rebuild);
+      buildFloor();
+
       // UI. Inline icons and formatting shared by playback, charts and the inspector.
       const icons = {
-        robot:
-          'M12 2v4 M10 2h4 M6 6h12q3 0 3 3v8q0 3-3 3H6q-3 0-3-3V9q0-3 3-3 M1 11v4m22-4v4 M8 11v2m8-2v2m-6 3h4',
-        help: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 4 3q-1 0-1 2m0 3h.1',
-        sun: 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
-        replay: 'M4 10a8 8 0 1 1 1 7 M4 4v6h6m1 0 4 3-4 2z',
-        route:
-          'M5 20a2 2 0 1 0 0-4 2 2 0 1 0 0 4M19 8a2 2 0 1 0 0-4 2 2 0 1 0 0 4M7 18h10a3 3 0 0 0 0-6H7a3 3 0 0 1 0-6h10',
-        book: 'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
         play: 'M6 4l13 8-13 8z',
         pause: 'M8 5v14m8-14v14',
-        step: 'M5 5l10 7-10 7zM19 5v14',
         phase: 'M4 6l6 6-6 6m9-12 6 6-6 6',
-        reset: 'M4 10a8.5 8.5 0 1 1 1 7 M4 4v6h6',
-        pulse: 'M2 12h5l3-9 4 18 3-9h5',
-        layers: 'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
-        arrow: 'M12 2L4 21l8-5 8 5zM12 2v14',
-        heat: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
-        eye: 'M2 12q10-15 20 0-10 15-20 0M15 12a3 3 0 1 0-6 0 3 3 0 1 0 6 0',
-        tag: 'M3 3h9l10 10-9 9L3 12zM8 8h.1',
-        battery: 'M2 6h17v12H2zM22 10v4M6 10v4m4-4v4m4-4v4',
-        box: 'M2 7l10-5 10 5v10l-10 5-10-5zM2 7l10 5 10-5M12 12v10M7 5l10 5',
-        chart: 'M3 3v18h18M6 15l5-6 4 3 6-8',
       };
       const icon = (k) =>
-        '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' +
-        icons[k] +
-        '" ' +
-        (k === 'play' ? 'style="fill:currentColor"' : '') +
-        '></path></svg>';
-      document
-        .querySelectorAll('[data-icon]')
-        .forEach((el) => el.insertAdjacentHTML('afterbegin', icon(el.dataset.icon)));
+        icons[k] ? `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${icons[k]}"/></svg>` : '';
       const fmt = (n) => n.toLocaleString('en-US'),
         f = (n, k = 3) => n.toFixed(k),
         pct = (n) => f(n * 100, 1) + '%';
@@ -2135,7 +3538,7 @@
         'Q-learning update',
         'Next state',
       ];
-      const durations = [450, 520, 850, 800, 720, 550, 1150, 450];
+      const durations = [450, 520, 850, 750, 720, 550, 1150, 450];
       const isOn = (id) => $(id)?.getAttribute('aria-pressed') === 'true';
       const press = (id, v) => $(id).setAttribute('aria-pressed', v);
       let data,
@@ -2180,7 +3583,7 @@
           width = Math.max(1, ...valid.map((a) => Math.abs(q[s * 8 + a])), Math.abs(change?.old || 0));
         const W = (x) => (Math.abs(x) / width) * 100 + '%';
         return (
-          '<div class="qrow qhead"><span>Action</span><span>Magnitude |Q|</span><span>Q-value</span><span>Visits</span></div>' +
+          '<div class="qrow qhead"><span>Action</span><span>|Q|</span><span>Q-value</span><span>Visits</span></div>' +
           actions
             .map((name, a) => {
               const j = s * 8 + a,
@@ -2189,7 +3592,13 @@
                 hit = j === change?.j;
               return (
                 '<div class="qrow ' +
-                (!ok ? 'invalid' : a === mark ? 'best' : '') +
+                (!ok
+                  ? 'invalid'
+                  : a === mark
+                    ? 'best'
+                    : mark != null && s === state.s && phase >= 2 && ev.a === a
+                      ? 'chosen'
+                      : '') +
                 (hit ? ' flash' : '') +
                 '" title="' +
                 (ok
@@ -2197,7 +3606,7 @@
                   : 'Unavailable in this state') +
                 '"><span>' +
                 name +
-                (a === mark ? ' ★' : '') +
+                (a === mark ? '<span class="sr"> Greedy</span>' : '') +
                 '</span>' +
                 '<span class="track"><i style="width:' +
                 (ok ? W(v) : 0) +
@@ -2214,48 +3623,59 @@
         );
       }
       function hud(o) {
-        const pairs = [
+        const level = ['H', 'M', 'L', 'E'][o.b];
+        canvas.setAttribute(
+          'aria-label',
+          `Level 2, rotated ${rotation * 90} degrees. Robot at ${o.node.name}, ${batteries[o.b]} battery, ${o.h ? 'carrying a parcel' : 'empty tray'}, destination ${rooms[o.d]}. C3 is an open atrium. Use the Q-table inspector to select a node.`,
+        );
+        $('hud').innerHTML = [
           ['Episode', fmt(demo() ? trial + 1 : ep), 'Training checkpoint or demo number'],
-          ['Step', stepNo + 1, 'Action number in this delivery'],
-          [
-            'Destination',
-            '<span class="' + (o.d ? 'purple' : 'gold') + '">' + rooms[o.d] + '</span>',
-            'Delivery room',
-          ],
+          ['Step', stepNo + 1, 'Action in this delivery'],
+          ['Destination', rooms[o.d], 'Delivery room'],
           [
             'Battery',
-            '<span class="' +
-              ['mint', 'gold', 'negative', 'muted'][o.b] +
-              '">' +
-              icon('battery') +
-              ' ' +
-              batteries[o.b] +
-              '</span>',
+            `<span class="${o.b >= 2 ? 'negative' : ''}">${level} · ${batteries[o.b]}</span>`,
             'Battery level after successful moves',
           ],
-          ['Parcel', icon('box') + (o.h ? 'On tray' : 'Empty'), 'Carrying status'],
-          ['Epsilon', f(ev.eps, 3), 'Random action probability at this episode'],
-        ];
-        $('hud').innerHTML = pairs
-          .map(([k, v, t]) => '<div title="' + t + '"><small>' + k + '</small><b>' + v + '</b></div>')
+          ['Carrying', o.h ? 'Parcel' : 'No', 'Carrying status'],
+          ['Epsilon', f(ev.eps), 'Exploration rate'],
+        ]
+          .map(([k, v, t]) => `<div title="${t}"><small>${k}</small><b>${v}</b></div>`)
           .join('');
+      }
+      function numberLine(draw, threshold) {
+        return `<div class="draw" aria-hidden="true"><b style="width:${threshold * 100}%"></b><i style="left:${draw * 100}%"></i></div>`;
       }
       function dice(e) {
         if (e.a >= 4) return 'No movement draws for ' + actions[e.a] + '.';
         if (clean && demo()) return 'Deterministic route · traffic and drain disabled';
+        const roll = (name, u, t, yes, no) =>
+          name +
+          ' ' +
+          tip(f(u, 5), u) +
+          (u < t ? ' &lt; ' : ' ≥ ') +
+          t +
+          ' · ' +
+          (u < t ? yes : no) +
+          numberLine(u, t);
         return (
-          'Move ' +
-          tip(f(e.m, 5), e.m) +
-          (e.out.moved ? ' &lt; ' : ' ≥ ') +
-          C.success +
-          (e.out.moved ? ' · clear' : ' · blocked, safety stop') +
-          (e.out.moved
-            ? '<br>Battery ' +
-              tip(f(e.b, 5), e.b) +
-              (e.out.drain ? ' &lt; ' : ' ≥ ') +
-              pDrain +
-              (e.out.drain ? ' · drained' : ' · unchanged')
-            : '')
+          roll('Move', e.m, C.success, 'Clear', 'Blocked, safety stop') +
+          (e.out.moved ? roll('Battery', e.b, pDrain, 'Drained', 'Unchanged') : '')
+        );
+      }
+      function ledger(a, o) {
+        return (
+          '<table class="ledger"><tbody>' +
+          [
+            ['Step cost', C.stepCost],
+            ['Wait penalty', a === 7 ? C.waitExtra : 0],
+            ['Depletion', o.b === 3 ? C.depletion : 0],
+            ['Delivery', a === 5 ? C.DELIVERY_REWARD : 0],
+            ['Total', o.r],
+          ]
+            .map(([name, v]) => `<tr><td>${name}</td><td>${v > 0 ? '+' : ''}${v}</td></tr>`)
+            .join('') +
+          '</tbody></table>'
         );
       }
       function arithmetic(e) {
@@ -2283,6 +3703,7 @@
             ' − (' +
             f(old, 5) +
             ') = ' +
+            (error > 0 ? '+' : '') +
             f(error, 5) +
             '</span>',
           'Q new = ' + f(old, 5) + ' + ' + f(rate, 5) + ' × (' + f(error, 5) + ') = ' + f(value, 5),
@@ -2323,7 +3744,7 @@
           a >= 4 ? 'No dice' : o.moved ? (o.drain ? 'Moved · drain' : 'Moved · steady') : 'Blocked';
         const brief = [
           'State ' + s + ' / ' + (states.length - 1),
-          '★ ' + actions[marked],
+          actions[marked],
           choice,
           actions[a],
           result,
@@ -2339,21 +3760,17 @@
             ' · u = ' +
             flip +
             ' · ' +
-            (explore ? '<span class="die">⚄</span> Random action' : 'Best known action') +
+            `<span class="tag ${explore ? 'explore' : ''}">${via(ev)}</span>` +
             (greedy.k > 1 ? ' · ' + greedy.k + ' tied, random tie-break' : '') +
-            '<div class="coin" title="Gold explores, blue exploits. Marker shows the draw."><div style="width:' +
-            eps * 100 +
-            '%"></div><i style="left:' +
-            u * 100 +
-            '%"></i></div>' +
+            numberLine(u, eps) +
             (explore && a !== greedy.a
               ? q[s * 8 + a] < greedy.max
-                ? 'Exploration: not the best-known move'
+                ? 'Exploration chose a lower estimate'
                 : 'Exploration chose another tied action'
               : ''),
           state.node.name + ' → ' + (a < 4 ? nodes[state.node.to[a]].name : actions[a]),
           dice(ev),
-          reward,
+          ledger(a, o),
           arithmetic(ev),
           chips(o),
         ];
@@ -2363,17 +3780,23 @@
             (t, i) =>
               '<div class="phase ' +
               (phase === i ? 'live' : phase > i ? 'done' : '') +
-              '"><div class="phaseTop"><span class="num">' +
+              '"><div class="phaseTop"><span class="num">0' +
               (i + 1) +
               '</span>' +
+              '<b class="overline">' +
               t +
+              '</b>' +
               '<span title="' +
               (i === 0 ? '((node × 3 + battery) × 2 + carrying) × 2 + room' : t) +
               '">' +
               (i <= phase || i === 1 ? brief[i] : '—') +
               '</span></div>' +
               (i === 1 || i === phase || i === 0
-                ? '<div class="' + (i >= 2 ? 'explain' : '') + '">' + detail[i] + '</div>'
+                ? '<div class="' +
+                  ([1, 2, 4, 5].includes(i) ? 'sheet' : i >= 2 ? 'explain' : '') +
+                  '">' +
+                  detail[i] +
+                  '</div>'
                 : '') +
               '</div>',
           )
@@ -2388,17 +3811,28 @@
           rooms[state.d] +
           '. ';
         const captions = [
-          context + 'The robot checks its options.',
-          context + actions[greedy.a] + ' has the best Q (' + f(greedy.max, 2) + ').',
-          'Draw ' + flip + '. ' + choice + '.',
+          context.trim(),
+          actions[greedy.a] +
+            ' has the highest estimate at ' +
+            state.node.name +
+            ' with Q = ' +
+            f(greedy.max, 2) +
+            '.',
+          'Draw ' + flip + ' · ' + choice + '.',
           choice + ' from ' + state.node.name + '.',
-          dice(ev).replace('<br>', '. '),
+          a >= 4
+            ? 'No movement draws for ' + actions[a] + '.'
+            : clean && demo()
+              ? 'Traffic and drain are disabled for this route.'
+              : o.moved
+                ? 'The move succeeds and the battery ' + (o.drain ? 'drops one level.' : 'stays steady.')
+                : 'Blocked · the robot stops safely at ' + state.node.name + '.',
           reward + '.',
           demo()
-            ? 'Q frozen. The robot follows its trained policy.'
-            : 'The target is ' +
+            ? 'The trained policy runs with Q frozen.'
+            : 'With target ' +
               f(uq.target) +
-              '. ' +
+              ', ' +
               actions[a] +
               ' changes from ' +
               f(uq.old) +
@@ -2414,8 +3848,9 @@
             result +
             ' · Reward ' +
             o.r +
-            '. ' +
-            (o.end || 'Continue to the next decision.'),
+            ' · ' +
+            (o.end || 'Continue') +
+            '.',
         ];
         $('narrate').innerHTML = captions[phase];
         $('narrate').title =
@@ -2432,18 +3867,7 @@
               '. ' +
               choice
             : context;
-        const phases = $('phases'),
-          active = phases.querySelector('.live');
-        phases.scrollTop =
-          phase < 3
-            ? 0
-            : Math.max(
-                0,
-                active.getBoundingClientRect().bottom -
-                  phases.getBoundingClientRect().bottom +
-                  phases.scrollTop +
-                  8,
-              );
+
         updateSlice();
         extra();
       }
@@ -2599,6 +4023,21 @@
         if (phase === 7) advance();
         playback(true, once);
       }
+      const rates = $('speed');
+      for (const option of rates.options) {
+        const button = document.createElement('button');
+        button.textContent = option.text;
+        button.setAttribute('aria-pressed', option.selected);
+        button.onclick = () => {
+          rates.value = option.value;
+          rates.onchange();
+        };
+        $('tempo').append(button);
+      }
+      rates.onchange = () =>
+        Array.from($('tempo').children).forEach((b, i) =>
+          b.setAttribute('aria-pressed', i === rates.selectedIndex),
+        );
       $('play').onclick = () => (playing ? playback(false) : run());
       $('step').onclick = () => run(true);
       $('phase').onclick = () => {
@@ -2606,10 +4045,7 @@
         advance();
       };
       $('reset').onclick = () => reset();
-      $('theme').onclick = () => {
-        document.body.classList.toggle('light');
-        refreshStats();
-      };
+
       $('help').onclick = () => $('guide').showModal();
       document.addEventListener('keydown', (e) => {
         if (
@@ -2622,6 +4058,11 @@
           mode === 'td'
         )
           return;
+        if (['q', 'e'].includes(e.key.toLowerCase())) {
+          turn(e.key.toLowerCase() === 'q' ? -1 : 1);
+          return;
+        }
+        if (e.code === 'Space' && e.target.closest('button,summary,a')) return;
         if (e.code === 'Space' || e.key === 'ArrowRight' || e.key.toLowerCase() === 'r') {
           e.preventDefault();
           $(
@@ -2633,62 +4074,67 @@
                   : 'step'
                 : 'reset',
           ).click();
-        } else if (/^[1-5]$/.test(e.key)) $('speed').selectedIndex = +e.key - 1;
+        } else if (/^[1-5]$/.test(e.key)) {
+          rates.selectedIndex = +e.key - 1;
+          rates.onchange();
+        }
       });
       function paint(time, u) {
-        g.clearRect(0, 0, 1080, 700);
-        g.drawImage(bg, 0, 0, 1080, 700);
-        const o = ev.out,
-          a = ev.a,
+        if (!lastLayer) composeFloor();
+        g.drawImage(backdrop, 0, -22, 1080, 700);
+        const { a, out: o } = ev,
           motion = phase < 3 ? 0 : phase === 3 ? u : 1;
         const blocked = a < 4 && !o.moved;
         const actionTime =
           blocked && phase === 3 ? u * 0.65 : blocked && phase === 4 ? 0.65 + 0.35 * u : motion;
-        const open = state.node.name === 'D3' || o.node.name === 'D3';
-        scenery(
-          time,
-          open ? Math.sin(motion * Math.PI) : 0,
-          [0, 1].map((d) => (a === 5 && d === o.d ? motion : 0)),
-          a === 6 && phase === 3,
-        );
-        if (a === 6 && phase === 3)
-          oval(...P(0, 4), 46 + 5 * Math.sin(time / 80), 23, null, '#77ffb5', 4);
-        overlay();
-        for (const [i, t] of trail.slice(-7).entries()) {
-          const [x, y] = xy(t.node);
-          g.globalAlpha = (i + 1) / 10;
-          oval(x, y, 9, 5, rings[t.b]);
-          g.globalAlpha = 1;
+        if (phase === 3 && o.moved && (state.node.name === 'D3' || o.node.name === 'D3'))
+          liftDoor(Math.sin(motion * Math.PI));
+        if (a === 5 && phase >= 3) room(o.d ? 4 : 3, !o.d, motion);
+        if (a === 6 && phase === 3) {
+          const [x, y] = screen(-0.45, 4);
+          local(
+            x,
+            y,
+            () => {
+              g.globalAlpha = reduce.matches ? 1 : 0.5 + 0.5 * Math.sin(time / 120);
+              for (let j = 0; j < 3; j++) rect(-12 + j * 9, -25, 6, 6, bone);
+            },
+            rotation % 2 ? 0.5 : -0.5,
+          );
         }
-        signage();
+        const recent = trail.slice(-8);
+        g.save();
+        for (let i = 1; i < recent.length; i++) {
+          g.globalAlpha = (0.85 * i) / recent.length;
+          path([xy(recent[i - 1].node), xy(recent[i].node)], null, inkBlack, 1.7);
+        }
+        g.restore();
+        if (hoverVoid) plate('ATRIUM', 540, 344);
         if (compare) {
           g.save();
-          g.translate(33, 12);
+          g.translate(32, 13);
           pose(ghost, ghostEv, motion, ghostHeading, time, true);
           g.restore();
         }
         const [x, y] = pose(state, ev, actionTime, heading, time);
-        if (phase === 2 || (phase === 3 && !blocked))
-          tag(
-            ev.explore ? 'Exploring · random' : 'Exploiting · best Q',
-            Math.max(112, Math.min(968, x)),
-            y - 102,
-            '#a2ffec',
-            15,
-          );
+        if (isOn('labels') && (motion === 1 || motion === 0)) {
+          const name = motion === 1 ? o.node.name : state.node.name;
+          plate(name, x, y + (isOn('policy') ? 21 : 13), inkBlack, labelSize);
+        }
         if (phase >= 4 && phase <= 6 && o.end && o.end !== 'Timeout') {
           g.save();
-          if (phase === 6) g.globalAlpha = 1 - u;
-          const won = a === 5;
-          tag(
-            won ? 'Ding! +' + C.DELIVERY_REWARD : 'Battery empty ' + C.depletion,
-            Math.max(122, Math.min(958, x)),
-            y - 87 - 10 * (phase - 4 + u),
-            won ? '#77ffbe' : '#ff8892',
+          if (phase === 6 && !reduce.matches) g.globalAlpha = 1 - u;
+          plate(
+            a === 5 ? '+' + C.DELIVERY_REWARD : C.depletion + '  Battery empty',
+            Math.max(labelSize * 7, Math.min(1080 - labelSize * 7, x)),
+            y - 83 - (reduce.matches ? 0 : 8 * (phase - 4 + u)),
+            a === 5 ? inkBlack : signal,
+            Math.max(20, labelSize),
           );
           g.restore();
         }
       }
+
       let lastPaint = -Infinity;
       let last = 0,
         forward = false,
@@ -2715,7 +4161,7 @@
         if (data && mode !== 'td') {
           const turbo = speed() === 100;
           if (playing) {
-            elapsed += dt * speed();
+            elapsed += dt * speed() * (reduce.matches && phase === 3 ? 4 : 1);
             if (turbo) {
               for (let i = 0; i < 8 && playing; i++) advance(true);
             } else if (elapsed >= durations[phase]) advance();
@@ -2770,6 +4216,9 @@
         data = null;
         playback(false);
         $('tools').inert = true;
+        $('experiment').inert = true;
+        $('evaluate').disabled = true;
+        $('resultSeed').textContent = 'Training';
         $('app').hidden = true;
         $('training').hidden = false;
         $('progress').max = C.episodes;
@@ -2784,6 +4233,7 @@
           optimal = solve(pDrain);
           $('training').hidden = true;
           $('app').hidden = mode === 'td';
+          setupResults();
           if (mode !== 'td') setup();
         });
       }
@@ -2889,72 +4339,91 @@
           (args[1] ? 'Parcel' : 'Empty') +
           ' · ' +
           rooms[args[2]] +
-          (isOn('heat') ? '<br>' + f(lo, 2) + ' <span class="scale"></span> ' + f(hi, 2) : '') +
-          (isOn('visits') ? '<br>Halo · 0 to ' + fmt(currentRange[2]) + ' visits' : '') +
-          (compare ? '<br>Pink outline · policies differ' : '');
+          (isOn('heat')
+            ? '<br>' +
+              f(lo, 2) +
+              ' <span class="scale"><i style="opacity:.05"></i><i style="opacity:.2"></i><i style="opacity:.38"></i><i style="opacity:.55"></i></span> ' +
+              f(hi, 2)
+            : '') +
+          (isOn('visits') ? '<br>Ring · 0 to ' + fmt(currentRange[2]) + ' visits' : '') +
+          (isOn('policy') ? '<br>Arrows · greedy action' : '') +
+          (compare ? '<br>Dashed outline · policies differ' : '');
+        composeFloor();
       }
       function overlays() {
+        if (!currentRange) return;
         const [lo, hi, mx] = currentRange;
         for (const { node, a, max, count, k } of heatRows) {
           const [x, y] = xy(node);
+          if (isOn('heat'))
+            oval(x, y, 39, 19, 'rgba(17,17,17,' + (0.55 * (max - lo)) / (hi - lo || 1) + ')');
           if (isOn('visits'))
-            glow(
+            oval(
               x,
               y,
-              63,
-              '#49dfff' +
-                Math.round((245 * Math.log1p(count)) / Math.log1p(mx))
-                  .toString(16)
-                  .padStart(2, '0'),
-              0.58,
+              31,
+              15,
+              null,
+              'rgba(17,17,17,' + (0.55 * Math.log1p(count)) / Math.log1p(mx) + ')',
+              6,
             );
-          if (isOn('heat')) {
-            const t = (max - lo) / (hi - lo || 1);
-            oval(x, y, 46, 23, 'hsla(' + t * 155 + ',80%,55%,.8)', '#fff9');
+          if (compare && k !== a) {
+            g.setLineDash([6, 3]);
+            oval(x, y, 43, 21, null, inkBlack, 2);
+            g.setLineDash([]);
           }
-          if (compare && k !== a) oval(x, y, 49, 25, null, '#ff75c6', 4);
           if (isOn('policy')) {
             if (a < 4)
               local(x, y, () => {
-                g.rotate(Math.atan2(a === 0 || a === 3 ? -1 : 1, a < 2 ? 2 : -2));
-                g.shadowColor = '#0af';
-                g.shadowBlur = 8;
-                for (const [c, w] of [
-                  ['#0e2949', 9],
-                  ['#e1ffff', 4],
-                ])
-                  path(
-                    [
-                      [-15, 0],
-                      [16, 0],
-                      [6, -9],
-                      [16, 0],
-                      [6, 9],
-                    ],
-                    null,
-                    c,
-                    w,
-                  );
+                const [xx, yy] = xy(nodes[node.to[a]]);
+                g.rotate(Math.atan2(yy - y, xx - x));
+                path(
+                  [
+                    [-14, 0],
+                    [14, 0],
+                    [6, -6],
+                    [14, 0],
+                    [6, 6],
+                  ],
+                  null,
+                  inkBlack,
+                  1.8,
+                );
               });
-            else tag(['Pick', 'Drop', 'Charge', 'Wait'][a - 4], x, y, '#a5fff2', 13);
+            else plate(['Pick', 'Drop', 'Charge', 'Wait'][a - 4], x, y, inkBlack, 14);
           }
           if (isOn('labels')) {
-            rect(x - 13, y + 12, 26, 17, '#21182bb8', 4);
-            label(node.name, x, y + 21, '#fffeefdf', 13);
+            const w = labelSize * 1.8,
+              Y = y + (isOn('policy') ? 21 : 13);
+            rect(x - w / 2, Y - labelSize * 0.55, w, labelSize * 1.15, bone);
+            label(node.name, x, Y, inkBlack, labelSize);
           }
         }
       }
+
       function hit(e) {
         const r = canvas.getBoundingClientRect(),
           x = ((e.clientX - r.left) * 1080) / r.width - 540,
-          y = ((e.clientY - r.top) * 700) / r.height - 145;
+          y = ((e.clientY - r.top) * 700) / r.height - 167;
         const a = Math.round((y / 47 + x / 94) / 2),
           b = Math.round((y / 47 - x / 94) / 2);
-        return a >= 0 && a <= 4 && b >= 0 && b <= 4 ? 'ABCDE'[a] + (b + 1) : '';
+        const [i, j] = orient(a, b, -rotation);
+        return i >= 0 && i <= 4 && j >= 0 && j <= 4 ? 'ABCDE'[i] + (j + 1) : '';
       }
+      function zoom(on) {
+        press('zoom', on);
+        $('zoom').textContent = on ? '−' : '+';
+        const viewport = $('viewport');
+        viewport.classList.toggle('zoomed', on);
+        if (on && data)
+          viewport.scrollLeft =
+            (xy(state.node)[0] * canvas.clientWidth) / 1080 - viewport.clientWidth / 2;
+      }
+      $('zoom').onclick = () => zoom(!isOn('zoom'));
       canvas.onmousemove = (e) => {
         const id = hit(e),
           r = heatRows[ids[id]];
+        hoverVoid = id === 'C3';
         canvas.title =
           id === 'C3'
             ? 'Atrium (void, not traversable)'
@@ -2971,6 +4440,9 @@
               : '';
         canvas.style.cursor = r ? 'pointer' : 'default';
       };
+      canvas.onmouseleave = () => {
+        hoverVoid = false;
+      };
       canvas.onclick = (e) => {
         const id = ids[hit(e)];
         if (id != null) {
@@ -2980,130 +4452,125 @@
           $('inspector').scrollIntoView({ block: 'nearest' });
         }
       };
-      canvas.insertAdjacentHTML('afterend', '<div id="legend" hidden></div>');
+      $('viewport').insertAdjacentHTML('afterend', '<div id="legend" hidden></div>');
       for (const id of ['heat', 'policy', 'visits', 'labels'])
         $(id).onclick = () => {
           press(id, !isOn(id));
+          if (id === 'labels' && matchMedia('(max-width:640px)').matches) zoom(isOn(id));
           inspect();
         };
+      let chartWidth = 0;
+      const inset = 39;
+      const xPos = (e) => inset + ((chartWidth - 2 * inset) * (e - 1)) / (C.episodes - 1);
       function plot() {
-        const c = $('curves');
-        if (!c || !c.clientWidth) return;
-        const W = c.clientWidth,
-          H = 308,
-          L = 50,
-          R = W - 51,
-          w = R - L;
-        c.width = W * 2;
-        c.height = H * 2;
-        const ctx = c.getContext('2d'),
-          style = getComputedStyle(document.body),
-          color = (k) => style.getPropertyValue('--' + k).trim();
-        ctx.scale(2, 2);
-        ctx.font = '11px system-ui';
-        ctx.textBaseline = 'middle';
-        const X = (e) => L + ((e - 1) * w) / (C.episodes - 1);
-        function line(pts, c, lw = 1, dash = []) {
-          ctx.beginPath();
-          ctx.strokeStyle = c;
-          ctx.lineWidth = lw;
-          ctx.setLineDash(dash);
-          for (const [x, y] of pts) ctx.lineTo(x, y);
-          ctx.stroke();
-          ctx.setLineDash([]);
-        }
-        function txt(v, x, y, c = 'dim', align = 'center') {
-          ctx.textAlign = align;
-          ctx.fillStyle = color(c);
-          ctx.fillText(v, x, y);
-        }
-        const end = C.episodes;
-        for (let k = 0; k < 2; k++) {
-          const top = 29 + k * 143,
-            base = top + 102,
-            accent = color(k ? 'violet' : 'accent');
-          const Y = (v) => base - 102 * (k ? v : (v + rewardSpan) / rewardSpan);
-          txt(k ? 'Delivery success' : 'Total reward', L, top - 15, 'text', 'left');
-          for (let i = 0; i <= 4; i++) {
-            const y = base - i * 25.5;
-            line(
-              [
-                [L, y],
-                [R, y],
-              ],
-              color('line'),
-            );
-            txt(k ? i * 25 + '%' : ((i - 4) * rewardSpan) / 4, L - 9, y, 'dim', 'right');
-            if (i % 2 === 0) txt(f(i / 4, 1), R + 9, y, 'gold', 'left');
-          }
-          const pts = [];
-          for (let x = 0; x <= w; x++) {
-            const e = 1 + Math.round(((end - 1) * x) / w);
-            pts.push([L + x, Y(mean(k, e))]);
-          }
-          const fade = ctx.createLinearGradient(0, top, 0, base);
-          fade.addColorStop(0, accent + '49');
-          fade.addColorStop(1, accent + '03');
-          ctx.save();
-          ctx.beginPath();
-          ctx.rect(L, top, w, 102);
-          ctx.clip();
-          line(pts, accent, 2);
-          ctx.lineTo(R, base);
-          ctx.lineTo(L, base);
-          ctx.fillStyle = fade;
-          ctx.fill();
-          ctx.restore();
-          const ref = Y(k ? 0.79 : -10.4);
-          line(
-            [
-              [L, ref],
-              [R, ref],
-            ],
-            color('dim'),
-            1.3,
-            [3, 4],
-          );
-          line(
-            [
-              [L, base - 102 * epsilon(1)],
-              [X(Math.min(C.anneal, end)), base - 102 * epsilon(Math.min(C.anneal, end))],
-              [R, base - 102 * epsilon(end)],
-            ],
-            color('gold'),
-            1.4,
-            [6, 5],
-          );
-          for (const e of C.checkpoints)
-            if (e <= end)
-              line(
-                [
-                  [X(e), base],
-                  [X(e), base + 6],
-                ],
-                color('dim'),
-              );
-          for (const e of [ep, hoverAt])
-            if (e) {
-              line(
-                [
-                  [X(e), top],
-                  [X(e), base],
-                ],
-                color('text'),
-                1.3,
-                e === ep ? [] : [3, 2],
-              );
-              ctx.beginPath();
-              ctx.arc(X(e), Y(mean(k, e)), 4, 0, Math.PI * 2);
-              ctx.fillStyle = accent;
-              ctx.fill();
+        const svg = $('curves'),
+          width = svg.clientWidth;
+        if (!data || !sums || !width) return;
+        if (width !== chartWidth) {
+          chartWidth = width;
+          const W = width - inset,
+            axis = (x, y, X, Y, stroke = 'var(--line)', extra = '') =>
+              `<path d="M${x} ${y}L${X} ${Y}" stroke="${stroke}" ${extra}/>`;
+          const text = (x, y, str, align = 'start') =>
+            `<text x="${x}" y="${y}" text-anchor="${align}">${str}</text>`;
+          const series = (value, stroke = 'currentColor', extra = '') => {
+            let path = '';
+            for (let j = 0; j <= width; j++) {
+              const e = Math.round((j / width) * (C.episodes - 1)) + 1;
+              path += (j ? 'L' : 'M') + xPos(e).toFixed(2) + ' ' + value(e).toFixed(2);
             }
+            return `<path d="${path}" fill="none" stroke="${stroke}" stroke-width="1.5" ${extra}/>`;
+          };
+          let html = '';
+          const ref = references.at(-1);
+          for (const k of [0, 1]) {
+            const top = 31 + k * 154,
+              base = top + 104,
+              low = k ? 0 : -rewardSpan,
+              high = k ? 1 : 0;
+            const y = (v) => base - ((v - low) / (high - low)) * 104;
+            html +=
+              text(inset, top - 15, k ? 'Success' : 'Mean reward') +
+              text(W, top - 15, k ? '' : 'ε  – – –', 'end');
+            for (const n of [0, 0.5, 1]) {
+              const v = low + n * (high - low);
+              html +=
+                axis(inset, y(v), W, y(v)) +
+                text(inset - 6, y(v) + 4, k ? pct(v).replace('.0', '') : v, 'end');
+              if (!k) html += text(W + 6, y(v) + 4, n);
+            }
+            const target = y(k ? ref[3] / 100 : ref[2]);
+            html +=
+              axis(inset, target, W, target, 'var(--mute-2)', 'stroke-dasharray="4 4"') +
+              text(inset + 4, target + (k ? -5 : 30), 'Report ' + ref[2 + k] + (k ? '%' : ''));
+            if (!k)
+              html += series((e) => base - 104 * epsilon(e), 'var(--mute)', 'stroke-dasharray="6 4"');
+            html += series((e) => y(mean(k, e)));
+          }
+          for (const e of Object.keys(data.snapshots))
+            html += axis(xPos(e), 290, xPos(e), 296, 'var(--ink-2)');
+          for (let j = 0; j <= 4; j += width < 370 ? 2 : 1) {
+            const e = Math.max(1, (j * C.episodes) / 4);
+            html += text(xPos(e), 313, j ? fmt(e) : '1', 'middle');
+          }
+          svg.innerHTML =
+            html +
+            '<path id="cursor" stroke="currentColor"/><path id="pointer" stroke="var(--ink-2)" stroke-dasharray="3 3"/>';
         }
-        for (let i = 0; i <= 4; i++) txt(fmt((end * i) / 4), L + (i * w) / 4, 296);
-        if (w > 460)
-          txt('ε reaches ' + C.epsilonEnd + ' at episode ' + fmt(C.anneal), X(C.anneal), 14, 'gold');
+        svg.setAttribute('aria-valuenow', ep);
+        svg.setAttribute(
+          'aria-valuetext',
+          `Episode ${fmt(ep)}, reward ${f(mean(0, ep), 2)}, success ${pct(mean(1, ep))}, epsilon ${f(epsilon(ep), 4)}`,
+        );
+        const line = (e) => 'M' + xPos(e) + ' 24V296';
+        $('cursor').setAttribute('d', line(ep));
+        $('pointer').setAttribute('d', hoverAt ? line(hoverAt) : '');
       }
+      function selectEpisode(value) {
+        if (!data) return;
+        switchMode('replay');
+        $('scrub').value = value;
+        $('scrub').dispatchEvent(new Event('input'));
+      }
+      function pointEpisode(e) {
+        const box = $('curves').getBoundingClientRect();
+        const t = (((e.clientX - box.left) * chartWidth) / box.width - inset) / (chartWidth - 2 * inset);
+        return 1 + Math.round(clamp(t) * (C.episodes - 1));
+      }
+      $('curves').onpointermove = (e) => {
+        if (!data) return;
+        hoverAt = pointEpisode(e);
+        const h = $('hover');
+        h.hidden = false;
+        h.innerHTML = `Episode ${fmt(hoverAt)}<br>Reward ${f(mean(0, hoverAt), 5)}<br>Success ${f(100 * mean(1, hoverAt), 4)}%<br>ε ${f(epsilon(hoverAt), 7)}`;
+        h.style.left = Math.max(0, Math.min(chartWidth - h.offsetWidth, xPos(hoverAt) + 16)) + 'px';
+        plot();
+      };
+      $('curves').onpointerleave = () => {
+        hoverAt = 0;
+        $('hover').hidden = true;
+        plot();
+      };
+      $('curves').onclick = (e) => selectEpisode(pointEpisode(e));
+      $('curves').onkeydown = (e) => {
+        const target = {
+          Home: 1,
+          End: C.episodes,
+          ArrowLeft: ep - 1,
+          ArrowRight: ep + 1,
+          ArrowDown: ep - 1,
+          ArrowUp: ep + 1,
+          PageUp: ep + 1000,
+          PageDown: ep - 1000,
+        }[e.key];
+        if (target !== undefined) {
+          e.preventDefault();
+          e.stopPropagation();
+          selectEpisode(target);
+        }
+      };
+      new ResizeObserver(plot).observe($('curves'));
+
       function stats() {
         if (!$('stats') || !data || !sums) return;
         const span = 'Over the last ' + fmt(Math.min(ep, C.window)) + ' training episodes';
@@ -3121,9 +4588,19 @@
         ]
           .map(([k, v, t]) => '<div title="' + t + '"><small>' + k + '</small><b>' + v + '</b></div>')
           .join('');
+        const rate = mean(1, ep),
+          eps = epsilon(ep),
+          frac = (C.epsilonStart - eps) / (C.epsilonStart - C.epsilonEnd);
+        $('success').textContent = Math.round(rate * 100) + '%';
+        $('fill').style.height = 100 * rate + '%';
+        $('gaugeLabel').textContent =
+          'Training success, last ' + fmt(Math.min(C.window, ep)) + ' episodes';
+        $('eps').textContent = f(eps, eps === C.epsilonEnd ? 2 : 3);
+        $('arc').setAttribute('stroke-dasharray', 100 * frac + ' 100');
+        $('needle').setAttribute('transform', `rotate(${270 * frac} 120 120)`);
         plot();
       }
-      function replayUI() {
+      function setupResults() {
         sums = data.history.slice(0, 3).map((h) => {
           const sum = h.slice();
           for (let i = 1; i < h.length; i++) sum[i] += sum[i - 1];
@@ -3134,6 +4611,22 @@
         for (let e = 1; e <= C.episodes; e++) {
           rewardSpan = Math.max(rewardSpan, Math.ceil(-mean(0, e) / 20) * 20);
         }
+        chartWidth = 0;
+        $('curves').setAttribute('aria-valuemax', C.episodes);
+        $('windowLabel').textContent = fmt(C.window) + '-episode moving average';
+        $('resultSeed').textContent = 'Seed ' + seed;
+        $('reportRate').textContent = 'Report: ' + references.at(-1)[3] + '%';
+        $('schedule').textContent = `Reaches ${C.epsilonEnd} at episode ${fmt(C.anneal)}`;
+        $('windows').innerHTML = report();
+        $('experiment').inert = false;
+        $('evaluate').textContent = 'Run ' + fmt(C.tests) + ' test episodes';
+        $('normalDrain').textContent = 'Restore ' + C.drain;
+        $('benchNote').textContent =
+          `${fmt(C.tests)} episodes per policy and room. Live / report at ${C.drain} drain. Return is discounted.`;
+        stats();
+        experiment(testDrain);
+      }
+      function replayUI() {
         $('modeControls').innerHTML =
           '<div class="controls"><label>Checkpoint <select id="checkpoint">' +
           Object.keys(data.snapshots)
@@ -3146,18 +4639,13 @@
           '</button><button id="watch">' +
           icon('play') +
           ' Watch one episode here</button></div>';
-        $('analytics').innerHTML =
-          '<section class="panel section" id="trainingCharts"><div class="heading"><h2 class="inline">' +
-          icon('chart') +
-          ' Training curves</h2><small>' +
-          fmt(C.window) +
-          '-episode moving average　 <span class="gold">┄ ε</span>　┄ Report −10.4 / 79%</small></div><div class="stats" id="stats"></div><div id="charts"><canvas id="curves" aria-label="Reward and success rate by episode"></canvas><div id="hover" class="panel" hidden></div></div></section><div class="split section">' +
-          report() +
-          inspector() +
-          '</div>';
+        $('analytics').innerHTML = inspector();
         $('scrub').value = ep;
         if (!data.snapshots[ep]) {
-          $('checkpoint').insertAdjacentHTML('beforeend', '<option data-custom value="' + ep + '">' + fmt(ep) + '</option>');
+          $('checkpoint').insertAdjacentHTML(
+            'beforeend',
+            '<option data-custom value="' + ep + '">' + fmt(ep) + '</option>',
+          );
         }
         $('checkpoint').value = ep;
         function seek(v) {
@@ -3189,31 +4677,6 @@
           reset();
           run();
         };
-        $('curves').onpointermove = (e) => {
-          const W = $('curves').clientWidth;
-          hoverAt = Math.round(clamp((e.offsetX - 50) / (W - 101)) * (C.episodes - 1)) + 1;
-          const h = $('hover');
-          h.hidden = false;
-          h.style.left = Math.max(0, Math.min(W - 185, e.offsetX + 23)) + 'px';
-          h.innerHTML =
-            'Episode ' +
-            fmt(hoverAt) +
-            '<br>Reward ' +
-            f(mean(0, hoverAt), 5) +
-            '<br>Success ' +
-            f(100 * mean(1, hoverAt), 4) +
-            '%<br>ε ' +
-            f(epsilon(hoverAt), 7);
-          plot();
-        };
-        $('curves').onpointerleave = () => {
-          hoverAt = 0;
-          $('hover').hidden = true;
-          plot();
-        };
-        $('curves').onclick = () => {
-          if (hoverAt) seek(hoverAt);
-        };
       }
       function setup() {
         if (demo()) demoUI();
@@ -3242,6 +4705,28 @@
         [76.1, -6.85, 12.6],
         [83, -6.8, 15.4],
       ];
+      let testDrain = C.drain,
+        testOptimal;
+      function experiment(p) {
+        testDrain = p;
+        testOptimal = solve(p);
+        $('testDrain').textContent = 'Drain ' + f(p, 2);
+        $('prob').textContent = f(p, 2);
+        $('drain').value = p;
+        $('iteration').textContent =
+          `Value Iteration · ${testOptimal.iter} sweeps · residual ${testOptimal.delta.toExponential(1)}`;
+        if (demo()) {
+          pDrain = p;
+          optimal = testOptimal;
+          if ($('destination')) reset();
+        }
+        testPolicies();
+      }
+      $('evaluate').onclick = testPolicies;
+      $('drain').oninput = (e) => ($('prob').textContent = f(+e.target.value, 2));
+      $('drain').onchange = (e) => experiment(+e.target.value);
+      $('lowDrain').onclick = () => experiment(0.1);
+      $('normalDrain').onclick = () => experiment(C.drain);
       function benchmarkTable() {
         $('bench').innerHTML =
           '<table><thead><tr><th>Room / policy</th><th>Success</th><th>Return</th><th>Steps</th></tr></thead><tbody>' +
@@ -3251,7 +4736,7 @@
                 '<tr><td>' +
                 rooms[i >> 1] +
                 ' · ' +
-                (i % 2 ? 'Optimal' : 'Q-learning') +
+                (i % 2 ? 'Value Iteration' : 'Q-Learning') +
                 '</td>' +
                 r
                   .map(
@@ -3280,7 +4765,7 @@
           ? 'Optimal success across both rooms is ' +
             pct((results[1][0] + results[3][0]) / 2) +
             ' with drain ' +
-            f(pDrain, 2) +
+            f(testDrain, 2) +
             '. Compare 0.25 and 0.10 to see how battery design limits delivery.'
           : 'Each policy faces the same draws. Tests include traffic and drain even when the route preview is deterministic.';
       }
@@ -3293,7 +4778,7 @@
         $('testProgress').value = 0;
         testing = worker(
           'evaluate',
-          [data.snapshots[C.episodes].q, optimal.q, seed, pDrain],
+          [data.snapshots[C.episodes].q, testOptimal.q, seed, testDrain],
           (v) => ($('testProgress').value = v / (4 * C.tests)),
           (v) => {
             results = v;
@@ -3330,7 +4815,7 @@
         if (!compare) return;
         if (stepNo === 0 && phase === 0) pairedRoutes();
         $('pair').innerHTML =
-          '<div class="heading"><h2>Paired routes</h2><small>Violet ghost · Value Iteration</small></div><div class="padded">' +
+          '<div class="heading"><h2>Paired routes</h2><small>Translucent ghost · Value Iteration</small></div><div class="padded">' +
           paired
             .map(
               ({ score, route, end }, i) =>
@@ -3357,19 +4842,6 @@
         $('modeControls').innerHTML =
           '<div class="controls"><label>Destination <select id="destination"><option value="random">Random</option><option value="0">R204</option><option value="1">R209</option></select></label><label title="No blocking or battery drain"><input type="checkbox" id="clean">Deterministic route</label><label><input type="checkbox" id="compare">Compare with optimal</label></div>';
         $('analytics').innerHTML =
-          '<section class="panel section"><div class="heading"><h2 class="inline">' +
-          icon('chart') +
-          ' Greedy policy tests</h2><button class="primary" id="evaluate">Run ' +
-          fmt(C.tests) +
-          ' test episodes per destination</button></div>' +
-          '<div class="controls"><label>Battery drain <input id="drain" type="range" min="0" max=".5" step=".01" value="' +
-          pDrain +
-          '"><b id="prob">' +
-          f(pDrain, 2) +
-          '</b></label><button id="lowDrain">0.10</button><button id="normalDrain">Restore ' +
-          C.drain +
-          '</button><small id="iteration"></small></div>' +
-          '<progress id="testProgress" max="1" hidden></progress><div class="scroll" id="bench"></div><div class="padded muted">Live / grey report reference at 0.25 drain. <span id="finding"></span></div></section>' +
           '<div class="section split"><section class="panel" id="pair"></section>' +
           inspector() +
           '</div>';
@@ -3389,30 +4861,9 @@
         };
         $('compare').onchange = (e) => {
           compare = e.target.checked;
-          testing?.terminate();
           setup();
         };
-        $('evaluate').onclick = testPolicies;
-        const iteration = () =>
-          ($('iteration').textContent =
-            'Value Iteration · ' +
-            optimal.iter +
-            ' sweeps · residual ' +
-            optimal.delta.toExponential(1));
-        iteration();
-        function drain(p) {
-          pDrain = p;
-          $('prob').textContent = f(p, 2);
-          $('drain').value = p;
-          optimal = solve(p);
-          iteration();
-          reset();
-          testPolicies();
-        }
-        $('drain').oninput = (e) => ($('prob').textContent = f(+e.target.value, 2));
-        $('drain').onchange = (e) => drain(+e.target.value);
-        $('lowDrain').onclick = () => drain(0.1);
-        $('normalDrain').onclick = () => drain(C.drain);
+
         extra = comparison;
         if (!compare) {
           const paths = rooms.map((r, d) => {
@@ -3445,13 +4896,11 @@
         clearInterval(exampleTimer);
         exampleTimer = null;
         playback(false);
-        testing?.terminate();
-        results = null;
         mode = next;
         extra = () => {};
         compare = false;
-        pDrain = C.drain;
-        optimal = solve();
+        pDrain = demo() ? testDrain : C.drain;
+        optimal = solve(pDrain);
         for (const id of ['demo', 'replay', 'td']) press(id, id === next);
         $('app').hidden = !data || next === 'td';
         $('example').hidden = next !== 'td';
@@ -3562,6 +5011,34 @@
           render();
         };
         render();
+      }
+      $('version').textContent = 'v' + C.VERSION;
+      $('terms').innerHTML =
+        `<dt>α</dt><dd>Learning rate · max(${C.alphaMin}, 1 / N<sup>${C.exponent}</sup>). Each visit reduces the weight of new evidence until it reaches the minimum.</dd><dt>γ</dt><dd>Discount · ${C.gamma}. One step into the future, a reward is worth ${pct(C.gamma)} of its value today.</dd><dt>δ</dt><dd>TD error · the difference between the new target and the previous estimate. A terminal state has no future reward.</dd>`;
+      for (const link of document.querySelectorAll('footer a')) {
+        const external = link.getAttribute('href').startsWith('http');
+        link.insertAdjacentHTML(
+          'afterbegin',
+          `<svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="${external ? 'M6 18 18 6M6 6h12v12' : 'M3 12h17m-7-7 7 7-7 7'}"/></svg>`,
+        );
+      }
+      if ('IntersectionObserver' in window && !reduce.matches) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const { target, isIntersecting } of entries)
+              if (isIntersecting) {
+                target.classList.add('visible');
+                observer.unobserve(target);
+              }
+          },
+          { rootMargin: '0px 0px 48px' },
+        );
+        for (const node of document.querySelectorAll(
+          'blockquote,.mode,.stage,.trace,.showcase .tile,#method article,pre',
+        )) {
+          node.classList.add('reveal');
+          observer.observe(node);
+        }
       }
       requestAnimationFrame(frame);
       load();

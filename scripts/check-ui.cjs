@@ -12,8 +12,16 @@ const { chromium } = require('playwright'),
       if (m.type() === 'error') errors.push(m.text());
     });
     page.on('request', (r) => {
-      if (/^https?:/.test(r.url())) errors.push(r.url());
+      if (
+        /^https?:/.test(r.url()) &&
+        !['api.fontshare.com', 'cdn.fontshare.com'].includes(new URL(r.url()).hostname)
+      )
+        errors.push(r.url());
     });
+    // Exercise the system-font path without any network access.
+    await page.route('https://api.fontshare.com/**', (route) =>
+      route.fulfill({ contentType: 'text/css', body: '' }),
+    );
     await page.setContent(fs.readFileSync('index.html', 'utf8'));
     await page.waitForSelector('#checkpoint');
     const click = (id) => page.click('#' + id),
@@ -40,7 +48,7 @@ const { chromium } = require('playwright'),
     await click('demo');
     await click('compare');
     await click('clean');
-    await select('speed', '100');
+    await page.getByRole('button', { name: 'Turbo' }).click();
     for (const room of ['0', '1']) {
       await select('destination', room);
       await click('play');
@@ -68,8 +76,20 @@ const { chromium } = require('playwright'),
     for (let i = 0; i < 9; i++) await click('nextCell');
     assert.match(await page.locator('#workedRows').innerText(), /6.21/);
     await click('replay');
-    await click('theme');
-    for (const width of [1440, 1024, 820, 390]) {
+    assert.equal(await page.locator('#theme').count(), 0);
+    assert.equal(await page.locator('#echo [aria-hidden=true]').count(), 4);
+    await page.locator('#curves').focus();
+    await page.keyboard.press('End');
+    await page.keyboard.press('ArrowLeft');
+    assert.equal(await val(() => ep), 99999);
+    await page.keyboard.press('e');
+    assert.equal(await val(() => rotation), 1);
+    await page.keyboard.press('q');
+    assert.equal(await val(() => rotation), 0);
+    await click('normalDrain');
+    await page.waitForSelector('#evaluate:enabled');
+    assert(await val(() => ep === 99999 && pDrain === C.drain));
+    for (const width of [1440, 1280, 1024, 820, 768, 480, 390, 320]) {
       await page.setViewportSize({ width, height: 900 });
       assert(await val(() => document.body.scrollWidth <= innerWidth));
     }

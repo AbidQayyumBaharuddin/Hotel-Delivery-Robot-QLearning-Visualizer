@@ -20,15 +20,15 @@ node scripts/check-ui.cjs
 node scripts/capture.mjs
 ```
 
-Set `CHROMIUM_PATH` to use a locally installed Chromium executable. The scripts load the HTML with networking disabled. Inspect the regenerated images under `docs/assets` before committing.
+Set `CHROMIUM_PATH` to use a locally installed Chromium executable. The browser test blocks remote fonts. Capture permits only Fontshare requests. Set `CAPTURE_OFFLINE=1` to regenerate with system fonts. Inspect the regenerated images under `docs/assets` before committing.
 
 ## Send a change
 
-Use a feature branch. Include an automated test for a behavior change, check both themes and test the keyboard controls. Record visible changes under Unreleased in [CHANGELOG.md](CHANGELOG.md). Use a Conventional Commit subject with a body explaining why. Open a pull request against `main` and follow the [code of conduct](CODE_OF_CONDUCT.md).
+Use a feature branch. Include an automated test for a behavior change, check all three velvet palettes and test the keyboard controls. Record visible changes under Unreleased in [CHANGELOG.md](CHANGELOG.md). Use a Conventional Commit subject with a body explaining why. Open a pull request against `main` and follow the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## Private development
 
-The current `scripts/publish.sh` syncs committed changes on `main` to the private GitHub repository owned by `AbidQayyumBaharuddin`. Use the complete private archive in a fresh folder. A previous checkout, including the original v1.0.0 tag, contains the old public publisher. Do not run that version.
+The current `scripts/publish.sh` syncs committed changes on `main` to the private GitHub repository owned by `AbidQayyumBaharuddin`. Use a current checkout. Older publisher scripts can change repository visibility.
 
 With Git, Node.js, and the GitHub CLI installed, run these commands from the private project root.
 
@@ -37,6 +37,19 @@ gh auth login --hostname github.com --web --scopes repo,workflow
 bash scripts/publish.sh
 ```
 
-After the first sync, commit each iteration and rerun the same script. It checks the destination and visibility before pushing and stops if Pages is enabled or privacy cannot be verified. It does not upload tags, create releases, or change a repository's visibility.
+The script verifies the destination and repository privacy, then pushes only `main`. It leaves visibility, tags, releases and Pages settings alone.
 
-CI stays enabled. The Pages workflow is stored in `docs/pages.yml.disabled` outside GitHub Actions. A future public launch requires a separate decision about visibility and deployment.
+## Pages
+
+With Pages enabled, the demo can be public even when the repository is private. Anyone who can access it can read the HTML and inline source. The [workflow](.github/workflows/pages.yml) tests the app and stages only `index.html` on pushes to `main` or manual dispatch. The repository, history, release assets and documentation retain their own access controls.
+
+On a plan that supports Pages from a private repository, an owner can select **Settings → Pages → GitHub Actions**. For an initial setup with an authenticated GitHub CLI and Pages administration access, run the following from the checkout.
+
+```sh
+repo=AbidQayyumBaharuddin/Indoor-Delivery-Robot-QLearning-Visualizer
+gh api --method POST "repos/$repo/pages" -f build_type=workflow
+gh workflow run pages.yml --repo "$repo" --ref main
+gh run list --repo "$repo" --workflow pages.yml --limit 1
+```
+
+If Pages is already configured for Actions, skip the POST. Check the deployment URL in the successful run.

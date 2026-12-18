@@ -5,11 +5,19 @@ and [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-18
+
 ### Changed
 
-- The sync script creates a private GitHub repository, verifies visibility and Pages status before each push, and sends only main. Tags and releases stay local during development.
-- Moved the Pages workflow outside the active workflows directory for future use.
-- Updated setup instructions for private iterations and removed the live demo, public download and external badge links.
+- Redesigned the visualizer with a Swiss typographic grid, a five-layer title and a monochrome eight-phase decision table.
+- Rebuilt the hotel as a boutique wing with cached velvet upholstery, brass, walnut parquet, ivory runners and a glazed atrium. Choose oxblood, emerald or midnight in `CONFIG.SCENE`.
+- Connected SVG charts, the success gauge and the epsilon dial to replay. The Method section controls battery experiments for the demo and policy tests.
+- Added Q/E camera rotation, mobile magnification, accessible chart seeking and reduced-motion support. Updated the README, captures and design notes.
+- Kept the repository private and scoped the optional Pages workflow to the standalone HTML on main.
+
+### Removed
+
+- Removed the light/dark switch and the previous generic hotel scene.
 
 ## [1.0.0] - 2026-12-18
 

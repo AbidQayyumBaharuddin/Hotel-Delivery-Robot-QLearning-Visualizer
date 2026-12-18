@@ -12,6 +12,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
+    # Never deploy a feature branch. An owner must enable Pages separately.
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.repository.has_pages == true)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:

@@ -14,8 +14,18 @@ Snapshots plus a journal trade memory for fast random access. A playback lesson 
 
 ## 004 · Use paired trials
 
-Two independent test sets can exaggerate small differences. Sharing random numbers reduces this noise. A violet ghost shows simultaneous positions while complete route strips preserve details when trip lengths differ.
+Two independent test sets can exaggerate small differences. Sharing random numbers reduces this noise. A translucent ghost shows simultaneous positions while complete route strips preserve details when trip lengths differ.
 
 ## 005 · Separate measurements from reference values
 
 The report's measurements are displayed for comparison. They are never substituted into a simulation. See [model assumptions](ENVIRONMENT.md#assumptions-to-verify-against-the-original-implementation).
+
+## 006 · A Swiss interface around an upholstered hotel
+
+The same screen must explain one decision and show a full route. A twelve-column grid puts the scene beside eight numbered phases. The active row reverses ink and paper. Tabular figures keep the columns stable. The single signal colour marks events such as low battery and negative TD errors. A label, sign or change of shape carries the same meaning.
+
+Small secondary text uses `#5c5c5c` on light surfaces for contrast. The lighter greys belong to decoration, including the four decorative echoes behind the selectable title. Invalid moves retain readable text with a pale strike. The single Fontshare stylesheet requests Clash Display and Satoshi with swap. When only Clash arrives, the browser requests the three Satoshi weights from Fontshare’s CDN. When the stylesheet is unavailable the browser uses Helvetica Neue, Helvetica or Arial. No font file is distributed.
+
+Ivory runners separate the route and its overlays from walnut parquet. The projection maps flat velvet textures onto two wall orientations. The renderer caches the weave, parquet, upholstery, static props and composed floor. Playback reuses the floor until a viewport, camera, font or overlay change requires a redraw. The trail, moving parts and traffic are drawn last so the robot stays visible.
+
+Change `CONFIG.SCENE.velvet` to `oxblood`, `emerald` or `midnight` to replace the fabric palette. These settings live outside the engine script. A rotation changes the view and inverse pointer transform while preserving node IDs, legal actions and random draws.
