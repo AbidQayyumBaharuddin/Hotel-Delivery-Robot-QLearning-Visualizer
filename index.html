@@ -65,6 +65,29 @@ progress{width:100%;display:block;height:6px;accent-color:var(--ink)}
   *,*::before,*::after{transition:none!important;animation:none!important}
 }
 
+.skip{position:fixed;left:16px;top:-120px;z-index:100}.skip:focus{top:16px}
+.mast{position:sticky;top:0;z-index:20;background:rgba(242,242,242,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);height:80px}
+.mast .wrap,.mast nav{display:flex;align-items:center;gap:32px;height:100%}
+.mast nav{margin-left:auto}
+.mast nav a{text-transform:uppercase;font-size:.875rem;font-weight:700;letter-spacing:.06em}
+.mast nav a:hover{color:var(--mute-2)}
+.wordmark{font-size:clamp(1.125rem,1.75vw,1.5rem);white-space:nowrap}
+.hero{min-height:clamp(640px,calc(100svh - 80px),1050px);display:flex;flex-direction:column}
+.intro{display:flex;flex:auto;align-items:center;justify-content:center;text-align:center;flex-direction:column;gap:32px;padding-block:72px}
+#echo{position:relative;isolation:isolate;font-size:min(11vw,180px);padding:.16em 0 0 .16em;line-height:.9}
+#echo span{position:absolute;inset:.16em 0 0 .16em;pointer-events:none;user-select:none;z-index:-1}
+#echo span:nth-child(1){color:var(--echo-1);transform:translate(-.04em,-.04em)}
+#echo span:nth-child(2){color:var(--echo-2);transform:translate(-.08em,-.08em);z-index:-2}
+#echo span:nth-child(3){color:var(--echo-3);transform:translate(-.12em,-.12em);z-index:-3}
+#echo span:nth-child(4){color:var(--echo-4);transform:translate(-.16em,-.16em);z-index:-4}
+.intro p{font-size:clamp(1.125rem,1.45vw,1.25rem);line-height:1.4}
+.intro .row{gap:32px;justify-content:center}
+.intro .primary{font-size:1rem;min-height:52px;padding:12px 28px}
+#facts{border-top:1px solid var(--line-strong);border-bottom:1px solid var(--line);padding-block:32px}
+#facts div{display:flex;flex-direction:column-reverse;gap:12px;grid-column:span 3}
+#facts div+div{padding-left:32px;border-left:1px solid var(--line)}
+#facts dd{font-size:clamp(2rem,3.8vw,3.5rem);line-height:1}
+
 </style>
   </head>
   <body>
@@ -368,7 +391,27 @@ CONFIG.SCENE={
 };
 const repository='https://github.com/AbidQayyumBaharuddin/Indoor-Delivery-Robot-QLearning-Visualizer';
     </script>
-    <main>
+<a class="skip button primary" href="#simulator">Skip to simulator</a>
+<header class="mast">
+  <div class="wrap">
+    <a class="wordmark" href="#top">Delivery Robot / Q-Learning</a>
+    <nav aria-label="Main navigation">
+      <a href="#simulator">Simulator</a><a href="#results">Results</a><a href="#method">Method</a><a href="#modes">Modes</a>
+    </nav>
+    <a class="button" href="https://github.com/AbidQayyumBaharuddin/Indoor-Delivery-Robot-QLearning-Visualizer">View on GitHub</a>
+  </div>
+</header>
+<main id="top" class="wrap">
+  <section class="hero" aria-labelledby="echo">
+    <div class="intro">
+      <h1 id="echo"></h1>
+      <p>A hotel delivery robot teaches itself the floor plan, one reward at a time.</p>
+      <div class="row"><a href="#simulator" class="button primary">Start the simulation</a>
+      <a class="cta" href="#method">Read the method</a></div>
+    </div>
+    <dl class="grid" id="facts"></dl>
+  </section>
+
       <header>
         <div class="row">
           <div class="logo" data-icon="robot"></div>
@@ -508,7 +551,16 @@ const repository='https://github.com/AbidQayyumBaharuddin/Indoor-Delivery-Robot-
 
     <script>
       'use strict';
-      // Renderer. World coordinates use a 2:1 dimetric projection. Cache the lit floor.
+      const arrow='<svg aria-hidden="true" width="24" height="16" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M0 8H22M15 1L22 8L15 15"/></svg>';
+const echo=document.getElementById('echo');
+echo.textContent=C.WORD;
+for(let i=0;i<4;i++){
+ const copy=document.createElement('span');
+ copy.setAttribute('aria-hidden','true');copy.textContent=C.WORD;echo.append(copy);
+}
+document.getElementById('facts').innerHTML=[[nodes.length,'Nodes'],[states.length,'States'],[actions.length,'Actions'],[C.episodes,'Training episodes']].map(([n,k])=>`<div><dt class="overline">${k}</dt><dd class="display">${n.toLocaleString('en-US')}</dd></div>`).join('');
+document.querySelectorAll('.cta').forEach(el=>el.insertAdjacentHTML('beforeend',arrow));
+// Renderer. World coordinates use a 2:1 dimetric projection. Cache the lit floor.
       const $ = (id) => document.getElementById(id),
         canvas = $('world'),
         bg = canvas.cloneNode();

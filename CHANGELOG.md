@@ -11,6 +11,7 @@ and [Semantic Versioning](https://semver.org/).
 - Moved the Pages workflow outside the active workflows directory for future use.
 - Updated setup instructions for private iterations and removed the live demo, public download and external badge links.
 - Define neutral interface tokens, Fontshare stacks, a single event colour and three scene fabrics outside the simulation engine.
+- Add the sticky navigation, selectable five-layer title, simulator shortcut and model-derived statistics.
 
 ## [1.0.0] - 2026-12-18
 
