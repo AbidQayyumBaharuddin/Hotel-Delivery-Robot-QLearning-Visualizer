@@ -46,7 +46,7 @@ With Pages enabled, the demo can be public even when the repository is private. 
 On a plan that supports Pages from a private repository, an owner can select **Settings → Pages → GitHub Actions**. For an initial setup with an authenticated GitHub CLI and Pages administration access, run the following from the checkout.
 
 ```sh
-repo=AbidQayyumBaharuddin/Indoor-Delivery-Robot-QLearning-Visualizer
+repo=AbidQayyumBaharuddin/Hotel-Delivery-Robot-QLearning-Visualizer
 gh api --method POST "repos/$repo/pages" -f build_type=workflow
 gh workflow run pages.yml --repo "$repo" --ref main
 gh run list --repo "$repo" --workflow pages.yml --limit 1

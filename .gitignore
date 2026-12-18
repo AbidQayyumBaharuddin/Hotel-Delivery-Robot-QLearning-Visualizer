@@ -6,3 +6,12 @@ coverage/
 playwright-report/
 test-results/
 _site/
+*.pem
+*.key
+*.pfx
+*.p12
+Thumbs.db
+Desktop.ini
+._*
+.Spotlight-V100/
+.Trashes/

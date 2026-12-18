@@ -5,6 +5,11 @@ and [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Security
+
+- Removed the personal address from merge authorship before importing the history. The source repository stays private.
+- Excluded local keys and common operating system files. Restricted private sync to an existing, verified destination.
+
 ## [1.1.0] - 2026-12-18
 
 ### Changed

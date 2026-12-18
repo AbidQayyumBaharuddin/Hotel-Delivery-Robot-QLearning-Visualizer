@@ -3,14 +3,14 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export GH_HOST=github.com
-repo=AbidQayyumBaharuddin/Indoor-Delivery-Robot-QLearning-Visualizer
+repo=AbidQayyumBaharuddin/Hotel-Delivery-Robot-QLearning-Visualizer
 url="https://github.com/$repo.git"
 fail() { printf '%s\n' "$*" >&2; exit 1; }
 
 for tool in gh git node; do
   command -v "$tool" >/dev/null || fail "Install $tool first."
 done
-[[ -d .git ]] || fail 'Extract the entire private project archive, including .git.'
+[[ -d .git ]] || fail 'Run this command from a current Git checkout.'
 [[ $(git branch --show-current) == main ]] || fail 'Check out main first.'
 [[ -z $(git status --porcelain) ]] || fail 'Commit your changes before syncing.'
 [[ $(gh api user --jq .login) == "${repo%/*}" ]] ||
@@ -29,21 +29,6 @@ check_private() {
   [[ $confirmed == "$repo" ]] ||
     fail 'Requires the exact private repository.'
 }
-if git remote get-url origin >/dev/null 2>&1; then
-  check_origin
-else
-  if gh api "repos/$repo" --silent 2>/dev/null; then
-    check_private
-    [[ $(gh api "repos/$repo/branches?per_page=1" --jq length) == 0 ]] ||
-      fail 'A nonempty repository already exists. Use its original checkout.'
-  else
-    gh repo create "$repo" --private \
-      --description 'Interactive isometric visualization of a Q-Learning hotel delivery robot: watch every decision, reward and Q-update.'
-    check_private
-  fi
-  git remote add origin "$url"
-fi
-
 # Push only the current main branch in one operation. When enabled, Pages publishes the standalone HTML.
 check_origin
 check_private
