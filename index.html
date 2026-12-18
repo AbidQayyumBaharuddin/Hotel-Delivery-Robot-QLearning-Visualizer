@@ -64,6 +64,108 @@ function transition(s,a,moveDraw=0,batteryDraw=1,p=C.drain,t=1) {
   const r=C.stepCost+(a===7?C.waitExtra:0)+(empty?C.depletion:0)+(delivered?C.DELIVERY_REWARD:0);
   return {next:end?-1:indexOfState(n.id,level,held,d),node:n,b:level,h:held,d,moved,drain,end,r};
 }
+
+// Q-learning. Training and interactive playback share selection and update rules.
+const epsilon=e=>Math.max(C.epsilonEnd,C.epsilonStart-(C.epsilonStart-C.epsilonEnd)*(e-1)/Math.max(1,C.anneal-1));
+const alpha=n=>Math.max(C.alphaMin,1/n**C.exponent);
+function best(q,s,u=0) {
+  let max=-Infinity, k=0;
+  const valid=states[s].valid;
+  for (const a of valid) {
+    const v=q[s*8+a];
+    if(v>max){max=v;k=1;} else if(v===max)k++;
+  }
+  let i=Math.floor(k*u);
+  for(const a of valid) if(q[s*8+a]===max && i--===0)return {a,max,k};
+}
+function decide(q,s,eps,rand) {
+  const greedy=best(q,s,rand()), u=rand(), explore=u<eps, valid=states[s].valid;
+  const a=explore?valid[Math.floor(rand()*valid.length)]:greedy.a;
+  return {a,u,explore,greedy};
+}
+function update(q,n,s,a,out,write=true) {
+  const j=s*8+a, count=n[j]+1, rate=alpha(count), old=q[j];
+  const future=out.end?0:best(q,out.next).max;
+  const target=out.r+C.gamma*future, error=target-old, value=old+rate*error;
+  if(write){q[j]=value;n[j]=count;}
+  return {j,count,rate,old,future,target,error,value};
+}
+function train(seed,progress=()=>{}) {
+  const rand=mulberry32(seed), q=new Float64Array(states.length*8), n=new Uint32Array(q.length);
+  const history=Array.from({length:4},()=>new Float64Array(C.episodes+1)), snapshots={};
+  let visited=0;
+  for(let e=1;e<=C.episodes;e++){
+    let s=start(+(rand()<.5)), total=0;
+    for(let t=1;t<=C.maxSteps;t++){
+      const {a}=decide(q,s,epsilon(e),rand);
+      const m=a<4?rand():1, b=m<C.success?rand():1;
+      const out=transition(s,a,m,b,C.drain,t);
+      if(!n[s*8+a])visited++;
+      update(q,n,s,a,out);
+      total+=out.r;
+      if(out.end){
+        history[0][e]=total;history[1][e]=+(a===5);history[2][e]=t;history[3][e]=visited;break;
+      }
+      s=out.next;
+    }
+    if(C.checkpoints.includes(e)||e===C.episodes)snapshots[e]={q:q.slice(),n:n.slice()};
+    if(e%2000===0)progress(e);
+  }
+  return {history,snapshots};
+}
+
+// Value iteration uses the full outcome distribution instead of samples.
+function solve(p=C.drain){
+  const q=new Float64Array(states.length*8), v=new Float64Array(states.length);
+  const rows=states.map(({s,valid})=>valid.map(a=>{
+    const outcomes=a<4?[[1-C.success,1,1],[C.success*(1-p),0,1],[C.success*p,0,0]]:[[1,1,1]];
+    return outcomes.map(([w,m,b])=>[w,transition(s,a,m,b,p)]);
+  }));
+  for(let iter=1;iter<=10000;iter++){
+    let delta=0;
+    for(const {s,valid} of states){
+      for(let i=0;i<valid.length;i++){
+        let sum=0;
+        for(const [w,o] of rows[s][i])sum+=w*(o.r+(o.end?0:C.gamma*v[o.next]));
+        q[s*8+valid[i]]=sum;
+      }
+      delta=Math.max(delta,Math.abs(v[s]-best(q,s).max));
+    }
+    for(const {s} of states)v[s]=best(q,s).max;
+    if(delta<C.tolerance)return {q,v,iter,delta};
+  }
+  throw Error('Value iteration did not converge');
+}
+// Common random numbers indexed by episode and step keep paired policies comparable.
+function evaluate(q,opt,seed,p,progress=()=>{}){
+  const result=[];
+  for(let d=0;d<2;d++) for(const policy of [q,opt]){
+    const rand=mulberry32(seed+12345+d);
+    let wins=0,returns=0,steps=0;
+    for(let i=0;i<C.tests;i++){
+      const draw=mulberry32(rand()*4294967296);
+      let s=start(d),discount=1;
+      for(let t=1;t<=C.maxSteps;t++){
+        const a=best(policy,s,draw()).a;
+        const out=transition(s,a,draw(),draw(),p,t);
+        returns+=discount*out.r;steps++;discount*=C.gamma;
+        if(out.end){wins+=+(a===5);break;}
+        s=out.next;
+      }
+      if(i%1000===0)progress(result.length*C.tests+i);
+    }
+    result.push([wins/C.tests,returns/C.tests,steps/C.tests]);
+  }
+  return result;
+}
+function junction(){
+  const v=[0,0,0,C.arrival], rows=[v.slice(0,3)];
+  for(let episode=1;episode<=3;episode++){
+    for(let i=0;i<3;i++)v[i]+=C.exampleAlpha*(C.stepCost+C.gamma*v[i+1]-v[i]);
+    rows.push(v.slice(0,3));
+  }
+  return rows;
+}
 </script>
 </body>
 </html>

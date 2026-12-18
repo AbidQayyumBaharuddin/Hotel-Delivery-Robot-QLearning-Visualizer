@@ -9,3 +9,4 @@ and [Semantic Versioning](https://semver.org/).
 
 - Initialized the project with common editor settings and exclusions for local files.
 - Encode the 24 pads and 26 corridors, action constraints, battery transitions and terminal rewards so every view can share one model.
+- Add seeded Q-learning, paired evaluation, Bellman backups and the separate Junction J example for reproducible comparisons.
