@@ -1054,13 +1054,130 @@ function buildFloor(){
         fn();
         g.restore();
       }
+// Invert the shared CSS easing curve so a glide lasts 600 ms at normal speed.
+function smooth(u){
+ if(reduce.matches)return clamp(u*6);
+ let lo=0,hi=1;
+ for(let i=0;i<14;i++){
+   const t=(lo+hi)/2,v=1-t;
+   if(3*v*v*t*.77+3*v*t*t*.175+t*t*t<u)lo=t;else hi=t;
+ }
+ if(u===0||u===1)return u;
+ return lo*lo*(3-2*lo);
+}
+function parcel(x,y,d){
+ local(x,y,()=>{
+   const A=[-16,-8],B=[0,-16],F=[16,-8],T=[0,0];
+   path([A,B,F,T],d?bone:'#292929');
+   path([A,T,[0,15],[-16,7]],d?ivory:'#191919');
+   path([F,T,[0,15],[16,7]],d?'#c7baa5':inkBlack);
+   if(d){
+     g.save();path([A,B,F,[16,7],[0,15],[-16,7]],null);g.closePath();g.clip();
+     for(let i=-32;i<32;i+=7)path([[i,-18],[i-12,18]],null,inkBlack,2.5);
+     g.restore();
+   }else{
+     path([[-8,-12],[8,-4],[8,11]],null,brass,3.5);
+     path([[8,-12],[-8,-4],[-8,11]],null,highlight,3.5);
+     for(const i of [-1,1])oval(4*i,-11,5,3,null,highlight,1.7);
+   }
+ });
+}
+function bot(x,y,b,h,d,dir,time,ghost,power,stop){
+ local(x,y,()=>{
+   if(ghost)g.globalAlpha=.57;
+   contact(0,1,45,21,.44);
+   if(stop)oval(0,0,37,18,null,signal,2);
+   const off=b===3;
+   const shell=off?'#838282':grad(-26,0,26,0,'#151515','#333','#151515','#0d0d0d');
+   for(let i of [-1,1])rect(i*16-5,-10,10,13,inkBlack,3);
+   oval(0,-8,25,12,inkBlack);rect(-26,-44,52,34,shell);oval(0,-10,26,13,shell);
+   oval(0,-41,26,13,shell,null);
+   const rim=off?'#838282':highlight;
+   oval(0,-45,27,13,brass,shadow,1);
+   oval(0,-48,27,13,off?'#aaa':'#f2f2f2',rim,2);
+   oval(0,-49,18,8.5,null,inkBlack,1.5);
+   oval(17*Math.cos(time/370),-49+8*Math.sin(time/370),2.2,1.8,inkBlack);
+   if(!off){
+     g.save();g.globalAlpha*=power;
+     const dx=Math.cos(dir)*18,dy=Math.sin(dir)*6;
+     rect(dx-7,-30+dy,14,4,signal,2);
+     path([[dx-2,-30+dy],[dx+2,-30+dy]],null,bone,1.1);
+     g.restore();
+   }
+   if(h)parcel(0,-63,d);
+   rect(-19,8,38,9,inkBlack,2);
+   for(let i=0;i<3;i++){
+     const on=i<3-b,blink=b===2&&on&&!reduce.matches&&Math.sin(time/140)<0;
+     rect(-16+i*11,10,10,5,on&&!blink?(b===2?signal:bone):'#565656');
+   }
+   if(ghost)plate('VI',0,-25,inkBlack,14);
+ });
+}
+function obstacle(x,y,kind,u){
+ local(x,y,()=>{
+   g.globalAlpha*=reduce.matches?1:clamp((1-u)*7)*clamp((u-.2)*8);
+   contact(0,0,28,12);
+   if(kind===2){
+     path([[-15,1],[-6,-34],[6,-34],[14,1]],highlight,inkBlack,1.5);
+     path([[6,-34],[21,-2],[14,1]],shadow,inkBlack,1.5);
+   }else{
+     for(let k of [-12,12])oval(k,1,4,4,inkBlack);
+     rect(-19,-37,38,34,null,kind?14:3,inkBlack,3.5);rect(-19,-37,38,34,null,kind?14:3,brass,1.6);
+     rect(-22,-6,44,5,lacquer);
+     if(kind){rect(-5,-29,10,8,null,2,inkBlack);rect(-14,-25,28,18,velvet,2,inkBlack);rect(5,-25,2,18,brass)}
+     else for(let i=0;i<3;i++)rect(-15,-14-7*i,30,7,bone,3,inkBlack);
+   }
+   plate('!',0,-54,signal,19);
+ });
+}
+function pose(from,action,u,dir,time,ghost=false){
+ const {node,b,h,d}=from, a=action?.a,o=action?.out;
+ const [sx,sy]=xy(node),[tx,ty]=xy(o?.node||node);
+ const v=smooth(clamp((u-.2)/.8)),stop=a<4&&!o.moved&&u>.2&&u<1;
+ const x=mix(sx,tx,v)+(stop&&!reduce.matches?Math.sin(34*u)*2:0), y=mix(sy,ty,v);
+ const end=a<4?(a-.5)*Math.PI/2:dir;
+ const angle=dir+rotation*Math.PI/2+Math.atan2(Math.sin(end-dir),Math.cos(end-dir))*smooth(clamp(u*5));
+ bot(x,y,v>=.95?(o?.b??b):b,a===5&&u>0?0:a===4&&v===1?1:h,d,angle,time,ghost,o?.b===3?1-v:1,stop);
+ if(!ghost&&a===4&&u>0&&v<1){
+   const [ax,ay]=screen(.47,1.96,39);
+   parcel(mix(ax,x,v),mix(ay,y-63,v)-Math.sin(Math.PI*v)*46,d);
+ }
+ if(!ghost&&a===5&&u>0&&v<1){
+   const {center:[ax,ay],high}=archFrame(d?4:3,!d);
+   parcel(mix(x,ax,v),mix(y-63,ay-(high&&!d?32:7),v),d);
+ }
+ if(stop&&!ghost){
+   const [X,Y]=xy(nodes[node.to[a]]);obstacle((sx+X)/2,(sy+Y)/2,action.kind%3,u);
+ }
+ return [x,y];
+}
+// One composite for a given camera and overlay slice. Keep the actor pass small.
+const backdrop=canvas.cloneNode();
+let lastLayer='';
+function composeFloor(){
+ const key=JSON.stringify([rotation,compare,...['heat','visits','policy','labels'].map(isOn),
+  ...((compare||isOn('heat')||isOn('visits')||isOn('policy'))?heatRows.map(r=>[r.a,r.k,r.max,r.count]):[])]);
+ if(lastLayer===key)return;
+ lastLayer=key;g=context(backdrop);g.drawImage(bg,0,-22,1080,700);
+ overlay();g=context(canvas);
+}
+function rebuild(){
+ const width=canvas.getBoundingClientRect().width;
+ if(!width)return;
+ const scale=Math.min(2,Math.max(1,width*devicePixelRatio/1080));
+ labelSize=Math.max(14,11*1080/width);
+ for(const c of [canvas,bg,backdrop]){c.width=Math.round(1080*scale);c.height=Math.round(700*scale)}
+ buildFloor();lastLayer='';
+}
+function turn(delta){
+ rotation=(rotation+delta+4)%4;
+ rebuild();if(data&&mode!=='td'){composeFloor();paint(0,playing?elapsed/durations[phase]:1)}
+}
+$('leftView').onclick=()=>turn(-1);$('rightView').onclick=()=>turn(1);
+new ResizeObserver(rebuild).observe(canvas);
+document.fonts.ready.then(rebuild);
 buildFloor();
-const smooth=(v)=>v;
-function pose(from){const [x,y]=xy(from.node);oval(x,y,24,12,inkBlack);return [x,y]}
-function scenery(){}
-function signage(){}
-const rings=[inkBlack,inkBlack,signal,'#838282'];
-const tag=plate;
+
       // UI. Inline icons and formatting shared by playback, charts and the inspector.
 const icons={play:'M6 4l13 8-13 8z',pause:'M8 5v14m8-14v14',phase:'M4 6l6 6-6 6m9-12 6 6-6 6'};
 const icon=k=>icons[k]?`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${icons[k]}"/></svg>`:'';
@@ -1087,7 +1204,7 @@ const icon=k=>icons[k]?`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${i
         'Q-learning update',
         'Next state',
       ];
-      const durations = [450, 520, 850, 800, 720, 550, 1150, 450];
+      const durations = [450, 520, 850, 750, 720, 550, 1150, 450];
       const isOn = (id) => $(id)?.getAttribute('aria-pressed') === 'true';
       const press = (id, v) => $(id).setAttribute('aria-pressed', v);
       let data,
@@ -1571,7 +1688,8 @@ const icon=k=>icons[k]?`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${i
           mode === 'td'
         )
           return;
-        if(e.code==='Space' && e.target.closest('button,summary,a'))return;
+        if(['q','e'].includes(e.key.toLowerCase())){turn(e.key.toLowerCase()==='q'?-1:1);return}
+if(e.code==='Space' && e.target.closest('button,summary,a'))return;
 if (e.code === 'Space' || e.key === 'ArrowRight' || e.key.toLowerCase() === 'r') {
           e.preventDefault();
           $(
@@ -1585,60 +1703,37 @@ if (e.code === 'Space' || e.key === 'ArrowRight' || e.key.toLowerCase() === 'r')
           ).click();
         } else if (/^[1-5]$/.test(e.key)) $('speed').selectedIndex = +e.key - 1;
       });
-      function paint(time, u) {
+function paint(time,u){
+ if(!lastLayer)composeFloor();
+ g.drawImage(backdrop,0,-22,1080,700);
+ const {a,out:o}=ev,motion=phase<3?0:phase===3?u:1;
+ const blocked=a<4&&!o.moved;
+ const actionTime=blocked&&phase===3?u*.65:blocked&&phase===4?.65+.35*u:motion;
+ if(phase===3&&(state.node.name==='D3'||o.node.name==='D3'))liftDoor(Math.sin(motion*Math.PI));
+ if(a===5&&phase>=3)room(o.d?4:3,!o.d,motion);
+ if(a===6&&phase===3){
+    const [x,y]=screen(-.45,4);
+    local(x,y,()=>{
+      g.globalAlpha=reduce.matches?1:.5+.5*Math.sin(time/120);
+      for(let j=0;j<3;j++)rect(-12+j*9,-25,6,6,bone);
+    },rotation%2?.5:-.5);
+ }
+ const recent=trail.slice(-8);
+ g.save();
+ for(let i=1;i<recent.length;i++){
+    g.globalAlpha=.85*i/recent.length;path([xy(recent[i-1].node),xy(recent[i].node)],null,inkBlack,1.7);
+ }
+ g.restore();
+ if(hoverVoid)plate('ATRIUM',540,344);
+ if(compare){g.save();g.translate(32,13);pose(ghost,ghostEv,motion,ghostHeading,time,true);g.restore()}
+ const [x,y]=pose(state,ev,actionTime,heading,time);
+ if(phase>=4&&phase<=6&&o.end&&o.end!=='Timeout'){
+   g.save();if(phase===6&&!reduce.matches)g.globalAlpha=1-u;
+   plate(a===5?'+'+C.DELIVERY_REWARD:C.depletion+'  Battery empty',Math.max(134,Math.min(946,x)),y-83-(reduce.matches?0:8*(phase-4+u)),a===5?inkBlack:signal,20);
+   g.restore();
+ }
+}
 
-        g.drawImage(bg, 0, -22, 1080, 700);
-        const o = ev.out,
-          a = ev.a,
-          motion = phase < 3 ? 0 : phase === 3 ? u : 1;
-        const blocked = a < 4 && !o.moved;
-        const actionTime =
-          blocked && phase === 3 ? u * 0.65 : blocked && phase === 4 ? 0.65 + 0.35 * u : motion;
-        const open = state.node.name === 'D3' || o.node.name === 'D3';
-        scenery(
-          time,
-          open ? Math.sin(motion * Math.PI) : 0,
-          [0, 1].map((d) => (a === 5 && d === o.d ? motion : 0)),
-          a === 6 && phase === 3,
-        );
-        if (a === 6 && phase === 3)
-          oval(...P(0, 4), 46 + 5 * Math.sin(time / 80), 23, null, '#77ffb5', 4);
-        overlay();
-        for (const [i, t] of trail.slice(-7).entries()) {
-          const [x, y] = xy(t.node);
-          g.globalAlpha = (i + 1) / 10;
-          oval(x, y, 9, 5, rings[t.b]);
-          g.globalAlpha = 1;
-        }
-        signage();
-        if (compare) {
-          g.save();
-          g.translate(33, 12);
-          pose(ghost, ghostEv, motion, ghostHeading, time, true);
-          g.restore();
-        }
-        const [x, y] = pose(state, ev, actionTime, heading, time);
-        if (phase === 2 || (phase === 3 && !blocked))
-          tag(
-            ev.explore ? 'Exploring · random' : 'Exploiting · best Q',
-            Math.max(112, Math.min(968, x)),
-            y - 102,
-            '#a2ffec',
-            15,
-          );
-        if (phase >= 4 && phase <= 6 && o.end && o.end !== 'Timeout') {
-          g.save();
-          if (phase === 6) g.globalAlpha = 1 - u;
-          const won = a === 5;
-          tag(
-            won ? 'Ding! +' + C.DELIVERY_REWARD : 'Battery empty ' + C.depletion,
-            Math.max(122, Math.min(958, x)),
-            y - 87 - 10 * (phase - 4 + u),
-            won ? '#77ffbe' : '#ff8892',
-          );
-          g.restore();
-        }
-      }
       let lastPaint = -Infinity;
       let last = 0,
         forward = false,
@@ -1665,7 +1760,7 @@ if (e.code === 'Space' || e.key === 'ArrowRight' || e.key.toLowerCase() === 'r')
         if (data && mode !== 'td') {
           const turbo = speed() === 100;
           if (playing) {
-            elapsed += dt * speed();
+            elapsed += dt * speed() * (reduce.matches && phase===3 ? 4 : 1);
             if (turbo) {
               for (let i = 0; i < 8 && playing; i++) advance(true);
             } else if (elapsed >= durations[phase]) advance();
@@ -1839,73 +1934,47 @@ if (e.code === 'Space' || e.key === 'ArrowRight' || e.key.toLowerCase() === 'r')
           (args[1] ? 'Parcel' : 'Empty') +
           ' · ' +
           rooms[args[2]] +
-          (isOn('heat') ? '<br>' + f(lo, 2) + ' <span class="scale"></span> ' + f(hi, 2) : '') +
-          (isOn('visits') ? '<br>Halo · 0 to ' + fmt(currentRange[2]) + ' visits' : '') +
-          (compare ? '<br>Pink outline · policies differ' : '');
+          (isOn('heat') ? '<br>' + f(lo, 2) + ' <span class="scale"><i style="opacity:.05"></i><i style="opacity:.2"></i><i style="opacity:.38"></i><i style="opacity:.55"></i></span> ' + f(hi, 2) : '') +
+          (isOn('visits') ? '<br>Ring · 0 to ' + fmt(currentRange[2]) + ' visits' : '') +
+          (isOn('policy')?'<br>Arrows · greedy action':'')+(compare ? '<br>Dashed outline · policies differ' : '');composeFloor();
       }
-      function overlays() {
-        const [lo, hi, mx] = currentRange;
-        for (const { node, a, max, count, k } of heatRows) {
-          const [x, y] = xy(node);
-          if (isOn('visits'))
-            glow(
-              x,
-              y,
-              63,
-              '#49dfff' +
-                Math.round((245 * Math.log1p(count)) / Math.log1p(mx))
-                  .toString(16)
-                  .padStart(2, '0'),
-              0.58,
-            );
-          if (isOn('heat')) {
-            const t = (max - lo) / (hi - lo || 1);
-            oval(x, y, 46, 23, 'hsla(' + t * 155 + ',80%,55%,.8)', '#fff9');
-          }
-          if (compare && k !== a) oval(x, y, 49, 25, null, '#ff75c6', 4);
-          if (isOn('policy')) {
-            if (a < 4)
-              local(x, y, () => {
-                g.rotate(Math.atan2(a === 0 || a === 3 ? -1 : 1, a < 2 ? 2 : -2));
-                g.shadowColor = '#0af';
-                g.shadowBlur = 8;
-                for (const [c, w] of [
-                  ['#0e2949', 9],
-                  ['#e1ffff', 4],
-                ])
-                  path(
-                    [
-                      [-15, 0],
-                      [16, 0],
-                      [6, -9],
-                      [16, 0],
-                      [6, 9],
-                    ],
-                    null,
-                    c,
-                    w,
-                  );
-              });
-            else tag(['Pick', 'Drop', 'Charge', 'Wait'][a - 4], x, y, '#a5fff2', 13);
-          }
-          if (isOn('labels')) {
-            rect(x - 13, y + 12, 26, 17, '#21182bb8', 4);
-            label(node.name, x, y + 21, '#fffeefdf', 13);
-          }
-        }
-      }
+function overlays(){
+ if(!currentRange)return;
+ const [lo,hi,mx]=currentRange;
+ for(const {node,a,max,count,k} of heatRows){
+   const [x,y]=xy(node);
+   if(isOn('heat'))oval(x,y,39,19,'rgba(17,17,17,'+(.55*(max-lo)/(hi-lo||1))+')');
+   if(isOn('visits'))oval(x,y,31,15,null,'rgba(17,17,17,'+(.55*Math.log1p(count)/Math.log1p(mx))+')',6);
+   if(compare&&k!==a){
+      g.setLineDash([6,3]);oval(x,y,43,21,null,inkBlack,2);g.setLineDash([]);
+   }
+   if(isOn('policy')){
+     if(a<4)local(x,y,()=>{
+       const [xx,yy]=xy(nodes[node.to[a]]);
+       g.rotate(Math.atan2(yy-y,xx-x));
+       path([[-14,0],[14,0],[6,-6],[14,0],[6,6]],null,inkBlack,1.8);
+     });else plate(['Pick','Drop','Charge','Wait'][a-4],x,y,inkBlack,14);
+   }
+   if(isOn('labels')){
+     const w=labelSize*1.7,Y=y+(isOn('policy')?19:13);
+     rect(x-w/2,Y-labelSize*.55,w,labelSize*1.15,bone);
+     label(node.name,x,Y,inkBlack,labelSize);
+   }
+ }
+}
+
       function hit(e) {
         const r = canvas.getBoundingClientRect(),
           x = ((e.clientX - r.left) * 1080) / r.width - 540,
-          y = ((e.clientY - r.top) * 700) / r.height - 145;
+          y = ((e.clientY - r.top) * 700) / r.height - 167;
         const a = Math.round((y / 47 + x / 94) / 2),
           b = Math.round((y / 47 - x / 94) / 2);
-        return a >= 0 && a <= 4 && b >= 0 && b <= 4 ? 'ABCDE'[a] + (b + 1) : '';
+        const [i,j]=orient(a,b,-rotation);return i>=0&&i<=4&&j>=0&&j<=4?'ABCDE'[i]+(j+1):'';
       }
       canvas.onmousemove = (e) => {
         const id = hit(e),
           r = heatRows[ids[id]];
-        canvas.title =
+        hoverVoid=id==='C3';canvas.title =
           id === 'C3'
             ? 'Atrium (void, not traversable)'
             : r
@@ -1921,7 +1990,7 @@ if (e.code === 'Space' || e.key === 'ArrowRight' || e.key.toLowerCase() === 'r')
               : '';
         canvas.style.cursor = r ? 'pointer' : 'default';
       };
-      canvas.onclick = (e) => {
+      canvas.onmouseleave=()=>{hoverVoid=false};canvas.onclick = (e) => {
         const id = ids[hit(e)];
         if (id != null) {
           press('follow', false);
@@ -2280,7 +2349,7 @@ if (e.code === 'Space' || e.key === 'ArrowRight' || e.key.toLowerCase() === 'r')
         if (!compare) return;
         if (stepNo === 0 && phase === 0) pairedRoutes();
         $('pair').innerHTML =
-          '<div class="heading"><h2>Paired routes</h2><small>Violet ghost · Value Iteration</small></div><div class="padded">' +
+          '<div class="heading"><h2>Paired routes</h2><small>Translucent ghost · Value Iteration</small></div><div class="padded">' +
           paired
             .map(
               ({ score, route, end }, i) =>
