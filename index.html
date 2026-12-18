@@ -454,20 +454,8 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
       #simulator:focus {
         outline: 0;
       }
-      .simhead {
-        gap: 16px;
-        margin-bottom: 32px;
-      }
-      .simhead .tabs,
-      .simhead .tools {
-        gap: 12px;
-      }
-      .simhead .tools button {
-        padding: 8px 14px;
-      }
-      #play {
-        min-width: 84px;
-      }
+ .simhead{gap:0 16px;margin-bottom:16px}.simhead .tabs{gap:16px} #helper{margin-left:auto}
+#training{min-height:min(740px,calc(100svh - 160px))}
       .tabs button,
       .tabs button[aria-pressed],
       #speed,
@@ -530,24 +518,11 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
         font-size: 20px;
         border-color: var(--line);
       }
-      .tools,
-      .stageTools {
-        gap: 8px;
-      }
-      .stageTools button,
-      .controls button,
-      #follow {
-        font-size: 0.8125rem;
-        min-height: 34px;
-        padding: 6px 12px;
-      }
-      .stageTools button:last-child {
-        margin-left: auto;
-      }
+ .tools{gap:8px}
       #legend {
         position: absolute;
         right: 16px;
-        bottom: 64px;
+        bottom: 12px;
         padding: 8px;
         background: var(--surface);
         border: 1px solid var(--line);
@@ -588,10 +563,9 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
         color: var(--bg);
         padding-inline: 4px;
       }
-      .hud,
       .stats {
         display: grid;
-        grid-template-columns: repeat(6, minmax(0, 1fr));
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         padding: 20px 0;
         border-bottom: 1px solid var(--line);
       }
@@ -1591,93 +1565,64 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
         }
       }
 
-      #tempo button {
-        padding-inline: 0;
-        min-height: 32px;
-      }
-      #tempo {
-        gap: 12px;
-        width: auto;
-      }
-      #tempo button:is(:hover, [aria-pressed='true']) {
-        background: none;
-        color: var(--ink);
-        border-color: var(--ink);
-      }
-      @media (min-width: 1281px) {
-        .simhead {
-          gap: 12px;
-        }
-        .simhead .tools button {
-          padding-inline: 10px;
-        }
-        .simhead .tools {
-          gap: 8px;
-        }
-      }
-      @media (max-width: 1024px) {
-        .simhead .tools label {
-          margin-left: 0;
-        }
-      }
-      @media (max-width: 480px) {
-        .simhead .tools {
-          gap: 8px;
-        }
-        .simhead .tools button {
-          padding-inline: 9px;
-        }
-        #tempo {
-          gap: 10px;
-        }
-        #tempo button {
-          font-size: 0.8125rem;
-        }
-        #play {
-          min-width: 78px;
-        }
-      }
-      @media (max-width: 370px) {
-        .mast .wordmark {
-          font-size: 0.85rem;
-        }
-        .mast .button {
-          font-size: 0.6875rem;
-        }
-        .mast nav a {
-          font-size: 0.6875rem;
-        }
-        .qrow {
-          font-size: 0.75rem;
-        }
-        .stageTools button {
-          white-space: normal;
-        }
-      }
-      #zoom {
-        display: none;
-      }
-      #viewport {
-        overflow-x: auto;
-      }
-      @media (max-width: 640px) {
-        #zoom {
-          display: inline-flex;
-        }
-        .level {
-          font-size: 0.6875rem;
-          letter-spacing: 0.04em;
-        }
-        #viewport.zoomed canvas {
-          width: 640px;
-        }
-      }
-      @media (max-width: 360px) {
-        .viewTools {
-          position: static;
-          padding-inline: 12px;
-        }
-      }
+.sim{grid-column:span 7;container-type:inline-size}
+.layout{align-items:start;gap:24px}
+.sim .hud{display:flex;justify-content:space-between;padding:0 0 12px;gap:6px}
+.sim .hud>div{border:none;padding:0}
+.hud small{letter-spacing:.03em;text-transform:none}
+.hud b{font-size:18px;width:fit-content;margin-top:4px}
+.changed{animation:underline .6s var(--motion)}
+@keyframes underline{from{box-shadow:0 2px var(--signal)}}
+.stage{padding:0}
+.level{top:14px;left:14px;pointer-events:none}
+.viewTools{gap:0;right:8px;top:4px}
+.viewTools button{min-height:40px;width:40px;border:4px solid transparent;background-clip:padding-box;color:var(--ink-2);box-shadow:inset 0 0 0 1px var(--line)}
+.viewTools button:is(:hover,:focus-visible,[aria-pressed=true]){color:white;background-color:var(--ink)}
+#viewport{overflow:auto}
+#world{margin:auto;max-width:calc(max(360px, 100svh - 404px)*1.54286)}
+#viewport.zoomed{max-height:max(360px,100svh - 404px)}
+#viewport.zoomed canvas{width:max(135%,640px);max-width:none}
+.caption{height:62px}
+#hint{display:flex;align-items:center;border-top:1px solid var(--line);font-size:12px;line-height:1.3;color:var(--ink-2);justify-content:space-between}
+#hint button{padding:0;min-width:40px;border:none;font-size:18px}
+#tools{position:relative;justify-content:space-between;gap:4px;border-top:1px solid var(--line);padding-top:10px}
+#tools button,.trace button{padding:6px 10px;font-size:12px}
+#play{min-width:76px}
+#tools #tempo{display:flex;gap:0;flex-wrap:nowrap;width:auto}
+#tools #tempo button{padding:0;flex:auto;min-width:40px}
+#tempo button:is(:hover,[aria-pressed=true]),.tabs button[aria-pressed=true]:hover{color:var(--ink);background:transparent}
+.popup{position:absolute;bottom:calc(100% + 8px);right:0;background:white;border:1px solid var(--line-strong);padding:16px;z-index:5;width:min(100%,320px);display:grid;gap:12px}
+.popup label,#simulator input:not([type=checkbox]),select{min-height:40px}
+.popup small{display:block;font-size:12px}
+#seed{width:136px}
+.term{border-bottom:1px dotted}
+.term:focus-visible:after{content:attr(data-tip);position:fixed;bottom:16px;left:50%;transform:translateX(-50%);padding:10px 16px;background:var(--ink);color:white;font:500 14px/1.3 var(--body);width:max-content;max-width:90vw;z-index:30}
+@container (max-width:680px){
+ #tools{display:grid;grid-template-columns:auto 1fr 1fr auto;gap:6px 4px}
+ #tools #tempo{grid-column:1/3;justify-content:space-between}
+ #tools button{padding-inline:5px}
+ #play{min-width:60px;gap:4px}
+ #hint{min-height:48px}
+ .caption{height:80px}
+}
+@container(max-width:510px){
+ .hud{display:grid!important;grid-template-columns:repeat(3,1fr)}
+ .stage{padding-top:40px}
+ .level{position:absolute;margin:0;letter-spacing:0}
+ #legend{position:static;margin:8px}
+ #tools #tempo button{min-width:36px}
+ #tools #tempo{min-width:180px}
+}
+@container(max-width:355px){
+ #tools #tempo{min-width:150px}
+ #tools #tempo button{min-width:30px}
+ #tools button{padding-inline:2px}
+ .level{font-size:12px;max-width:140px;top:6px}
+ #play svg{display:none}
+ .caption{height:100px}
+}
+@media(max-width:768px){#helper{text-align:left}.simhead .tabs{gap:4px}.simhead .tabs button{font-size:12px}}
+
     </style>
   </head>
   <body>
@@ -2043,30 +1988,7 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
             <button id="td" aria-pressed="false">TD Example</button>
           </div>
 <p class="muted" id="helper">Watch the robot learn, checkpoint by checkpoint.</p>
-          <div class="tools" id="tools">
-            <button id="play" class="primary" title="Space">Play</button>
-            <button id="step" title="Right arrow">Step</button>
-            <button id="phase" title="Shift + right arrow">Phase Step</button>
-            <button id="reset" title="R">Reset</button>
-            <div id="tempo" class="tabs" role="group" aria-label="Playback speed"></div>
-            <select id="speed" hidden aria-label="Playback speed">
-              <option value=".5">0.5×</option>
-              <option value="1" selected>1×</option>
-              <option value="2">2×</option>
-              <option value="4">4×</option>
-              <option value="100">Turbo</option>
-            </select>
-            <label
-              >Seed
-              <input
-                type="number"
-                id="seed"
-                min="0"
-                max="4294967295"
-                value="2123"
-                title="Changing the seed trains a new reproducible policy"
-            /></label>
-          </div>
+
         </div>
         <div id="training" role="status">
           <div id="status">Training</div>
@@ -2075,7 +1997,7 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
         <div id="app" hidden>
           <div class="layout">
             <div class="sim">
-              <figure class="stage">
+<div class="hud" id="hud"></div><figure class="stage">
                 <figcaption class="level">Level 2 / Boutique Wing</figcaption>
                 <div class="viewTools">
                   <button
@@ -2097,17 +2019,41 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
                     aria-label="Level 2, hotel floor"
                   ></canvas>
                 </div>
-                <div class="stageTools tools">
-                  <button id="heat" aria-pressed="false">Value heatmap</button>
-                  <button id="policy" aria-pressed="false">Policy arrows</button>
-                  <button id="visits" aria-pressed="false">Visit counts</button>
-                  <button id="labels" aria-pressed="false">Show node labels</button>
-                </div>
+
                 <div id="summary" class="panel padded" hidden></div>
               </figure>
-              <div class="hud" id="hud"></div>
+
               <p class="caption" id="narrate" aria-live="polite" aria-atomic="true"></p>
-              <div id="modeControls"></div>
+              <div id="hint"><span>Press Play. Watch the robot on the left. The card on the right explains each decision. Switch to Detailed for the arithmetic.</span><button aria-label="Dismiss start hint" id="dismiss">×</button></div>          <div class="tools" id="tools">
+            <button id="play" class="primary" title="Space">Play</button>
+            <button id="step" title="Right arrow">Next action</button>
+            <button id="phase" title="Shift + right arrow">Next phase</button>
+            <button id="reset" title="R">Reset</button>
+            <div id="tempo" class="tabs" role="group" aria-label="Playback speed"></div>
+            <select id="speed" hidden aria-label="Playback speed">
+              <option value=".5">0.5×</option>
+              <option value="1" selected>1×</option>
+              <option value="2">2×</option>
+              <option value="4">4×</option>
+              <option value="100">Turbo</option>
+            </select>
+
+<button id="layers" aria-expanded="false" aria-controls="layerMenu">Layers</button>
+<div class="popup" id="layerMenu" hidden><label><input type="checkbox" id="heat"><span>Value heatmap<small>Brighter pads have higher estimates.</small></span></label><label><input type="checkbox" id="policy"><span>Policy arrows<small>Arrows point to the best-known move.</small></span></label><label><input type="checkbox" id="visits"><span>Visit counts<small>Larger rings mean more visits.</small></span></label><label><input type="checkbox" id="labels"><span>Node labels<small>Show the address of each pad.</small></span></label></div>
+<button id="settings" aria-expanded="false" aria-controls="settingsMenu">Settings</button>
+<div class="popup" id="settingsMenu" hidden>            <label
+              >Seed
+              <input
+                type="number"
+                id="seed"
+                min="0"
+                max="4294967295"
+                value="2123"
+                title="Changing the seed trains a new reproducible policy"
+            /></label>
+
+<small>Changing the seed trains a new reproducible policy.</small>
+<button id="help">Guide &amp; shortcuts</button><button id="restore">Show start hint again</button></div></div>
             </div>
             <section class="trace" aria-labelledby="traceTitle">
               <div class="heading">
@@ -2137,11 +2083,7 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
               </details>
             </section>
           </div>
-          <div class="heading">
-            <button class="plain" id="help" title="Glossary and keyboard shortcuts">
-              Guide &amp; shortcuts
-            </button>
-          </div>
+<div id="modeControls"></div>
           <div id="analytics"></div>
         </div>
         <div id="example" hidden></div>
@@ -3430,7 +3372,7 @@ For each training episode
       const fmt = (n) => n.toLocaleString('en-US'),
         f = (n, k = 3) => n.toFixed(k),
         pct = (n) => f(n * 100, 1) + '%';
-      const tip = (value, title) => '<span title="' + title + '">' + value + '</span>';
+      const tip = (value, title) => '<span class="term" tabindex="0" data-tip="' + title + '" title="' + title + '">' + value + '</span>';
       const tuple = (o) => [o.node.name, batteries[o.b], o.h ? 'Carrying' : 'Empty tray', rooms[o.d]];
       const chips = (o) =>
         '<div class="state">' +
@@ -3451,7 +3393,7 @@ For each training episode
         'Next state',
       ];
       const durations = [450, 520, 850, 750, 720, 550, 1150, 450];
-      const isOn = (id) => $(id)?.getAttribute('aria-pressed') === 'true';
+      const isOn = (id) => $(id)?.checked ?? $(id)?.getAttribute('aria-pressed') === 'true';
       const press = (id, v) => $(id).setAttribute('aria-pressed', v);
       let data,
         seed,
@@ -3535,7 +3477,7 @@ For each training episode
         );
       }
       function hud(o) {
-        const level = ['H', 'M', 'L', 'E'][o.b];
+        const old=Array.from($('hud').querySelectorAll('b'),el=>el.textContent);
         canvas.setAttribute(
           'aria-label',
           `Level 2, rotated ${rotation * 90} degrees. Robot at ${o.node.name}, ${batteries[o.b]} battery, ${o.h ? 'carrying a parcel' : 'empty tray'}, destination ${rooms[o.d]}. C3 is an open atrium. Use the Q-table inspector to select a node.`,
@@ -3546,16 +3488,19 @@ For each training episode
           ['Destination', rooms[o.d], 'Delivery room'],
           [
             'Battery',
-            `<span class="${o.b >= 2 ? 'negative' : ''}">${level} · ${batteries[o.b]}</span>`,
+            `<span class="${o.b >= 2 ? 'negative' : ''}">${batteries[o.b]}</span>`,
             'Battery level after successful moves',
           ],
           ['Carrying', o.h ? 'Parcel' : 'No', 'Carrying status'],
-          ['Epsilon', f(ev.eps), 'Exploration rate'],
+          ['Epsilon', f(ev.eps), 'Exploration rate (ε) · chance of trying a random action'],
         ]
           .map(([k, v, t]) => `<div title="${t}"><small>${k}</small><b>${v}</b></div>`)
           .join('');
-      }
-      function numberLine(draw, threshold) {
+        $('hud').querySelectorAll('b').forEach((el,i)=>{
+ if(old.length&&old[i]!==el.textContent)el.className='changed';
+ });
+ }
+ function numberLine(draw, threshold) {
         return `<div class="draw" aria-hidden="true"><b style="width:${threshold * 100}%"></b><i style="left:${draw * 100}%"></i></div>`;
       }
       function dice(e) {
@@ -3958,7 +3903,39 @@ For each training episode
       };
       $('reset').onclick = () => reset();
 
-      $('help').onclick = () => $('guide').showModal();
+function preference(key,value){
+ try{
+ if(value===undefined)return localStorage.getItem(key);
+ localStorage.setItem(key,value);
+ }catch{ /* Playback also works with storage disabled. */ }
+}
+$('hint').hidden=preference('hint')==='off';
+$('dismiss').onclick=()=>{preference('hint','off');$('hint').hidden=true;$('play').focus({preventScroll:true})};
+let trigger;
+function closeMenu(){
+ if(!trigger)return;
+ $(trigger.getAttribute('aria-controls')).hidden=true;
+ trigger.setAttribute('aria-expanded',false);
+ trigger.focus({preventScroll:true});trigger=null;
+}
+for(const button of [$('layers'),$('settings')]){
+ button.onclick=()=>{
+ const toggle=trigger===button;
+ closeMenu();
+ if(toggle)return;
+ trigger=button;
+ const menu=$(button.getAttribute('aria-controls'));
+ menu.hidden=false;
+ button.setAttribute('aria-expanded',true);
+ menu.querySelector('input').focus({preventScroll:true});
+ };
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
+document.addEventListener('click',e=>{
+ if(trigger&&trigger!==e.target&&!e.target.closest('.popup'))closeMenu();
+});
+$('restore').onclick=()=>{preference('hint','on');$('hint').hidden=false;closeMenu()};
+$('help').onclick=()=>{closeMenu();$('guide').showModal()};
       document.addEventListener('keydown', (e) => {
         if (
           e.ctrlKey ||
@@ -4121,7 +4098,7 @@ For each training episode
         const input = Number($('seed').value) >>> 0;
         $('seed').value = input;
         if (input === seed) return;
-        seed = input;
+        closeMenu();seed = input;
         results = null;
         trainer?.terminate();
         testing?.terminate();
@@ -4244,7 +4221,7 @@ For each training episode
           lo = Math.min(...vals),
           hi = Math.max(...vals);
         currentRange = [lo, hi, Math.max(1, ...heatRows.map((r) => r.count))];
-        $('legend').hidden = !['heat', 'policy', 'visits'].some(isOn) && !compare;
+        $('legend').hidden = !['heat', 'policy', 'visits','labels'].some(isOn) && !compare;
         $('legend').innerHTML =
           batteries[args[0]] +
           ' · ' +
@@ -4259,7 +4236,7 @@ For each training episode
             : '') +
           (isOn('visits') ? '<br>Ring · 0 to ' + fmt(currentRange[2]) + ' visits' : '') +
           (isOn('policy') ? '<br>Arrows · greedy action' : '') +
-          (compare ? '<br>Dashed outline · policies differ' : '');
+          (isOn('labels')?'<br>Letters and numbers · pad address':'')+(compare ? '<br>Dashed outline · policies differ' : '');
         composeFloor();
       }
       function overlays() {
@@ -4367,7 +4344,7 @@ For each training episode
       $('viewport').insertAdjacentHTML('afterend', '<div id="legend" hidden></div>');
       for (const id of ['heat', 'policy', 'visits', 'labels'])
         $(id).onclick = () => {
-          press(id, !isOn(id));
+
           if (id === 'labels' && matchMedia('(max-width:640px)').matches) zoom(isOn(id));
           inspect();
         };
