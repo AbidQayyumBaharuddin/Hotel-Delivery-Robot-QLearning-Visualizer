@@ -5,25 +5,19 @@ and [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-18
+
 ### Changed
 
-- The sync script creates a private GitHub repository, verifies visibility and Pages status before each push, and sends only main. Tags and releases stay local during development.
-- Moved the Pages workflow outside the active workflows directory for future use.
-- Updated setup instructions for private iterations and removed the live demo, public download and external badge links.
-- Define neutral interface tokens, Fontshare stacks, a single event colour and three scene fabrics outside the simulation engine.
-- Add the sticky navigation, selectable five-layer title, simulator shortcut and model-derived statistics.
-- Connect the three geometric mode cards to the existing player and source the probabilities, rewards and training length from CONFIG.
-- Place transport and speed controls beside the mode tabs, move status and narration below the scene and remove the theme switch.
-- Project interlocking walnut boards and a diamond weave onto the slab, joining the runner inlays along the existing 26 edges.
-- Cache both wall orientations with diamond folds, channel tufting, brass skirting, capped rails and an upper-left sheen.
-- Set numbered doors, distinct delivery plaques, a concierge, lift and charging bay around a glazed marble atrium with a brass chandelier and seven curated props.
-- Map events onto the courier and room fixtures, place overlays on ivory pads and add Q/E camera controls without rotating model coordinates.
-- Give the active phase an inverted heading, draw thresholds and samples on a shared scale and expose state changes to screen readers.
-- Cache monochrome SVG curves and connect the accessible cursor, success gauge and epsilon dial to replay. Benchmark each policy with the same seeded draws.
-- Link the formula, pseudocode, references and MIT attribution to the live demonstration. Keep the test drain independent of training replay.
-- Respect reduced motion, provide keyboard chart seeking and rotation, and support narrow screens and blocked fonts. Test the single theme and retain the original engine suite.
-- Regenerate the cover, scene, playback, comparisons and delivery animation from the running page. Document fabric selection, contrast, typography and layer caching.
-- Allow an owner-enabled Pages site to deploy from main while preserving the repository privacy checks and keeping all other files out of the site.
+- Redesigned the visualizer with a Swiss typographic grid, a five-layer title and a monochrome eight-phase decision table.
+- Rebuilt the hotel as a boutique wing with cached velvet upholstery, brass, walnut parquet, ivory runners and a glazed atrium. Choose oxblood, emerald or midnight in `CONFIG.SCENE`.
+- Connected SVG charts, the success gauge and the epsilon dial to replay. The Method section controls battery experiments for the demo and policy tests.
+- Added Q/E camera rotation, mobile magnification, accessible chart seeking and reduced-motion support. Updated the README, captures and design notes.
+- Kept the repository private and scoped the optional Pages workflow to the standalone HTML on main.
+
+### Removed
+
+- Removed the light/dark switch and the previous generic hotel scene.
 
 ## [1.0.0] - 2026-12-18
 

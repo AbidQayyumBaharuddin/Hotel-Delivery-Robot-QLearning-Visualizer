@@ -4,7 +4,7 @@ title: "Indoor Delivery Robot: Q-Learning Visualizer"
 type: software
 authors:
   - name: AbidQayyumBaharuddin
-version: 1.0.0
+version: 1.1.0
 date-released: 2026-12-18
 license: MIT
 repository-code: https://github.com/AbidQayyumBaharuddin/Indoor-Delivery-Robot-QLearning-Visualizer
