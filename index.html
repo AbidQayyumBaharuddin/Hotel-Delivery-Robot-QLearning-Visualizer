@@ -1646,6 +1646,17 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
 #modeControls .controls button{font-size:14px}
 @media(max-width:440px){#marks{display:grid;grid-template-columns:repeat(5,1fr)}#destination{gap:6px;font-size:12px}#modeControls #destination button{font-size:12px;padding-inline:4px}}
 
+#metrics{gap:10px;margin-bottom:16px}
+#metrics .tabs{margin-right:auto}
+#metrics>button{padding-inline:12px;font-size:12px}
+#bench:not(.withReport) small{display:none}
+#bench td{padding-block:10px}
+#finding{font-size:18px;margin-block:20px 4px}
+#reports{margin:12px 8px 0 0}
+#coverage{margin-block:16px}
+@media(max-width:1024px){.stats{grid-template-columns:repeat(2,1fr)}.stats>div:nth-child(3){padding:0;border:none}.stats>div:nth-child(4){padding-left:10px;border-left:1px solid var(--line)}}
+@media(max-width:480px){.stats small{font-size:12px}#metrics>button{padding-inline:5px}}
+
 </style>
   </head>
   <body>
@@ -2120,7 +2131,10 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
               <small id="windowLabel"></small>
             </div>
             <div class="stats" id="stats"></div>
-            <div id="charts">
+            <div class="row" id="metrics">
+<div class="tabs" role="group" aria-label="Training metric"><button id="successMetric" aria-pressed="true">Success rate</button><button id="rewardMetric" aria-pressed="false">Total reward</button></div>
+<button id="scheduleToggle" aria-pressed="false">Epsilon schedule</button><button id="reference" aria-pressed="true">Report reference</button></div>
+<div id="charts">
               <svg
                 id="curves"
                 role="slider"
@@ -2173,16 +2187,16 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
               <h3>Policy comparison</h3>
               <span class="overline" id="testDrain"></span>
             </div>
-            <p class="muted" id="benchNote"></p>
+<p id="finding" aria-live="polite"></p><p class="muted" id="benchNote"></p>
             <progress id="testProgress" max="1" hidden aria-label="Testing policies"></progress>
             <div class="scroll" id="bench"></div>
-            <p id="finding" aria-live="polite"></p>
+<button id="reports" aria-pressed="false">Show report values</button>
             <button class="primary" id="evaluate" disabled>Run test episodes</button>
           </article>
         </div>
         <details class="disclose">
           <summary>Compare training windows</summary>
-          <div id="windows"></div>
+<p id="coverage"></p><div id="windows"></div>
         </details>
       </section>
       <section class="band" id="method" aria-labelledby="methodTitle">
@@ -2231,7 +2245,7 @@ For each training episode
           </div>
           <article>
             <h3>What if the battery lasted longer?</h3>
-            <p>Failures come mainly from the battery design, not the learning method.</p>
+            <p>Compare 0.25 and 0.10 to see how battery design limits deliveries.</p>
             <p class="muted">
               Change the drain probability per successful move. Both policies face the same traffic. The
               demo resets and the learned Q-table stays fixed.
@@ -4208,7 +4222,20 @@ function chooseInspector(show){
       let chartWidth = 0;
       const inset = 39;
       const xPos = (e) => inset + ((chartWidth - 2 * inset) * (e - 1)) / (C.episodes - 1);
-      function plot() {
+for(const id of ['successMetric','rewardMetric','scheduleToggle','reference']){
+ $(id).onclick=()=>{
+ if(id.endsWith('Metric')){
+ press('successMetric',id==='successMetric');
+ press('rewardMetric',id==='rewardMetric');
+ }else press(id,!isOn(id));
+ chartWidth=0;plot();
+ };
+}
+$('reports').onclick=()=>{
+ press('reports',!isOn('reports'));
+ $('bench').classList.toggle('withReport',isOn('reports'));
+};
+function plot() {
         const svg = $('curves'),
           width = svg.clientWidth;
         if (!data || !sums || !width) return;
@@ -4229,28 +4256,28 @@ function chooseInspector(show){
           };
           let html = '';
           const ref = references.at(-1);
-          for (const k of [0, 1]) {
-            const top = 31 + k * 154,
-              base = top + 104,
+          {
+ const k=Number(isOn('successMetric'));
+ const top=31,
+              base = top + 259,
               low = k ? 0 : -rewardSpan,
               high = k ? 1 : 0;
-            const y = (v) => base - ((v - low) / (high - low)) * 104;
+            const y = (v) => base - ((v - low) / (high - low)) * 259;
             html +=
               text(inset, top - 15, k ? 'Success' : 'Mean reward') +
-              text(W, top - 15, k ? '' : 'ε  – – –', 'end');
+              text(W, top - 15, isOn('scheduleToggle') ? 'Epsilon  – – –' : '', 'end');
             for (const n of [0, 0.5, 1]) {
               const v = low + n * (high - low);
               html +=
                 axis(inset, y(v), W, y(v)) +
                 text(inset - 6, y(v) + 4, k ? pct(v).replace('.0', '') : v, 'end');
-              if (!k) html += text(W + 6, y(v) + 4, n);
+              if (isOn('scheduleToggle')) html += text(W + 6, y(v) + 4, n);
             }
             const target = y(k ? ref[3] / 100 : ref[2]);
-            html +=
+            if(isOn("reference"))html +=
               axis(inset, target, W, target, 'var(--mute-2)', 'stroke-dasharray="4 4"') +
               text(inset + 4, target + (k ? -5 : 30), 'Report ' + ref[2 + k] + (k ? '%' : ''));
-            if (!k)
-              html += series((e) => base - 104 * epsilon(e), 'var(--mute)', 'stroke-dasharray="6 4"');
+            if(isOn('scheduleToggle'))html += series((e) => base - 259 * epsilon(e), 'var(--mute)', 'stroke-dasharray="6 4"');
             html += series((e) => y(mean(k, e)));
           }
           for (const e of Object.keys(data.snapshots))
@@ -4324,17 +4351,10 @@ if($('checkpoint')){
  for(const b of $('marks').children)b.setAttribute('aria-pressed',+b.dataset.episode===ep);
  }
  const span = 'Over the last '  + fmt(Math.min(ep, C.window)) + ' training episodes';
-        $('stats').innerHTML = [
+$('coverage').textContent=`${fmt(data.history[3][ep])} of ${pairs} legal pairs visited · exploration rate ${f(epsilon(ep),4)}`;
+ $('stats').innerHTML = [
           ['Episode', fmt(ep), 'Completed training episodes'],
-          ['Epsilon', f(epsilon(ep), 4), 'Linear exploration schedule'],
-          ['Success', pct(mean(1, ep)), span],
-          ['Mean reward', f(mean(0, ep), 2), span],
-          ['Mean steps', f(mean(2, ep), 2), span],
-          [
-            'Pairs visited',
-            fmt(data.history[3][ep]) + ' / ' + pairs,
-            'Count of legal pairs with N greater than zero',
-          ],
+ ['Success rate',pct(mean(1,ep)),span],['Total reward',f(mean(0,ep),2),span],['Steps',f(mean(2,ep),2),span],
         ]
           .map(([k, v, t]) => '<div title="' + t + '"><small>' + k + '</small><b>' + v + '</b></div>')
           .join('');
@@ -4343,8 +4363,7 @@ if($('checkpoint')){
           frac = (C.epsilonStart - eps) / (C.epsilonStart - C.epsilonEnd);
         $('success').textContent = Math.round(rate * 100) + '%';
         $('fill').style.height = 100 * rate + '%';
-        $('gaugeLabel').textContent =
-          'Training success, last ' + fmt(Math.min(C.window, ep)) + ' episodes';
+$('gaugeLabel').textContent='Success';
         $('eps').textContent = f(eps, eps === C.epsilonEnd ? 2 : 3);
         $('arc').setAttribute('stroke-dasharray', 100 * frac + ' 100');
         $('needle').setAttribute('transform', `rotate(${270 * frac} 120 120)`);
@@ -4365,14 +4384,14 @@ if($('checkpoint')){
         $('curves').setAttribute('aria-valuemax', C.episodes);
         $('windowLabel').textContent = fmt(C.window) + '-episode moving average';
         $('resultSeed').textContent = 'Seed ' + seed;
-        $('reportRate').textContent = 'Report: ' + references.at(-1)[3] + '%';
+        $('reportRate').textContent = 'Report · ' + references.at(-1)[3] + '%';
         $('schedule').textContent = `Reaches ${C.epsilonEnd} at episode ${fmt(C.anneal)}`;
         $('windows').innerHTML = report();
         $('experiment').inert = false;
         $('evaluate').textContent = 'Run ' + fmt(C.tests) + ' test episodes';
         $('normalDrain').textContent = 'Restore ' + C.drain;
         $('benchNote').textContent =
-          `${fmt(C.tests)} episodes per policy and room. Live / report at ${C.drain} drain. Return is discounted.`;
+          `${fmt(C.tests)} episodes per policy and room. Return discounts later rewards. Report values use ${C.drain} drain.`;
         stats();
         experiment(testDrain);
       }
@@ -4472,7 +4491,7 @@ $('invalid').onchange=inspect;
                 '<tr><td>' +
                 rooms[i >> 1] +
                 ' · ' +
-                (i % 2 ? 'Value Iteration' : 'Q-Learning') +
+                (i % 2 ? 'Optimal' : 'Q-Learning') +
                 '</td>' +
                 r
                   .map(
@@ -4497,14 +4516,10 @@ $('invalid').onchange=inspect;
             )
             .join('') +
           '</tbody></table>';
-        $('finding').textContent = results
-          ? 'Optimal success across both rooms is ' +
-            pct((results[1][0] + results[3][0]) / 2) +
-            ' with drain ' +
-            f(testDrain, 2) +
-            '. Compare 0.25 and 0.10 to see how battery design limits delivery.'
-          : 'Each policy faces the same draws. Tests include traffic and drain even when the route preview is deterministic.';
-      }
+ $('finding').textContent=results?
+ `At ${pct(testDrain)} drain, Q-Learning delivers ${pct((results[0][0]+results[2][0])/2)} of parcels and the optimal policy delivers ${pct((results[1][0]+results[3][0])/2)}.`:
+ 'Both policies face identical traffic and battery draws during testing.';
+ }
       function testPolicies() {
         testing?.terminate();
         results = null;
