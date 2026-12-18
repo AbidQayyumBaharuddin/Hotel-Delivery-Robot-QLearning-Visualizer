@@ -26,26 +26,34 @@ const { chromium } = require('playwright'),
       route.fulfill({ contentType: 'text/css', body: '' }),
     );
     await page.setContent(fs.readFileSync('index.html', 'utf8'));
-    await page.waitForSelector('#checkpoint');
+    await page.waitForSelector('#now');
     const click = (id) => page.click('#' + id),
       val = (fn) => page.evaluate(fn),
       select = (id, v) => page.selectOption('#' + id, v);
     assert(await val(() => !!data));
     const trained = await val(() => data.snapshots[100000].q[start(0) * 8]);
-    await select('checkpoint', '1');
+    await page.click('#explore summary');
+    await page.click('[data-episode="1"]');
     await page.keyboard.press('Shift+ArrowRight');
     assert.equal(await val(() => phase), 1);
     for (let i = 0; i < 5; i++) await click('phase');
     assert(await val(() => q[ev.uq.j] === ev.uq.value && n[ev.uq.j] === ev.uq.count));
     await click('phase');
     assert.equal(await page.locator('#rows tr').count(), 1);
+    await page.click('#rail button:nth-of-type(2) >> nth=0');
+    assert(await val(() => review === 1 && phase === 7 && n[ev.uq.j] === ev.uq.count));
     await click('reset');
     await page.locator('#scrub').evaluate((e) => {
       e.value = '47381';
       e.dispatchEvent(new Event('input'));
     });
     assert(await val(() => n.reduce((a, b) => a + b, 0) === data.offsets[47381] && ep === 47381));
+    await click('layers');
     for (const id of ['heat', 'policy', 'visits', 'labels']) await click(id);
+    await page.keyboard.press('Escape');
+    assert(await val(() => document.activeElement.id === 'layers'));
+    await click('invalid');
+    assert.equal(await page.locator('#values .qrow:not(.qhead)').count(), 8);
     await select('node', '0');
     assert(await val(() => !isOn('follow')));
     await click('demo');
@@ -53,7 +61,7 @@ const { chromium } = require('playwright'),
     await click('clean');
     await page.getByRole('button', { name: 'Turbo' }).click();
     for (const room of ['0', '1']) {
-      await select('destination', room);
+      await page.click('[data-goal="' + room + '"]');
       await click('play');
       await page.waitForSelector('#summary');
       assert(
@@ -71,6 +79,10 @@ const { chromium } = require('playwright'),
     assert(await val(() => results[1][0] > 0.95 && results[3][0] > 0.95));
     await click('replay');
     assert.equal(await val(() => data.snapshots[C.episodes].q[start(0) * 8]), trained);
+    await click('settings');
+    await click('help');
+    await page.keyboard.press('Escape');
+    await click('settings');
     await page.fill('#seed', '98');
     await page.locator('#seed').blur();
     await page.waitForFunction(() => seed === 98 && !!data);
@@ -81,6 +93,15 @@ const { chromium } = require('playwright'),
     await click('replay');
     assert.equal(await page.locator('#theme').count(), 0);
     assert.equal(await page.locator('#echo [aria-hidden=true]').count(), 4);
+    await click('rewardMetric');
+    await click('scheduleToggle');
+    await click('reference');
+    assert(
+      await val(
+        () =>
+          $('curves').textContent.includes('Mean reward') && !$('curves').textContent.includes('Report'),
+      ),
+    );
     await page.locator('#curves').focus();
     await page.keyboard.press('End');
     await page.keyboard.press('ArrowLeft');

@@ -353,7 +353,7 @@
         white-space: nowrap;
       }
       .hero {
-        min-height:56svh;
+        min-height: 56svh;
         display: flex;
         flex-direction: column;
       }
@@ -365,7 +365,7 @@
         text-align: center;
         flex-direction: column;
         gap: 32px;
-        padding-block:48px;
+        padding-block: 48px;
       }
       #echo {
         position: relative;
@@ -436,26 +436,96 @@
         line-height: 1;
       }
 
-blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
-#principles article{grid-column:span 4;border-top:1px solid var(--line);padding-top:24px}
-#principles span{display:block;font-family:var(--body);margin-bottom:16px}
-#principles p{margin-top:16px;font-weight:400;color:var(--ink-2)}
-#method #principles{margin-top:24px;margin-bottom:72px}
-#method #facts{margin-top:64px}
-#method #facts>div{grid-column:span 3}
-#training{display:grid;align-content:center;justify-items:center;text-align:center}
-#training progress{max-width:400px}
-:root{--nav-h:64px;scroll-padding-top:calc(var(--nav-h) + 16px)}
-.mast{height:var(--nav-h)}
-#simulator{padding-top:32px;scroll-margin-top:-32px}
-#helper{flex-basis:100%;text-align:right}
-@media(max-width:768px){#method #principles article{grid-column:1/-1}#method #facts>div{grid-column:span 6}}
-@media(max-width:900px){:root{--nav-h:80px}}
+      blockquote {
+        max-width: 19ch;
+        margin: 72px auto;
+        text-align: center;
+        text-wrap: balance;
+      }
+      #principles article {
+        grid-column: span 4;
+        border-top: 1px solid var(--line);
+        padding-top: 24px;
+      }
+      #principles span {
+        display: block;
+        font-family: var(--body);
+        margin-bottom: 16px;
+      }
+      #principles p {
+        margin-top: 16px;
+        font-weight: 400;
+        color: var(--ink-2);
+      }
+      #method #principles {
+        margin-top: 24px;
+        margin-bottom: 72px;
+      }
+      #method #facts {
+        margin-top: 64px;
+      }
+      #method #facts > div {
+        grid-column: span 3;
+      }
+      #training {
+        display: grid;
+        align-content: center;
+        justify-items: center;
+        text-align: center;
+      }
+      #training progress {
+        max-width: 400px;
+      }
+      :root {
+        --nav-h: 64px;
+        scroll-padding-top: calc(var(--nav-h) + 16px);
+      }
+      .mast {
+        height: var(--nav-h);
+      }
+      #simulator {
+        padding-top: 32px;
+        scroll-margin-top: -32px;
+      }
+      #helper {
+        flex-basis: 100%;
+        text-align: right;
+      }
+      @media (max-width: 768px) {
+        #method #principles article {
+          grid-column: 1/-1;
+        }
+        #method #facts > div {
+          grid-column: span 6;
+        }
+      }
+      @media (max-width: 900px) {
+        :root {
+          --nav-h: 80px;
+        }
+      }
       #simulator:focus {
         outline: 0;
       }
- .simhead{display:grid;grid-template-columns:auto 1fr;gap:0 16px;margin-bottom:16px}.simhead .tabs{gap:16px;justify-content:flex-end}#helper{grid-column:1/-1} #helper{margin-left:auto}
-#training{min-height:min(740px,calc(100svh - 160px))}
+      .simhead {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 0 16px;
+        margin-bottom: 16px;
+      }
+      .simhead .tabs {
+        gap: 16px;
+        justify-content: flex-end;
+      }
+      #helper {
+        grid-column: 1/-1;
+      }
+      #helper {
+        margin-left: auto;
+      }
+      #training {
+        min-height: min(740px, calc(100svh - 160px));
+      }
       .tabs button,
       .tabs button[aria-pressed],
       #speed,
@@ -518,7 +588,9 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
         font-size: 20px;
         border-color: var(--line);
       }
- .tools{gap:8px}
+      .tools {
+        gap: 8px;
+      }
       #legend {
         position: absolute;
         right: 16px;
@@ -659,15 +731,7 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
       #guide p {
         margin-top: 24px;
       }
-      #analytics {
-        margin-top: 16px;
-      }
-      #analytics .panel {
-        padding: 24px;
-      }
-      #analytics .panel .padded {
-        padding: 16px 0 0;
-      }
+
       #slice {
         gap: 8px;
         margin-bottom: 16px;
@@ -707,7 +771,6 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
         color: inherit;
       }
 
-
       .chip,
       .tag {
         border: 1px solid currentColor;
@@ -726,15 +789,12 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
         border-style: dashed;
         color: var(--ink);
       }
-      .sheet,
       .math {
         background: white;
         color: var(--ink);
         padding: 12px;
       }
-      .sheet {
-        margin: 0 8px;
-      }
+
       .qrow {
         display: grid;
         align-items: center;
@@ -1108,12 +1168,7 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
       .layout {
         overflow-wrap: anywhere;
       }
-      #app {
-        min-height: 850px;
-      }
-      #training {
-        min-height: 850px;
-      }
+
       #training progress {
         margin-top: 16px;
       }
@@ -1141,18 +1196,10 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
         outline-offset: 1px;
       }
       #bench,
-      #charts,
-      .mode svg {
+      #charts {
         transform-origin: center;
       }
       @media (max-width: 1280px) {
-        .simhead .tools {
-          flex: 1 0 100%;
-          gap: 16px;
-        }
-        .simhead label {
-          margin-left: auto;
-        }
         .hud > div {
           padding-left: 8px;
         }
@@ -1160,25 +1207,8 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
         .stats small {
           letter-spacing: 0.025em;
         }
-        .phaseTop {
-          padding-inline: 8px;
-          gap: 8px;
-        }
-        .phaseTop .overline {
-          letter-spacing: 0;
-        }
         .qrow {
           gap: 4px;
-        }
-        .phase .sheet {
-          padding: 8px;
-          margin-inline: 4px;
-        }
-        .stageTools button {
-          padding-inline: 10px;
-        }
-        .mode {
-          padding: 24px;
         }
         footer .grid > *:first-child {
           grid-column: span 4;
@@ -1201,7 +1231,7 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
         .sim,
         .trace,
         .split > *,
-        #method .grid > * {
+        #method .grid:where(:not(#principles,#facts)) > * {
           grid-column: 1/-1;
         }
         .trace .heading {
@@ -1209,12 +1239,6 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
         }
         .trace {
           border-top: 1px solid var(--line-strong);
-        }
-        .mode {
-          padding: 16px;
-        }
-        .mode svg:first-child {
-          margin-bottom: 32px;
         }
         .stats {
           grid-template-columns: repeat(3, 1fr);
@@ -1264,9 +1288,6 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
           padding: 6px 12px;
           font-size: 0.75rem;
         }
-        .simhead .tools {
-          gap: 8px;
-        }
       }
       @media (max-width: 768px) {
         :root {
@@ -1274,24 +1295,8 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
           --section: 64px;
         }
         #principles article,
-        .mode,
         .showcase > * {
           grid-column: 1/-1;
-        }
-        .mode {
-          padding: 24px;
-        }
-        .mode p {
-          max-width: none;
-          margin-bottom: 24px;
-        }
-        .mode svg:first-child {
-          width: 48px;
-          height: 48px;
-        }
-        .story:before {
-          height: 64px;
-          margin-bottom: 32px;
         }
         blockquote {
           margin-bottom: 48px;
@@ -1313,15 +1318,9 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
           border: 0;
           padding: 0;
         }
-        .simhead label {
-          margin-left: 0;
-        }
         .simhead .tabs {
           width: 100%;
           justify-content: space-between;
-        }
-        .simhead .tools button {
-          padding-inline: 10px;
         }
         .stage {
           padding: 8px 0 12px;
@@ -1342,13 +1341,6 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
         #legend {
           position: static;
           margin: 8px 12px;
-        }
-        .stageTools {
-          padding-inline: 12px;
-          gap: 8px;
-        }
-        .stageTools button:last-child {
-          margin: 0;
         }
         .hud {
           grid-template-columns: repeat(3, 1fr);
@@ -1375,7 +1367,6 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
         .controls label:has(input[type='range']) {
           flex-basis: 100%;
         }
-        #analytics .panel,
         .padded,
         #windows .panel,
         pre {
@@ -1435,14 +1426,6 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
           white-space: normal;
           flex: 1;
         }
-        .stageTools {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-        }
-        .stageTools button {
-          padding: 6px;
-          font-size: 0.75rem;
-        }
         .hud small,
         .stats small {
           font-size: 0.6875rem;
@@ -1464,12 +1447,6 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
         }
         #summary button {
           padding: 8px;
-          font-size: 0.75rem;
-        }
-        .phaseTop {
-          flex-wrap: wrap;
-        }
-        .phaseTop span:last-child {
           font-size: 0.75rem;
         }
         #trainingCharts {
@@ -1500,8 +1477,6 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
         }
       }
       @media (prefers-reduced-motion: reduce) {
-        .mode:hover > svg,
-        .mode:focus-visible > svg,
         .tile:is(:hover, :focus) .graphic,
         #trainingCharts:hover #charts,
         .benchmark:hover #bench,
@@ -1511,187 +1486,923 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
         }
       }
 
-.sim{grid-column:span 7;container-type:inline-size}
-.layout{align-items:start;gap:24px}
-.sim .hud{display:flex;justify-content:space-between;padding:0 0 12px;gap:6px}
-.sim .hud>div{border:none;padding:0}
-.hud small{letter-spacing:.03em;text-transform:none}
-.hud b{font-size:18px;width:fit-content;margin-top:4px}
-.changed{animation:underline .6s var(--motion)}
-@keyframes underline{from{box-shadow:0 2px var(--signal)}}
-.stage{padding:0}
-.level{top:14px;left:14px;pointer-events:none}
-.viewTools{gap:0;right:8px;top:4px}
-.viewTools button{min-height:40px;width:40px;border:4px solid transparent;background-clip:padding-box;color:var(--ink-2);box-shadow:inset 0 0 0 1px var(--line)}
-.viewTools button:is(:hover,:focus-visible,[aria-pressed=true]){color:white;background-color:var(--ink)}
-#viewport{overflow:auto}
-#world{margin:auto;max-width:calc(max(360px, 100svh - 404px)*1.54286)}
-#viewport.zoomed{max-height:max(360px,100svh - 404px)}
-#viewport.zoomed canvas{width:max(135%,640px);max-width:none}
-.caption{height:62px}
-#hint{display:flex;align-items:center;border-top:1px solid var(--line);font-size:12px;line-height:1.3;color:var(--ink-2);justify-content:space-between}
-#hint button{padding:0;min-width:40px;border:none;font-size:18px}
-#tools{position:relative;justify-content:space-between;gap:4px;border-top:1px solid var(--line);padding-top:10px}
-#tools button,.trace button{padding:6px 10px;font-size:12px}
-#play{min-width:76px}
-#tools #tempo{display:flex;gap:0;flex-wrap:nowrap;width:auto}
-#tools #tempo button{padding:0;flex:auto;min-width:40px}
-#tempo button:is(:hover,[aria-pressed=true]),.tabs button[aria-pressed=true]:hover{color:var(--ink);background:transparent}
-.popup{position:absolute;bottom:calc(100% + 8px);right:0;background:white;border:1px solid var(--line-strong);padding:16px;z-index:5;width:min(100%,320px);display:grid;gap:12px}
-.popup label,#simulator input:not([type=checkbox]),select{min-height:40px}
-.popup small{display:block;font-size:12px}
-#seed{width:136px}
-.term{border-bottom:1px dotted}
-.term:focus-visible:after{content:attr(data-tip);position:fixed;bottom:16px;left:50%;transform:translateX(-50%);padding:10px 16px;background:var(--ink);color:white;font:500 14px/1.3 var(--body);width:max-content;max-width:90vw;z-index:30}
-@container (max-width:680px){
- #tools{display:grid;grid-template-columns:auto 1fr 1fr auto;gap:6px 4px}
- #tools #tempo{grid-column:1/3;justify-content:space-between}
- #tools button{padding-inline:5px}
- #play{min-width:60px;gap:4px}
- #hint{min-height:48px}
- .caption{height:80px}
-}
-@container(max-width:510px){
- .hud{display:grid!important;grid-template-columns:repeat(3,1fr)}
- .stage{padding-top:40px}
- .level{position:absolute;margin:0;letter-spacing:0}
- #legend{position:static;margin:8px}
- #tools #tempo button{min-width:36px}
- #tools #tempo{min-width:180px}
-}
-@container(max-width:355px){
- #tools #tempo{min-width:150px}
- #tools #tempo button{min-width:30px}
- #tools button{padding-inline:2px}
- .level{font-size:12px;max-width:140px;top:6px}
- #play svg{display:none}
- .caption{height:100px}
-}
-@media(max-width:768px){.simhead{display:flex}#helper{text-align:left}.simhead .tabs{gap:4px}.simhead .tabs button{font-size:12px}}
+      .sim {
+        grid-column: span 7;
+        container-type: inline-size;
+      }
+      .layout {
+        align-items: start;
+        gap: 24px;
+      }
+      .sim .hud {
+        display: flex;
+        justify-content: space-between;
+        padding: 0 0 12px;
+        gap: 6px;
+      }
+      .sim .hud > div {
+        border: none;
+        padding: 0;
+      }
+      .hud small {
+        letter-spacing: 0.03em;
+        text-transform: none;
+      }
+      .hud b {
+        font-size: 18px;
+        width: fit-content;
+        margin-top: 4px;
+      }
+      .changed {
+        animation: underline 0.6s var(--motion);
+      }
+      @keyframes underline {
+        from {
+          box-shadow: 0 2px var(--signal);
+        }
+      }
+      .stage {
+        padding: 0;
+      }
+      .level {
+        top: 14px;
+        left: 14px;
+        pointer-events: none;
+      }
+      .viewTools {
+        gap: 0;
+        right: 8px;
+        top: 4px;
+      }
+      .viewTools button {
+        min-height: 40px;
+        width: 40px;
+        border: 4px solid transparent;
+        background-clip: padding-box;
+        color: var(--ink-2);
+        box-shadow: inset 0 0 0 1px var(--line);
+      }
+      .viewTools button:is(:hover, :focus-visible, [aria-pressed='true']) {
+        color: white;
+        background-color: var(--ink);
+      }
+      #viewport {
+        overflow: auto;
+      }
+      #world {
+        margin: auto;
+        max-width: calc(max(360px, 100svh - 404px) * 1.54286);
+      }
+      #viewport.zoomed {
+        max-height: max(360px, 100svh - 404px);
+      }
+      #viewport.zoomed canvas {
+        width: max(135%, 640px);
+        max-width: none;
+      }
+      .caption {
+        height: 62px;
+      }
+      #hint {
+        display: flex;
+        align-items: center;
+        border-top: 1px solid var(--line);
+        font-size: 12px;
+        line-height: 1.3;
+        color: var(--ink-2);
+        justify-content: space-between;
+      }
+      #hint button {
+        padding: 0;
+        min-width: 40px;
+        border: none;
+        font-size: 18px;
+      }
+      #tools {
+        position: relative;
+        justify-content: space-between;
+        gap: 4px;
+        border-top: 1px solid var(--line);
+        padding-top: 10px;
+      }
+      #tools button,
+      .trace button {
+        padding: 6px 10px;
+        font-size: 12px;
+      }
+      #play {
+        min-width: 76px;
+      }
+      #tools #tempo {
+        display: flex;
+        gap: 0;
+        flex-wrap: nowrap;
+        width: auto;
+      }
+      #tools #tempo button {
+        padding: 0;
+        flex: auto;
+        min-width: 40px;
+      }
+      #tempo button:is(:hover, [aria-pressed='true']),
+      .tabs button[aria-pressed='true']:hover {
+        color: var(--ink);
+        background: transparent;
+      }
+      .popup {
+        position: absolute;
+        bottom: calc(100% + 8px);
+        right: 0;
+        background: white;
+        border: 1px solid var(--line-strong);
+        padding: 16px;
+        z-index: 5;
+        width: min(100%, 320px);
+        display: grid;
+        gap: 12px;
+      }
+      .popup label,
+      #simulator input:not([type='checkbox']),
+      select {
+        min-height: 40px;
+      }
+      .popup small {
+        display: block;
+        font-size: 12px;
+      }
+      #seed {
+        width: 136px;
+      }
+      .term {
+        border-bottom: 1px dotted;
+      }
+      .term:focus-visible:after {
+        content: attr(data-tip);
+        position: fixed;
+        bottom: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 10px 16px;
+        background: var(--ink);
+        color: white;
+        font: 500 14px/1.3 var(--body);
+        width: max-content;
+        max-width: 90vw;
+        z-index: 30;
+      }
+      @container (max-width:680px) {
+        #tools {
+          display: grid;
+          grid-template-columns: auto 1fr 1fr auto;
+          gap: 6px 4px;
+        }
+        #tools #tempo {
+          grid-column: 1/3;
+          justify-content: space-between;
+        }
+        #tools button {
+          padding-inline: 5px;
+        }
+        #play {
+          min-width: 60px;
+          gap: 4px;
+        }
+        #hint {
+          min-height: 48px;
+        }
+        .caption {
+          height: 80px;
+        }
+      }
+      @container (max-width:510px) {
+        .hud {
+          display: grid !important;
+          grid-template-columns: repeat(3, 1fr);
+        }
+        .stage {
+          padding-top: 40px;
+        }
+        .level {
+          position: absolute;
+          margin: 0;
+          letter-spacing: 0;
+        }
+        #legend {
+          position: static;
+          margin: 8px;
+        }
+        #tools #tempo button {
+          min-width: 40px;
+        }
+        #tools #tempo {
+          min-width: 180px;
+        }
+      }
+      @container (max-width:355px) {
+        #tools #tempo {
+          min-width: 150px;
+        }
+        #tools #tempo button {
+          min-width: 40px;
+        }
+        #tools button {
+          padding-inline: 2px;
+        }
+        .level {
+          font-size: 12px;
+          max-width: 140px;
+          top: 6px;
+        }
+        #play svg {
+          display: none;
+        }
+        .caption {
+          height: 100px;
+        }
+      }
+      @media (max-width: 768px) {
+        .simhead {
+          display: flex;
+        }
+        #helper {
+          text-align: left;
+        }
+        .simhead .tabs {
+          gap: 4px;
+        }
+        .simhead .tabs button {
+          font-size: 12px;
+        }
+      }
 
-    #simulator{scroll-margin-top:-32px}
-#simulator :is(.simhead,.trace .heading){margin-top:0;padding:0}
-#app,#training{min-height:min(760px,100svh - 160px)}
-.trace{grid-column:span 5;background:white;border:1px solid var(--line);padding:0 22px;display:flex;flex-direction:column;position:sticky;top:calc(var(--nav-h) + 16px);height:min(630px,100svh - var(--nav-h) - 116px);max-height:calc(100svh - var(--nav-h) - 32px);font-size:14px;line-height:1.35}
-.trace .heading{flex:none;height:72px;gap:4px}
-.trace h3,.trace h4{font:600 24px/1 var(--display);letter-spacing:-.035em}
-#counter{display:block;font-size:12px;color:var(--ink-2);margin-top:3px}
-.trace .tabs{gap:6px}
-.trace .tabs button{padding-inline:4px}
-#rail{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;border-block:1px solid var(--line);padding-block:10px;flex:none}
-#rail .overline{display:block;color:var(--ink-2);margin:0 6px 5px}
-#rail button{position:relative;display:block;text-align:left;width:100%;border-color:transparent;color:var(--ink-2);background:none;border-radius:3px;cursor:default}
-#rail button:enabled{cursor:pointer;color:var(--ink);box-shadow:inset 0 0 0 1px var(--mute-2)}
-#rail button[aria-current=step]{background:var(--ink);color:white;box-shadow:none}
-#rail button[aria-current=step]:after{content:'';position:absolute;top:16px;right:10px;background:var(--signal);width:7px;height:7px;border-radius:50%}
-#rail button:enabled[aria-current=false]:is(:hover,:focus-visible):after{content:attr(data-result);position:absolute;bottom:100%;left:0;background:var(--ink);color:white;padding:6px;z-index:1}
-#phases{flex:1;min-height:0;padding:16px 0}
-#phases.detailed{overflow-y:auto}
-#phases article{animation:arrive .3s var(--motion)}
-@keyframes arrive{from{opacity:.15;transform:translateY(4px)}}
-.trace h4{display:flex;align-items:center;gap:16px;margin:0 0 12px}
-.trace .num{font-size:56px}
-.visual{margin:14px 0;font-size:14px}
-.visual .big{display:inline-block;font:600 28px/1.1 var(--display);margin-right:12px}
-.visual .track{height:3px}
-.flash.track{margin:12px 0}
-.flash.track i{background:var(--signal);height:4px}
-#phases summary{display:flex;align-items:center;cursor:pointer;min-height:40px;font-weight:700}
-#phases summary:after{content:' +';margin-left:6px}
-#phases details[open] summary:after{content:'−'}
-#phases details{color:var(--ink-2);font-size:12px}
-.qrow{grid-template-columns:65px 1fr 60px 60px;min-height:18px;font-size:12px;line-height:1.3}
-.qrow.basic{grid-template-columns:65px 1fr 56px}
-.best .track:after{content:'GREEDY';position:absolute;right:0;top:50%;transform:translateY(-50%);background:white;color:var(--ink);padding-left:6px;font-size:12px}
-.qrow .track{margin-right:60px}
-.best .track:after{right:-60px}
-#log{flex:none;border-top:1px solid var(--line)}
-#log summary{height:44px}
-#log .scroll{position:absolute;left:0;right:0;bottom:44px;background:white;border-block:1px solid var(--line);padding:12px;max-height:45%}
-#rows:empty:before{content:'No completed actions yet.'}
-@media(max-height:800px) and (min-width:1025px){
-.trace .heading{height:60px}#rail{padding-block:6px}#phases{padding-block:10px}.trace h4{margin-bottom:6px}.visual{margin:10px 0}.draw{margin-block:12px}
-}
-@media(max-height:759px){.trace .num{font-size:40px}}
-@media(max-width:1120px){.trace{padding:0 12px}#rail{gap:6px}#rail button{padding:4px}}
-@media(max-width:1024px){
-.sim,.trace{grid-column:1/-1}
-.trace{position:relative;top:auto;height:624px;max-height:none}
-}
-@media(max-width:440px){.trace h3{font-size:20px}.trace .tabs{gap:2px}#rail button[aria-current=step]:after{display:none}.trace .heading{height:68px}.trace .num{font-size:40px}.qrow{gap:2px;grid-template-columns:56px 1fr 46px 48px}}
+      #simulator {
+        scroll-margin-top: -32px;
+      }
+      #simulator :is(.simhead, .trace .heading) {
+        margin-top: 0;
+        padding: 0;
+      }
+      #app,
+      #training {
+        min-height: min(760px, 100svh - 160px);
+      }
+      .trace {
+        grid-column: span 5;
+        background: white;
+        border: 1px solid var(--line);
+        padding: 0 22px;
+        display: flex;
+        flex-direction: column;
+        position: sticky;
+        top: calc(var(--nav-h) + 16px);
+        height: min(630px, 100svh - var(--nav-h) - 116px);
+        max-height: calc(100svh - var(--nav-h) - 32px);
+        font-size: 14px;
+        line-height: 1.35;
+      }
+      .trace .heading {
+        flex: none;
+        height: 72px;
+        gap: 4px;
+      }
+      .trace h3,
+      .trace h4 {
+        font: 600 24px/1 var(--display);
+        letter-spacing: -0.035em;
+      }
+      #counter {
+        display: block;
+        font-size: 12px;
+        color: var(--ink-2);
+        margin-top: 3px;
+      }
+      .trace .tabs {
+        gap: 6px;
+      }
+      .trace .tabs button {
+        padding-inline: 4px;
+      }
+      #rail {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        border-block: 1px solid var(--line);
+        padding-block: 10px;
+        flex: none;
+      }
+      #rail .overline {
+        display: block;
+        color: var(--ink-2);
+        margin: 0 6px 5px;
+      }
+      #rail button {
+        position: relative;
+        display: block;
+        text-align: left;
+        width: 100%;
+        border-color: transparent;
+        color: var(--ink-2);
+        background: none;
+        border-radius: 3px;
+        cursor: default;
+      }
+      #rail button:enabled {
+        cursor: pointer;
+        color: var(--ink);
+        box-shadow: inset 0 0 0 1px var(--mute-2);
+      }
+      #rail button[aria-current='step'] {
+        background: var(--ink);
+        color: white;
+        box-shadow: none;
+      }
+      #rail button[aria-current='step']:after {
+        content: '';
+        position: absolute;
+        top: 16px;
+        right: 10px;
+        background: var(--signal);
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+      }
+      #rail button:enabled[aria-current='false']:is(:hover, :focus-visible):after {
+        content: attr(data-result);
+        position: absolute;
+        bottom: 100%;
+        left: 0;
+        background: var(--ink);
+        color: white;
+        padding: 6px;
+        z-index: 1;
+      }
+      #phases {
+        flex: 1;
+        min-height: 0;
+        padding: 16px 0;
+      }
+      #phases.detailed {
+        overflow-y: auto;
+      }
+      #phases article {
+        animation: arrive 0.3s var(--motion);
+      }
+      @keyframes arrive {
+        from {
+          opacity: 0.15;
+          transform: translateY(4px);
+        }
+      }
+      .trace h4 {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin: 0 0 12px;
+      }
+      .trace .num {
+        font-size: 56px;
+      }
+      .visual {
+        margin: 14px 0;
+        font-size: 14px;
+      }
+      .visual .big {
+        display: inline-block;
+        font: 600 28px/1.1 var(--display);
+        margin-right: 12px;
+      }
+      .visual .track {
+        height: 3px;
+      }
+      .flash.track {
+        margin: 12px 0;
+      }
+      .flash.track i {
+        background: var(--signal);
+        height: 4px;
+      }
+      #phases summary {
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+        min-height: 40px;
+        font-weight: 700;
+      }
+      #phases summary:after {
+        content: ' +';
+        margin-left: 6px;
+      }
+      #phases details[open] summary:after {
+        content: '−';
+      }
+      #phases details {
+        color: var(--ink-2);
+        font-size: 12px;
+      }
+      .qrow {
+        grid-template-columns: 65px 1fr 60px 60px;
+        min-height: 18px;
+        font-size: 12px;
+        line-height: 1.3;
+      }
+      .qrow.basic {
+        grid-template-columns: 65px 1fr 56px;
+      }
+      .best .track:after {
+        content: 'GREEDY';
+        position: absolute;
+        right: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        background: white;
+        color: var(--ink);
+        padding-left: 6px;
+        font-size: 12px;
+      }
+      .qrow .track {
+        margin-right: 60px;
+      }
+      .best .track:after {
+        right: -60px;
+      }
+      #log {
+        flex: none;
+        border-top: 1px solid var(--line);
+      }
+      #log summary {
+        height: 44px;
+      }
+      #log .scroll {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 44px;
+        background: white;
+        border-block: 1px solid var(--line);
+        padding: 12px;
+        max-height: 45%;
+      }
+      #rows:empty:before {
+        content: 'No completed actions yet.';
+      }
+      @media (max-height: 800px) and (min-width: 1025px) {
+        .trace .heading {
+          height: 60px;
+        }
+        #rail {
+          padding-block: 6px;
+        }
+        #phases {
+          padding-block: 10px;
+        }
+        .trace h4 {
+          margin-bottom: 6px;
+        }
+        .visual {
+          margin: 10px 0;
+        }
+        .draw {
+          margin-block: 12px;
+        }
+      }
+      @media (max-height: 759px) {
+        .trace .num {
+          font-size: 40px;
+        }
+      }
+      @media (max-width: 1120px) {
+        .trace {
+          padding: 0 12px;
+        }
+        #rail {
+          gap: 6px;
+        }
+        #rail button {
+          padding: 4px;
+        }
+      }
+      @media (max-width: 1024px) {
+        .sim,
+        .trace {
+          grid-column: 1/-1;
+        }
+        .trace {
+          position: relative;
+          top: auto;
+          height: 624px;
+          max-height: none;
+        }
+      }
+      @media (max-width: 440px) {
+        .trace h3 {
+          font-size: 20px;
+        }
+        .trace .tabs {
+          gap: 2px;
+        }
+        #rail button[aria-current='step']:after {
+          display: none;
+        }
+        .trace .heading {
+          height: 68px;
+        }
+        .trace .num {
+          font-size: 40px;
+        }
+        .qrow {
+          gap: 2px;
+          grid-template-columns: 56px 1fr 46px 48px;
+        }
+      }
 
-#explore{margin-top:24px}
-#explore summary{min-height:56px}
-#explore .controls{margin-bottom:20px}
-#explore label{min-height:40px}
-#explore small{display:block;font-size:12px}
-#explore #analytics{margin:0}
-#slice,#pair{margin:20px 0}
-#pair .padded{padding-inline:0}
-#values{max-width:680px;margin-block:16px}
-#inspector .qrow{min-height:32px}
-#inspector .qhead{font-size:12px}
-#inspector .track{margin-right:64px}
-#inspector .track i{height:4px}
-#explore summary small{margin-left:10px;letter-spacing:normal;font-family:var(--body)}
+      #explore {
+        margin-top: 24px;
+      }
+      #explore summary {
+        min-height: 56px;
+      }
+      #explore .controls {
+        margin-bottom: 20px;
+      }
+      #explore label {
+        min-height: 40px;
+      }
+      #explore small {
+        display: block;
+        font-size: 12px;
+      }
+      #explore #analytics {
+        margin: 0;
+      }
+      #slice,
+      #pair {
+        margin: 20px 0;
+      }
+      #pair .padded {
+        padding-inline: 0;
+      }
+      #values {
+        max-width: 680px;
+        margin-block: 16px;
+      }
+      #inspector .qrow {
+        min-height: 32px;
+      }
+      #inspector .qhead {
+        font-size: 12px;
+      }
+      #inspector .track {
+        margin-right: 64px;
+      }
+      #inspector .track i {
+        height: 4px;
+      }
+      #explore summary small {
+        margin-left: 10px;
+        letter-spacing: normal;
+        font-family: var(--body);
+      }
 
-#timeline{flex:1 0 min(450px,100%);min-width:0}
-#timeline input{display:block;width:100%}
-#marks{display:flex;justify-content:space-between;flex-wrap:wrap}
-#marks button{min-width:40px;padding:0 4px;border:none;font-size:12px}
-#destination{gap:12px}
-#modeControls .cta{font-size:14px;min-height:40px}
-#explore .controls{justify-content:flex-start;gap:16px 24px}
-#explore #modeControls label{min-height:40px}
-#modeControls .controls button{font-size:14px}
-@media(max-width:440px){#marks{display:grid;grid-template-columns:repeat(5,1fr)}#destination{gap:6px;font-size:12px}#modeControls #destination button{font-size:12px;padding-inline:4px}}
+      #timeline {
+        flex: 1 0 min(450px, 100%);
+        min-width: 0;
+      }
+      #timeline input {
+        display: block;
+        width: 100%;
+      }
+      #marks {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      #marks button {
+        min-width: 40px;
+        padding: 0 4px;
+        border: none;
+        font-size: 12px;
+      }
+      #destination {
+        gap: 12px;
+      }
+      #modeControls .cta {
+        font-size: 14px;
+        min-height: 40px;
+      }
+      #explore .controls {
+        justify-content: flex-start;
+        gap: 16px 24px;
+      }
+      #explore #modeControls label {
+        min-height: 40px;
+      }
+      #modeControls .controls button {
+        font-size: 14px;
+      }
+      @media (max-width: 440px) {
+        #marks {
+          display: grid;
+          grid-template-columns: repeat(5, 1fr);
+        }
+        #destination {
+          gap: 6px;
+          font-size: 12px;
+        }
+        #modeControls #destination button {
+          font-size: 12px;
+          padding-inline: 4px;
+        }
+      }
 
-#metrics{gap:10px;margin-bottom:16px}
-#metrics .tabs{margin-right:auto}
-#metrics>button{padding-inline:12px;font-size:12px}
-#bench:not(.withReport) small{display:none}
-#bench td{padding-block:10px}
-#finding{font-size:18px;margin-block:20px 4px}
-#reports{margin:12px 8px 0 0}
-#coverage{margin-block:16px}
-@media(max-width:1024px){.stats{grid-template-columns:repeat(2,1fr)}.stats>div:nth-child(3){padding:0;border:none}.stats>div:nth-child(4){padding-left:10px;border-left:1px solid var(--line)}}
-@media(max-width:480px){.stats small{font-size:12px}#metrics>button{padding-inline:5px}}
+      #metrics {
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+      #metrics .tabs {
+        margin-right: auto;
+      }
+      #metrics > button {
+        padding-inline: 12px;
+        font-size: 12px;
+      }
+      #bench:not(.withReport) small {
+        display: none;
+      }
+      #bench td {
+        padding-block: 10px;
+      }
+      #finding {
+        font-size: 18px;
+        margin-block: 20px 4px;
+      }
+      #reports {
+        margin: 12px 8px 0 0;
+      }
+      #coverage {
+        margin-block: 16px;
+      }
+      @media (max-width: 1024px) {
+        .stats {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .stats > div:nth-child(3) {
+          padding: 0;
+          border: none;
+        }
+        .stats > div:nth-child(4) {
+          padding-left: 10px;
+          border-left: 1px solid var(--line);
+        }
+      }
+      @media (max-width: 480px) {
+        .stats small {
+          font-size: 12px;
+        }
+        #metrics > button {
+          padding-inline: 5px;
+        }
+      }
 
-/* Repaint only this small ring while the hero link is visible. */
-@property --gradient-angle{syntax:"<angle>";initial-value:0deg;inherits:false}
-@keyframes border-spin{from{--gradient-angle:0deg}to{--gradient-angle:360deg}}
-.hero .row{overflow:visible}
-.hero .btn-beam{
- --beam-a:#fff6f2;--beam-b:var(--signal);
- position:relative;isolation:isolate;color:white;background:var(--ink);
- border-color:transparent;box-shadow:0 0 20px -5px #e5401a59;
- box-shadow:0 0 20px -5px color-mix(in srgb,var(--signal) 35%,transparent);
- transition:transform .2s var(--motion),box-shadow .2s;
-}
-.btn-beam:before,.btn-beam:after,.btn-beam .shine{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none}
-.btn-beam:before{z-index:-2;background:#e5401a66;background:color-mix(in srgb,var(--signal) 40%,transparent)}
-.btn-beam:after{inset:2px;background:var(--ink);z-index:-1}
-.btn-beam span:first-child{position:relative;z-index:1}
-.btn-beam .shine{inset:2px;background:radial-gradient(ellipse at 50% 0%,#fff3,transparent 70%);opacity:0;transition:opacity .5s}
-.hero .btn-beam:is(:hover,:focus-visible){color:white;background:var(--ink);transform:scale(1.02);box-shadow:0 0 25px -5px color-mix(in srgb,var(--signal) 50%,transparent)}
-.btn-beam:is(:hover,:focus-visible) .shine{opacity:1}
-.hero .btn-beam:active{transform:scale(.98)}
-@supports(background:conic-gradient(from 0deg,transparent,black)){
- .angles .btn-beam:before{
- background:conic-gradient(from var(--gradient-angle),transparent 0%,var(--beam-a) 40%,var(--beam-b) 50%,transparent 60% 100%);
- animation:border-spin 2s linear infinite paused;
- }
- .angles .btn-beam.running:before{animation-play-state:running}
-}
-@media(prefers-reduced-motion:reduce){
- .angles .btn-beam:before{animation:none!important;--gradient-angle:45deg}
- .hero .btn-beam:is(:hover,:focus-visible,:active){transform:none}
-}
-@media(forced-colors:active){
- .hero .btn-beam,.hero .btn-beam:is(:hover,:focus-visible,:active){box-shadow:none;border:2px solid CanvasText;padding:11px 27px;transform:none}
- .btn-beam:before,.btn-beam:after,.btn-beam .shine{display:none}
-}
-</style>
+      /* Repaint only this small ring while the hero link is visible. */
+      @property --gradient-angle {
+        syntax: '<angle>';
+        initial-value: 0deg;
+        inherits: false;
+      }
+      @keyframes border-spin {
+        from {
+          --gradient-angle: 0deg;
+        }
+        to {
+          --gradient-angle: 360deg;
+        }
+      }
+      .hero .row {
+        overflow: visible;
+      }
+      .hero .btn-beam {
+        --beam-a: #fff6f2;
+        --beam-b: var(--signal);
+        position: relative;
+        isolation: isolate;
+        color: white;
+        background: var(--ink);
+        border-color: transparent;
+        box-shadow: 0 0 20px -5px #e5401a59;
+        box-shadow: 0 0 20px -5px color-mix(in srgb, var(--signal) 35%, transparent);
+        transition:
+          transform 0.2s var(--motion),
+          box-shadow 0.2s;
+      }
+      .btn-beam:before,
+      .btn-beam:after,
+      .btn-beam .shine {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+      }
+      .btn-beam:before {
+        z-index: -2;
+        background: #e5401a66;
+        background: color-mix(in srgb, var(--signal) 40%, transparent);
+      }
+      .btn-beam:after {
+        inset: 2px;
+        background: var(--ink);
+        z-index: -1;
+      }
+      .btn-beam span:first-child {
+        position: relative;
+        z-index: 1;
+      }
+      .btn-beam .shine {
+        inset: 2px;
+        background: radial-gradient(ellipse at 50% 0%, #fff3, transparent 70%);
+        opacity: 0;
+        transition: opacity 0.5s;
+      }
+      .hero .btn-beam:is(:hover, :focus-visible) {
+        color: white;
+        background: var(--ink);
+        transform: scale(1.02);
+        box-shadow: 0 0 25px -5px color-mix(in srgb, var(--signal) 50%, transparent);
+      }
+      .btn-beam:is(:hover, :focus-visible) .shine {
+        opacity: 1;
+      }
+      .hero .btn-beam:active {
+        transform: scale(0.98);
+      }
+      @supports (background: conic-gradient(from 0deg, transparent, black)) {
+        .angles .btn-beam:before {
+          background: conic-gradient(
+            from var(--gradient-angle),
+            transparent 0%,
+            var(--beam-a) 40%,
+            var(--beam-b) 50%,
+            transparent 60% 100%
+          );
+          animation: border-spin 2s linear infinite paused;
+        }
+        .angles .btn-beam.running:before {
+          animation-play-state: running;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .angles .btn-beam:before {
+          animation: none !important;
+          --gradient-angle: 45deg;
+        }
+        .hero .btn-beam:is(:hover, :focus-visible, :active) {
+          transform: none;
+        }
+      }
+      @media (forced-colors: active) {
+        .hero .btn-beam,
+        .hero .btn-beam:is(:hover, :focus-visible, :active) {
+          box-shadow: none;
+          border: 2px solid CanvasText;
+          padding: 11px 27px;
+          transform: none;
+        }
+        .btn-beam:before,
+        .btn-beam:after,
+        .btn-beam .shine {
+          display: none;
+        }
+      }
+      #rail button:disabled {
+        opacity: 1;
+      }
+      #simulator .trace .tabs button,
+      #tools #tempo button {
+        flex: none;
+        white-space: nowrap;
+      }
+      #simulator .trace .tabs button {
+        padding-inline: 3px;
+      }
+      #method #principles article {
+        grid-column: span 4;
+      }
+      #simulator .trace #rail button {
+        min-height: 40px;
+      }
+      #phases .math {
+        padding: 0;
+        font-size: 13px;
+      }
+      #phases .math .negative {
+        font-size: 14px;
+        color: var(--ink);
+      }
+      #phases .math .negative:before {
+        content: '↓ ';
+        color: var(--signal);
+      }
+      #phases.detailed {
+        scrollbar-gutter: stable;
+      }
+      #rail button:enabled:focus-visible {
+        z-index: 1;
+      }
+      @media (max-height: 759px) and (min-width: 1025px) {
+        .simhead {
+          margin-bottom: 8px;
+        }
+        .caption {
+          height: 56px;
+        }
+      }
+      @media (max-width: 768px) {
+        #method #principles article {
+          grid-column: 1/-1;
+        }
+        .mast .button {
+          min-height: 40px;
+        }
+        .mast nav a {
+          display: flex;
+          min-height: 40px;
+          align-items: center;
+        }
+      }
+      @media (max-width: 360px) {
+        .mast .wordmark {
+          font-size: 13px;
+        }
+        .mast .button {
+          font-size: 12px;
+          padding-inline: 6px;
+        }
+        .trace h3 {
+          font-size: 18px;
+        }
+        #simulator .trace .tabs button {
+          padding-inline: 1px;
+        }
+      }
+      @container (max-width:510px) {
+        #tools {
+          grid-template-columns: repeat(12, 1fr);
+          column-gap: 0;
+        }
+        #tools button {
+          white-space: nowrap;
+        }
+        #tools > button {
+          grid-column: span 3;
+          margin-inline: 2px;
+        }
+        #tools #tempo {
+          grid-column: 1/8;
+        }
+        #tools #layers {
+          grid-column: 8/10;
+        }
+        #tools #settings {
+          grid-column: 10/13;
+        }
+        #tools #layerMenu button,
+        #tools #settingsMenu button {
+          padding: 6px 8px;
+        }
+      }
+      @container (max-width:350px) {
+        #tools {
+          grid-template-columns: repeat(28, 1fr);
+        }
+        #tools > button {
+          grid-column: span 7;
+        }
+        #tools #tempo {
+          grid-column: 1/21;
+        }
+        #tools #layers {
+          grid-column: 21/25;
+        }
+        #tools #settings {
+          grid-column: 25/29;
+        }
+        #tools #layers,
+        #tools #settings {
+          font-size: 0;
+          min-width: 40px;
+          padding: 0;
+          margin-inline: 0;
+        }
+        #tools #settings:after {
+          content: '⚙︎';
+          font-size: 18px;
+        }
+        #tools #layers:after {
+          content: '▤';
+          font-size: 18px;
+        }
+      }
+    </style>
   </head>
   <body>
     <script id="engine">
@@ -2000,7 +2711,7 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
         );
       }
       CONFIG.WORD = 'LEARN';
-      CONFIG.VERSION = '1.1.0';
+      CONFIG.VERSION = '1.2.0';
       CONFIG.SCENE = {
         velvet: 'oxblood',
         fabrics: {
@@ -2026,8 +2737,7 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
       <div class="wrap">
         <a class="wordmark" href="#top">Delivery Robot / Q-Learning</a>
         <nav aria-label="Main navigation">
-          <a href="#simulator">Simulator</a><a href="#results">Results</a><a href="#method">Method</a
-          >
+          <a href="#simulator">Simulator</a><a href="#results">Results</a><a href="#method">Method</a>
         </nav>
         <a
           class="button"
@@ -2042,7 +2752,9 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
           <h1 id="echo"></h1>
           <p>A hotel delivery robot teaches itself the floor plan, one reward at a time.</p>
           <div class="row">
-            <a href="#simulator" class="button primary btn-beam"><span>Start the simulation</span><span class="shine" aria-hidden="true"></span></a>
+            <a href="#simulator" class="button primary btn-beam"
+              ><span>Start the simulation</span><span class="shine" aria-hidden="true"></span
+            ></a>
             <a class="cta" href="#method">Read the method</a>
           </div>
         </div>
@@ -2055,8 +2767,7 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
             <button id="demo" aria-pressed="false">Greedy Policy Demo</button>
             <button id="td" aria-pressed="false">TD Example</button>
           </div>
-<p class="muted" id="helper">Watch the robot learn, checkpoint by checkpoint.</p>
-
+          <p class="muted" id="helper">Watch the robot learn, checkpoint by checkpoint.</p>
         </div>
         <div id="training" role="status">
           <div id="status">Training</div>
@@ -2065,7 +2776,8 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
         <div id="app" hidden>
           <div class="layout">
             <div class="sim">
-<div class="hud" id="hud"></div><figure class="stage">
+              <div class="hud" id="hud"></div>
+              <figure class="stage">
                 <figcaption class="level">Level 2 / Boutique Wing</figcaption>
                 <div class="viewTools">
                   <button
@@ -2092,43 +2804,99 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
               </figure>
 
               <p class="caption" id="narrate" aria-live="polite" aria-atomic="true"></p>
-              <div id="hint"><span>Press Play. Watch the robot on the left. The card on the right explains each decision. Switch to Detailed for the arithmetic.</span><button aria-label="Dismiss start hint" id="dismiss">×</button></div>          <div class="tools" id="tools">
-            <button id="play" class="primary" title="Space">Play</button>
-            <button id="step" title="Right arrow">Next action</button>
-            <button id="phase" title="Shift + right arrow">Next phase</button>
-            <button id="reset" title="R">Reset</button>
-            <div id="tempo" class="tabs" role="group" aria-label="Playback speed"></div>
-            <select id="speed" hidden aria-label="Playback speed">
-              <option value=".5">0.5×</option>
-              <option value="1" selected>1×</option>
-              <option value="2">2×</option>
-              <option value="4">4×</option>
-              <option value="100">Turbo</option>
-            </select>
+              <div id="hint">
+                <span
+                  >Press Play. Watch the robot on the left. The card on the right explains each decision.
+                  Switch to Detailed for the arithmetic.</span
+                ><button aria-label="Dismiss start hint" id="dismiss">×</button>
+              </div>
+              <div class="tools" id="tools">
+                <button id="play" class="primary" title="Space">Play</button>
+                <button id="step" title="Right arrow">Next action</button>
+                <button id="phase" title="Shift + right arrow">Next phase</button>
+                <button id="reset" title="R">Reset</button>
+                <div id="tempo" class="tabs" role="group" aria-label="Playback speed"></div>
+                <select id="speed" hidden aria-label="Playback speed">
+                  <option value=".5">0.5×</option>
+                  <option value="1" selected>1×</option>
+                  <option value="2">2×</option>
+                  <option value="4">4×</option>
+                  <option value="100">Turbo</option>
+                </select>
 
-<button id="layers" aria-expanded="false" aria-controls="layerMenu">Layers</button>
-<div class="popup" id="layerMenu" hidden><label><input type="checkbox" id="heat"><span>Value heatmap<small>Brighter pads have higher estimates.</small></span></label><label><input type="checkbox" id="policy"><span>Policy arrows<small>Arrows point to the best-known move.</small></span></label><label><input type="checkbox" id="visits"><span>Visit counts<small>Darker rings mean more visits.</small></span></label><label><input type="checkbox" id="labels"><span>Node labels<small>Show the address of each pad.</small></span></label></div>
-<button id="settings" aria-expanded="false" aria-controls="settingsMenu">Settings</button>
-<div class="popup" id="settingsMenu" hidden>            <label
-              >Seed
-              <input
-                type="number"
-                id="seed"
-                min="0"
-                max="4294967295"
-                value="2123"
-                title="Changing the seed trains a new reproducible policy"
-            /></label>
+                <button
+                  id="layers"
+                  aria-label="Layers"
+                  title="Layers"
+                  aria-expanded="false"
+                  aria-controls="layerMenu"
+                >
+                  Layers
+                </button>
+                <div class="popup" id="layerMenu" hidden>
+                  <label
+                    ><input type="checkbox" id="heat" /><span
+                      >Value heatmap<small>Brighter pads have higher estimates.</small></span
+                    ></label
+                  ><label
+                    ><input type="checkbox" id="policy" /><span
+                      >Policy arrows<small>Arrows point to the best-known move.</small></span
+                    ></label
+                  ><label
+                    ><input type="checkbox" id="visits" /><span
+                      >Visit counts<small>Darker rings mean more visits.</small></span
+                    ></label
+                  ><label
+                    ><input type="checkbox" id="labels" /><span
+                      >Node labels<small>Show the address of each pad.</small></span
+                    ></label
+                  >
+                </div>
+                <button
+                  id="settings"
+                  aria-label="Settings"
+                  title="Settings"
+                  aria-expanded="false"
+                  aria-controls="settingsMenu"
+                >
+                  Settings
+                </button>
+                <div class="popup" id="settingsMenu" hidden>
+                  <label
+                    >Seed
+                    <input
+                      type="number"
+                      id="seed"
+                      min="0"
+                      max="4294967295"
+                      value="2123"
+                      title="Changing the seed trains a new reproducible policy"
+                  /></label>
 
-<small>Changing the seed trains a new reproducible policy.</small>
-<button id="help">Guide &amp; shortcuts</button><button id="restore">Show start hint again</button></div></div>
+                  <small>Changing the seed trains a new reproducible policy.</small>
+                  <button id="help">Guide &amp; shortcuts</button
+                  ><button id="restore">Show start hint again</button>
+                </div>
+              </div>
             </div>
-<section id="now" class="trace" aria-labelledby="traceTitle">
-<div class="heading"><div><h3 id="traceTitle">Now deciding</h3><span id="counter"></span></div>
-<div class="tabs" role="group" aria-label="Explanation level"><button id="simple">Simple</button><button id="detailed">Detailed</button></div></div>
-<div id="rail"><div id="group0"><span class="overline">Decide</span></div><div id="group1"><span class="overline">Act</span></div><div id="group2"><span class="overline">Learn</span></div></div>
-<div id="phases"></div>
-<details id="log"><summary>Previous steps, <span id="logcount">0</span></summary>
+            <section id="now" class="trace" aria-labelledby="traceTitle">
+              <div class="heading">
+                <div>
+                  <h3 id="traceTitle">Now deciding</h3>
+                  <span id="counter"></span>
+                </div>
+                <div class="tabs" role="group" aria-label="Explanation level">
+                  <button id="simple">Simple</button><button id="detailed">Detailed</button>
+                </div>
+              </div>
+              <div id="rail">
+                <div id="group0"><span class="overline">Decide</span></div>
+                <div id="group1"><span class="overline">Act</span></div>
+                <div id="group2"><span class="overline">Learn</span></div>
+              </div>
+              <div id="phases"></div>
+              <details id="log">
+                <summary>Previous steps, <span id="logcount">0</span></summary>
                 <div class="scroll">
                   <table>
                     <thead>
@@ -2148,8 +2916,11 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
               </details>
             </section>
           </div>
-<details id="explore" class="disclose"><summary>Explore <small id="drawerHint"></small></summary><div id="modeControls"></div>
-<div id="analytics"></div></details>
+          <details id="explore" class="disclose">
+            <summary>Explore <small id="drawerHint"></small></summary>
+            <div id="modeControls"></div>
+            <div id="analytics"></div>
+          </details>
         </div>
         <div id="example" hidden></div>
       </section>
@@ -2166,9 +2937,14 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
             </div>
             <div class="stats" id="stats"></div>
             <div class="row" id="metrics">
-<div class="tabs" role="group" aria-label="Training metric"><button id="successMetric" aria-pressed="true">Success rate</button><button id="rewardMetric" aria-pressed="false">Total reward</button></div>
-<button id="scheduleToggle" aria-pressed="false">Epsilon schedule</button><button id="reference" aria-pressed="true">Report reference</button></div>
-<div id="charts">
+              <div class="tabs" role="group" aria-label="Training metric">
+                <button id="successMetric" aria-pressed="true">Success rate</button
+                ><button id="rewardMetric" aria-pressed="false">Total reward</button>
+              </div>
+              <button id="scheduleToggle" aria-pressed="false">Epsilon schedule</button
+              ><button id="reference" aria-pressed="true">Report reference</button>
+            </div>
+            <div id="charts">
               <svg
                 id="curves"
                 role="slider"
@@ -2221,23 +2997,25 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
               <h3>Policy comparison</h3>
               <span class="overline" id="testDrain"></span>
             </div>
-<p id="finding" aria-live="polite"></p><p class="muted" id="benchNote"></p>
+            <p id="finding" aria-live="polite"></p>
+            <p class="muted" id="benchNote"></p>
             <progress id="testProgress" max="1" hidden aria-label="Testing policies"></progress>
             <div class="scroll" id="bench"></div>
-<button id="reports" aria-pressed="false">Show report values</button>
+            <button id="reports" aria-pressed="false">Show report values</button>
             <button class="primary" id="evaluate" disabled>Run test episodes</button>
           </article>
         </div>
         <details class="disclose">
           <summary>Compare training windows</summary>
-<p id="coverage"></p><div id="windows"></div>
+          <p id="coverage"></p>
+          <div id="windows"></div>
         </details>
       </section>
       <section class="band" id="method" aria-labelledby="methodTitle">
         <h2 id="methodTitle">The <em>method</em></h2>
- <blockquote>A robot that finds the shortest route from <em>reward</em> alone.</blockquote>
- <h3>In three steps</h3>
- <div class="grid" id="principles"></div>
+        <blockquote>A robot that finds the shortest route from <em>reward</em> alone.</blockquote>
+        <h3>In three steps</h3>
+        <div class="grid" id="principles"></div>
         <div class="grid">
           <article>
             <h3 class="overline">Q-Learning update</h3>
@@ -2337,8 +3115,7 @@ For each training episode
         </div>
         <nav aria-label="Footer navigation">
           <h3>Navigate</h3>
-          <a href="#simulator">Simulator</a><a href="#results">Results</a><a href="#method">Method</a
-          >
+          <a href="#simulator">Simulator</a><a href="#results">Results</a><a href="#method">Method</a>
         </nav>
         <div>
           <h3>Project</h3>
@@ -2376,15 +3153,18 @@ For each training episode
       'use strict';
       const arrow =
         '<svg aria-hidden="true" width="24" height="16" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M0 8H22M15 1L22 8L15 15"/></svg>';
-const beam=document.querySelector('.btn-beam');
-if(typeof CSS.registerProperty==='function'&&'IntersectionObserver' in window){
- document.documentElement.classList.add('angles');
- let visible=false;
- const syncBeam=()=>beam.classList.toggle('running',visible&&!document.hidden);
- new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;syncBeam()}).observe(beam);
- document.addEventListener('visibilitychange',syncBeam);
-}
- const echo = document.getElementById('echo');
+      const beam = document.querySelector('.btn-beam');
+      if (typeof CSS.registerProperty === 'function' && 'IntersectionObserver' in window) {
+        document.documentElement.classList.add('angles');
+        let visible = false;
+        const syncBeam = () => beam.classList.toggle('running', visible && !document.hidden);
+        new IntersectionObserver(([entry]) => {
+          visible = entry.isIntersecting;
+          syncBeam();
+        }).observe(beam);
+        document.addEventListener('visibilitychange', syncBeam);
+      }
+      const echo = document.getElementById('echo');
       echo.textContent = C.WORD;
       for (let i = 0; i < 4; i++) {
         const copy = document.createElement('span');
@@ -2420,7 +3200,7 @@ if(typeof CSS.registerProperty==='function'&&'IntersectionObserver' in window){
       ]
         .map(
           ([title, text], i) =>
-            `<article><h3><span class="overline">${['Decide','Act','Learn'][i]}</span>${title}</h3><p>${text}</p></article>`,
+            `<article><h3><span class="overline">${['Decide', 'Act', 'Learn'][i]}</span>${title}</h3><p>${text}</p></article>`,
         )
         .join('');
 
@@ -2466,9 +3246,19 @@ if(typeof CSS.registerProperty==='function'&&'IntersectionObserver' in window){
       // The camera rotates node coordinates before the unchanged 2:1 projection.
       const S = C.SCENE,
         [velvet, light, dark] = S.fabrics[S.velvet];
- const blend=tone=>'rgb('+[1,3,5].map(i=>Math.round(parseInt(velvet.slice(i,i+2),16)*.4+parseInt(tone.slice(i,i+2),16)*.6)).join(',')+')';
- const crest=blend(light),crease=blend(dark);
- let activeDestination=0;
+      const blend = (tone) =>
+        'rgb(' +
+        [1, 3, 5]
+          .map((i) =>
+            Math.round(
+              parseInt(velvet.slice(i, i + 2), 16) * 0.4 + parseInt(tone.slice(i, i + 2), 16) * 0.6,
+            ),
+          )
+          .join(',') +
+        ')';
+      const crest = blend(light),
+        crease = blend(dark);
+      let activeDestination = 0;
       const { ivory, bone, stone, walnut, joint, brass, highlight, shadow, lacquer } = S;
       const inkBlack = '#111111',
         signal = getComputedStyle(document.documentElement).getPropertyValue('--signal').trim();
@@ -2884,22 +3674,25 @@ if(typeof CSS.registerProperty==='function'&&'IntersectionObserver' in window){
           skew,
         );
         const [x, y] = center;
-if(num!==204&&num!==209)return;
- const active=num===(activeDestination?209:204);
- const size=Math.max(21,labelSize),w=size*3.1,h=size*1.45;
- const Y=y-(low?12:54);
- local(x,Y,()=>{
- if(active){
- g.save();g.setLineDash([7,5]);
- oval(0,0,w*.74,h*.94,null,bone,5);
- oval(0,0,w*.74,h*.94,null,signal,3);
- g.restore();
- }else g.globalAlpha=.5;
- if(num===209)hatch(-w/2-4,-h/2-4,w+8,h+8);
- rect(-w/2,-h/2,w,h,num===209?ivory:inkBlack,1,highlight,2);
- label('R'+num,0,0,num===209?inkBlack:bone,size);
- });
- }
+        if (num !== 204 && num !== 209) return;
+        const active = num === (activeDestination ? 209 : 204);
+        const size = Math.max(21, labelSize),
+          w = size * 3.1,
+          h = size * 1.45;
+        const Y = y - (low ? 12 : 54);
+        local(x, Y, () => {
+          if (active) {
+            g.save();
+            g.setLineDash([7, 5]);
+            oval(0, 0, w * 0.74, h * 0.94, null, bone, 5);
+            oval(0, 0, w * 0.74, h * 0.94, null, signal, 3);
+            g.restore();
+          } else g.globalAlpha = 0.5;
+          if (num === 209) hatch(-w / 2 - 4, -h / 2 - 4, w + 8, h + 8);
+          rect(-w / 2, -h / 2, w, h, num === 209 ? ivory : inkBlack, 1, highlight, 2);
+          label('R' + num, 0, 0, num === 209 ? inkBlack : bone, size);
+        });
+      }
 
       function atrium() {
         const pts = [P(1.38, 1.38), P(2.62, 1.38), P(2.62, 2.62), P(1.38, 2.62)];
@@ -2963,10 +3756,10 @@ if(num!==204&&num!==209)return;
         rail(1);
         rail(2);
       }
-function seal(x,y,letter){
- const str={D:'Dock D',S:'Store S',L:'Lift L'}[letter];
- plate(str,Math.max(72,Math.min(1008,x)),y,inkBlack,19);
-}
+      function seal(x, y, letter) {
+        const str = { D: 'Dock D', S: 'Store S', L: 'Lift L' }[letter];
+        plate(str, Math.max(72, Math.min(1008, x)), y, inkBlack, 19);
+      }
       function dock(charging = false) {
         const [x, y] = xy(nodes[ids.A5]);
         oval(x, y, 39, 19, grad(x - 38, y, x + 38, y, shadow, highlight, brass), shadow, 1);
@@ -2983,7 +3776,7 @@ function seal(x,y,letter){
           },
           rotation % 2 ? 0.5 : -0.5,
         );
-        seal(x + (x >= 540 ? -1 : 1) * -48, y + 12, 'D');
+        seal(x + (x >= 540 ? -1 : 1) * -48, y + (labelSize > 25 ? 48 : 22), 'D');
       }
       function concierge() {
         const [x, y] = screen(0.47, 1.96);
@@ -3010,7 +3803,7 @@ function seal(x,y,letter){
           },
           rotation % 2 ? 0.5 : -0.5,
         );
-        seal(x, y - 69, 'S');
+        seal(x, y - (labelSize > 25 ? 98 : 69), 'S');
       }
       function liftDoor(open = 0) {
         const [x, y] = screen(3.54, 2.05);
@@ -3095,15 +3888,16 @@ function seal(x,y,letter){
         });
       }
       function landmarks() {
-
         for (let i = 0; i < 5; i++) {
-          if(i!==3)room(i,true);if(i&&i!==4)room(i,false);
+          if (i !== 3) room(i, true);
+          if (i && i !== 4) room(i, false);
         }
         atrium();
         furnishings();
- // A neutral wash quiets background materials but leaves wayfinding at full contrast.
- rect(0,-22,1080,700,'rgba(186,183,178,.23)');
- room(3,true);room(4,false);
+        // A neutral wash quiets background materials but leaves wayfinding at full contrast.
+        rect(0, -22, 1080, 700, 'rgba(186,183,178,.23)');
+        room(3, true);
+        room(4, false);
         dock();
         concierge();
         liftDoor();
@@ -3345,7 +4139,8 @@ function seal(x,y,letter){
         overlay();
         g = context(canvas);
       }
-      function rebuild() {dirty=true;
+      function rebuild() {
+        dirty = true;
         const width = canvas.getBoundingClientRect().width;
         if (!width) return;
         const scale = Math.min(2, Math.max(1, (width * devicePixelRatio) / 1080));
@@ -3359,7 +4154,7 @@ function seal(x,y,letter){
       }
       function turn(delta) {
         rotation = (rotation + delta + 4) % 4;
-        if (data && mode !== 'td') hud(phase >= 4 ? ev.out : state);
+        if (data && mode !== 'td') hud((review ?? phase) >= 4 ? ev.out : state);
         rebuild();
         if (data && mode !== 'td') {
           composeFloor();
@@ -3383,11 +4178,18 @@ function seal(x,y,letter){
       const fmt = (n) => n.toLocaleString('en-US'),
         f = (n, k = 3) => n.toFixed(k),
         pct = (n) => f(n * 100, 1) + '%';
-      const tip = (value, title) => '<span class="term" tabindex="0" data-tip="' + title + '" title="' + title + '">' + value + '</span>';
+      const tip = (value, title) =>
+        '<span class="term" tabindex="0" data-tip="' +
+        title +
+        '" title="' +
+        title +
+        '">' +
+        value +
+        '</span>';
       const tuple = (o) => [o.node.name, batteries[o.b], o.h ? 'Carrying' : 'Empty tray', rooms[o.d]];
 
       const via = (e) => (e.explore ? 'Explore' : 'Exploit');
-const titles=['Observe','Evaluate','Choose','Move','Dice','Reward','Update','Next'];
+      const titles = ['Observe', 'Evaluate', 'Choose', 'Move', 'Dice', 'Reward', 'Update', 'Next'];
       const durations = [450, 520, 850, 750, 720, 550, 1150, 450];
       const isOn = (id) => $(id)?.checked ?? $(id)?.getAttribute('aria-pressed') === 'true';
       const press = (id, v) => $(id).setAttribute('aria-pressed', v);
@@ -3428,20 +4230,29 @@ const titles=['Observe','Evaluate','Choose','Move','Dice','Reward','Update','Nex
         updateSlice = () => {};
       const demo = () => mode === 'demo',
         speed = () => +$('speed').value;
-function bars(s,mark,full=true,snapshot=false){
- const valid=states[s].valid;
- const values=snapshot?ev.before:q.slice(s*8,s*8+8);
- const counts=snapshot?ev.counts:n.slice(s*8,s*8+8);
- const lo=Math.min(0,...valid.map(a=>values[a])),hi=Math.max(...valid.map(a=>values[a]));
- return (full?'<div class="qrow qhead"><span>Action</span><span>Relative</span><span>Estimate</span><span>Visits</span></div>':'')+actions.map((name,a)=>{
- const ok=valid.includes(a), value=values[a];
- if(!ok&&(!full||(!snapshot&&!$('invalid').checked)))return '';
- const width=hi===lo?100:5+95*(value-lo)/(hi-lo);
- return `<div class="qrow ${full?'':'basic'} ${!ok?'invalid':a===mark?'best':''}" title="${ok?name+' · Q = '+value+' · N = '+counts[a]:'Unavailable in this state'}"><span>${move(a)}${a===mark?'<span class="sr"> Greedy</span>':''}</span><span class="track"><i style="width:${ok?width:0}%"></i></span><span>${ok?f(value,full?3:2):'—'}</span>${full?'<span>'+(ok?fmt(counts[a]):'—')+'</span>':''}</div>`;
- }).join('');
-}
+      function bars(s, mark, full = true, snapshot = false) {
+        const valid = states[s].valid;
+        const values = snapshot ? ev.before : q.slice(s * 8, s * 8 + 8);
+        const counts = snapshot ? ev.counts : n.slice(s * 8, s * 8 + 8);
+        const lo = Math.min(0, ...valid.map((a) => values[a])),
+          hi = Math.max(...valid.map((a) => values[a]));
+        return (
+          (full
+            ? '<div class="qrow qhead"><span>Action</span><span>Relative</span><span>Estimate</span><span>Visits</span></div>'
+            : '') +
+          actions
+            .map((name, a) => {
+              const ok = valid.includes(a),
+                value = values[a];
+              if (!ok && (!full || (!snapshot && !$('invalid').checked))) return '';
+              const width = hi === lo ? 100 : 5 + (95 * (value - lo)) / (hi - lo);
+              return `<div class="qrow ${full ? '' : 'basic'} ${!ok ? 'invalid' : a === mark ? 'best' : ''}" title="${ok ? name + ' · Q = ' + value + ' · N = ' + counts[a] : 'Unavailable in this state'}"><span>${move(a)}${a === mark ? '<span class="sr"> Greedy</span>' : ''}</span><span class="track"><i style="width:${ok ? width : 0}%"></i></span><span>${ok ? f(value, full ? 3 : 2) : '—'}</span>${full ? '<span>' + (ok ? fmt(counts[a]) : '—') + '</span>' : ''}</div>`;
+            })
+            .join('')
+        );
+      }
       function hud(o) {
-        const old=Array.from($('hud').querySelectorAll('b'),el=>el.textContent);
+        const old = Array.from($('hud').querySelectorAll('b'), (el) => el.textContent);
         canvas.setAttribute(
           'aria-label',
           `Level 2, rotated ${rotation * 90} degrees. Robot at ${o.node.name}, ${batteries[o.b]} battery, ${o.h ? 'carrying a parcel' : 'empty tray'}, destination ${rooms[o.d]}. C3 is an open atrium. Use the Q-table inspector to select a node.`,
@@ -3458,21 +4269,31 @@ function bars(s,mark,full=true,snapshot=false){
           ['Carrying', o.h ? 'Parcel' : 'No', 'Carrying status'],
           ['Epsilon', f(ev.eps), 'Exploration rate (ε) · chance of trying a random action'],
         ]
-          .map(([k, v, t]) => `<div title="${t}"><small>${k}</small><b>${v}</b></div>`)
+          .map(
+            ([k, v, t]) =>
+              `<div title="${t}"><small>${k === 'Epsilon' ? tip(k, t) : k}</small><b>${v}</b></div>`,
+          )
           .join('');
-        $('hud').querySelectorAll('b').forEach((el,i)=>{
- if(old.length&&old[i]!==el.textContent)el.className='changed';
- });
- }
- function numberLine(draw, threshold) {
+        $('hud')
+          .querySelectorAll('b')
+          .forEach((el, i) => {
+            if (old.length && old[i] !== el.textContent) el.className = 'changed';
+          });
+      }
+      function numberLine(draw, threshold) {
         return `<div class="draw" aria-hidden="true"><b style="width:${threshold * 100}%"></b><i style="left:${draw * 100}%"></i></div>`;
       }
-function dice(e){
- if(e.a>=4)return '<b>No dice for this action</b>';
- if(clean&&demo())return 'Guaranteed move · battery steady';
- const roll=(name,u,t)=>name+(detailed?' '+tip(f(u,5),u)+(u<t?' &lt; ':' ≥ ')+t:'')+numberLine(u,t);
- return roll('Move',e.m,C.success)+roll(e.out.moved?'Battery':'Battery · unused',e.b,pDrain);
-}
+      function dice(e) {
+        if (e.a >= 4) return '<b>No dice for this action</b>';
+        if (clean && demo()) return 'Guaranteed move · battery steady';
+        const roll = (name, u, t) =>
+          name +
+          (detailed ? ' ' + tip(f(u, 5), u) + (u < t ? ' &lt; ' : ' ≥ ') + t : '') +
+          numberLine(u, t);
+        return (
+          roll('Move', e.m, C.success) + roll(e.out.moved ? 'Battery' : 'Battery · unused', e.b, pDrain)
+        );
+      }
       function ledger(a, o) {
         return (
           '<table class="ledger"><tbody>' +
@@ -3535,92 +4356,167 @@ function dice(e){
           '</div>'
         );
       }
-let detailed=preference('level')==='detailed', review=null;
-const why=[
- 'The same location can call for different actions when the battery or parcel changes.',
- 'An estimate includes future points, so the shortest route may lose to a safer one.',
- 'The exploration rate (ε) sets how often the robot tries a random action.',
- 'A direction is a request. Traffic can still stop the move.',
- 'Only a successful move can drain the battery.',
- 'Each step costs a point, so faster deliveries earn more.',
- 'The robot learns from the gap between expected and actual results.',
- 'The new situation becomes the starting point for the next decision.'
-];
-const stateName=s=>s<0?'Terminal':`State ${s+1} of ${states.length}`;
-const move=a=>actions[a].replace('Move ','');
-const ticks=titles.map((title,i)=>{
- const button=document.createElement('button');
- button.textContent=`${i+1}  ${title}`;
- button.onclick=()=>{
- playback(false);
- review=i===phase?null:i;
- panel();
- };
- $('group'+(i<3?0:i<6?1:2)).append(button);
- return button;
-});
-for(const id of ['simple','detailed'])$(id).onclick=()=>{
- detailed=id==='detailed';
- preference('level',id);
- panel();
-};
-function panel(){
- const {a,u,eps,explore,greedy,out:o,uq}=ev, i=review??phase;
- const from=state.node.name,to=a<4?nodes[state.node.to[a]].name:from;
- const tie=greedy.k>1?greedy.k+' estimates tied. A random draw broke the tie.':'One action has the highest estimate.';
- const reason=['one step',a===7?'waiting':'',o.b===3?'battery empty':'',a===5?'delivery bonus':''].filter(Boolean).join(', ');
- const result=a>=4?'No dice for this action.':demo()&&clean?'Traffic and battery drain are off.':!o.moved?'Blocked by traffic. The robot stopped safely.':'The move worked. Battery '+(o.drain?'dropped a level.':'stayed steady.');
- const outcome=o.end||'Continue',action=actions[a], frozen='Learning is paused. The policy is fixed.';
- const digits=f(u,2)===f(eps,2)?5:2;
- const captions=[
- `At ${from} with ${batteries[state.b].toLowerCase()} battery, ${state.h?'carrying':'collecting'} a parcel for ${rooms[state.d]}.`,
- `${actions[greedy.a]} looks best here (estimate ${f(greedy.max,2)}).`,
- demo()?'The robot takes the best-known move.':`Rolled ${f(u,digits)}, ${explore?'below':'at or above'} the exploration rate ${f(eps,digits)}, so it ${explore?'tries something new':'takes the best-known move'}.`,
- `${action} from ${from}.`, result,
- `Reward ${o.r} points for ${reason}.`,
- demo()?frozen:`The estimate for ${move(a)} at ${from} moves from ${f(uq.old,3)} to ${f(uq.value,3)}.`,
- `Now at ${o.node.name}. ${outcome}.`
- ];
- const prompts=[
- 'Read the floor position, battery, parcel and destination.',
- 'Which move looks best? Longer bars mean better estimates.',
- demo()?'The finished policy always uses its highest estimate.':'Should the robot try something new?',
- a<4?`Aim for ${to}, one pad to the ${move(a).toLowerCase()}.`:['Collect the parcel at the store.','Hand the parcel to the guest.','Restore the battery at the dock.','Stay on this pad for one step.'][a-4],
- a>=4?'Only travel needs a traffic check.':demo()&&clean?'The route is deterministic.':'A dot inside the shaded range triggers the event.',
- 'Count the points earned or lost on this turn.',
- demo()?'Testing leaves every estimate unchanged.':uq.error===0?'Exactly as expected. The estimate stays the same.':uq.error>0?'Better than expected, so the estimate rises.':'Worse than expected, so the estimate falls.',
- o.end?'The delivery attempt is over.':'The robot can make another decision.'
- ];
- const results=[from,move(greedy.a),via(ev),move(a),a>=4?'No dice':!o.moved?'Blocked':o.drain?'Battery down':'Clear',o.r+' points',demo()?'Fixed':f(uq.value),outcome];
- hud(i>=4?o:state);
- $('narrate').textContent=captions[i];
- $('counter').textContent=`Step ${stepNo+1} · Phase ${i+1} of 8`;
- press('simple',!detailed);press('detailed',detailed);
- ticks.forEach((button,k)=>{
- button.disabled=k>phase;
- button.setAttribute('aria-current',k===i?'step':'false');
- button.dataset.result=results[k];
- button.setAttribute('aria-label',button.textContent+(k<phase?' · '+results[k]:''));
- });
- const width=v=>50+48*v/Math.max(1,Math.abs(uq.old),Math.abs(uq.value));
- const visuals=[
- ()=>`<strong class="big">${from}</strong>${detailed?tip(stateName(state.s),'1 + ((node × 3 + battery) × 2 + parcel) × 2 + room. Inputs start at zero.') : ''}`,
- ()=>bars(state.s,greedy.a,detailed,true)+(detailed?'<p>'+tie+'</p>':''),
- ()=>`<b class="tag">${via(ev)}</b> ${action}${numberLine(u,eps)}`+(detailed?`ε = ${tip(f(eps,5),eps)} · u = ${tip(f(u,5),u)}<br>${tie} ${explore&&a!==greedy.a?ev.before[a]<greedy.max?'Exploration chose a lower estimate.':'Exploration chose another tied action.':''}`:''),
- ()=>`<strong class="big">${move(a)}</strong> ${detailed?from+' → '+to:''}`,
- ()=>dice(ev),
- ()=>detailed?ledger(a,o):`<strong class="big">${o.r>0?'+':''}${o.r}</strong> ${reason}`,
- ()=>demo()?'<strong>Fixed policy</strong>':detailed?arithmetic(ev):`<b>${f(uq.old)} → ${f(uq.value)}</b><span class="flash track"><i style="--old:${width(uq.old)}%;width:${width(uq.value)}%"></i></span>`,
- ()=>`<strong class="big">${outcome}</strong>`+(detailed?`<p>${stateName(o.next)} · ${tuple(o).join(' / ')} · ${o.end||'Continue'} · ${o.r} points</p>`:'')
- ];
- const body=$('phases');
- body.classList.toggle('detailed',detailed);
- body.innerHTML=`<article><h4><span class="num">0${i+1}</span>${titles[i]}</h4>
+      let detailed = preference('level') === 'detailed',
+        review = null;
+      const why = [
+        'The same location can call for different actions when the battery or parcel changes.',
+        'An estimate includes future points, so the shortest route may lose to a safer one.',
+        'The exploration rate (ε) sets how often the robot tries a random action.',
+        'A direction is a request. Traffic can still stop the move.',
+        'Only a successful move can drain the battery.',
+        'Each step costs a point, so faster deliveries earn more.',
+        'The robot learns from the gap between expected and actual results.',
+        'The new situation becomes the starting point for the next decision.',
+      ];
+      const stateName = (s) => (s < 0 ? 'Terminal' : `State ${s + 1} of ${states.length}`);
+      const move = (a) => actions[a].replace('Move ', '');
+      const ticks = titles.map((title, i) => {
+        const button = document.createElement('button');
+        button.textContent = `${i + 1}  ${title}`;
+        button.onclick = () => {
+          playback(false);
+          review = i === phase ? null : i;
+          panel();
+        };
+        $('group' + (i < 3 ? 0 : i < 6 ? 1 : 2)).append(button);
+        return button;
+      });
+      for (const id of ['simple', 'detailed'])
+        $(id).onclick = () => {
+          detailed = id === 'detailed';
+          preference('level', id);
+          panel();
+        };
+      function panel() {
+        const { a, u, eps, explore, greedy, out: o, uq } = ev,
+          i = review ?? phase;
+        const from = state.node.name,
+          to = a < 4 ? nodes[state.node.to[a]].name : from;
+        const tie =
+          greedy.k > 1
+            ? greedy.k + ' estimates tied. A random draw broke the tie.'
+            : 'One action has the highest estimate.';
+        const reason = [
+          'one step',
+          a === 7 ? 'waiting' : '',
+          o.b === 3 ? 'battery empty' : '',
+          a === 5 ? 'delivery bonus' : '',
+        ]
+          .filter(Boolean)
+          .join(', ');
+        const result =
+          a >= 4
+            ? 'No dice for this action.'
+            : demo() && clean
+              ? 'Traffic and battery drain are off.'
+              : !o.moved
+                ? 'Blocked by traffic. The robot stopped safely.'
+                : 'The move worked. Battery ' + (o.drain ? 'dropped a level.' : 'stayed steady.');
+        const outcome = o.end || 'Continue',
+          action = actions[a],
+          frozen = 'Learning is paused. The policy is fixed.';
+        const digits = f(u, 2) === f(eps, 2) ? 5 : 2;
+        const captions = [
+          `At ${from} with ${batteries[state.b].toLowerCase()} battery, ${state.h ? 'carrying' : 'collecting'} a parcel for ${rooms[state.d]}.`,
+          `${actions[greedy.a]} looks best here (estimate ${f(greedy.max, 2)}).`,
+          demo()
+            ? 'The robot takes the best-known move.'
+            : `Rolled ${f(u, digits)}, ${explore ? 'below' : 'at or above'} the exploration rate ${f(eps, digits)}, so it ${explore ? 'tries something new' : 'takes the best-known move'}.`,
+          `${action} from ${from}.`,
+          result,
+          `Reward ${o.r} ${Math.abs(o.r) === 1 ? 'point' : 'points'} for ${reason}.`,
+          demo()
+            ? frozen
+            : `The estimate for ${move(a)} at ${from} moves from ${f(uq.old, 3)} to ${f(uq.value, 3)}.`,
+          `Now at ${o.node.name}. ${outcome}.`,
+        ];
+        const prompts = [
+          'Read the floor position, battery, parcel and destination.',
+          'Which move looks best? Longer bars mean better estimates.',
+          demo()
+            ? 'The finished policy always uses its highest estimate.'
+            : 'Should the robot try something new?',
+          a < 4
+            ? `Aim for ${to}, one pad to the ${move(a).toLowerCase()}.`
+            : [
+                'Collect the parcel at the store.',
+                'Hand the parcel to the guest.',
+                'Restore the battery at the dock.',
+                'Stay on this pad for one step.',
+              ][a - 4],
+          a >= 4
+            ? 'Only travel needs a traffic check.'
+            : demo() && clean
+              ? 'The route is deterministic.'
+              : 'A dot inside the shaded range triggers the event.',
+          'Count the points earned or lost on this turn.',
+          demo()
+            ? 'Testing leaves every estimate unchanged.'
+            : uq.error === 0
+              ? 'Exactly as expected. The estimate stays the same.'
+              : uq.error > 0
+                ? 'Better than expected, so the estimate rises.'
+                : 'Worse than expected, so the estimate falls.',
+          o.end ? 'The delivery attempt is over.' : 'The robot can make another decision.',
+        ];
+        const results = [
+          from,
+          move(greedy.a),
+          via(ev),
+          move(a),
+          a >= 4 ? 'No dice' : !o.moved ? 'Blocked' : o.drain ? 'Battery down' : 'Clear',
+          o.r + ' points',
+          demo() ? 'Fixed' : f(uq.value),
+          outcome,
+        ];
+        hud(i >= 4 ? o : state);
+        $('narrate').textContent = captions[i];
+        $('counter').textContent = `Step ${stepNo + 1} · Phase ${i + 1} of 8`;
+        press('simple', !detailed);
+        press('detailed', detailed);
+        ticks.forEach((button, k) => {
+          button.disabled = k > phase;
+          button.setAttribute('aria-current', k === i ? 'step' : 'false');
+          button.dataset.result = k <= phase ? results[k] : '';
+          button.setAttribute('aria-label', button.textContent + (k < phase ? ' · ' + results[k] : ''));
+        });
+        const width = (v) => 50 + (48 * v) / Math.max(1, Math.abs(uq.old), Math.abs(uq.value));
+        const visuals = [
+          () =>
+            `<strong class="big">${from}</strong>${detailed ? tip(stateName(state.s), '1 + ((node × 3 + battery) × 2 + parcel) × 2 + room. Inputs start at zero.') : ''}`,
+          () => bars(state.s, greedy.a, detailed, true) + (detailed ? '<p>' + tie + '</p>' : ''),
+          () =>
+            `<b class="tag">${via(ev)}</b> ${action}${numberLine(u, eps)}` +
+            (detailed
+              ? `ε = ${tip(f(eps, 5), eps)} · u = ${tip(f(u, 5), u)}<br>${tie} ${explore && a !== greedy.a ? (ev.before[a] < greedy.max ? 'Exploration chose a lower estimate.' : 'Exploration chose another tied action.') : ''}`
+              : ''),
+          () => `<strong class="big">${move(a)}</strong> ${detailed ? from + ' → ' + to : ''}`,
+          () => dice(ev),
+          () =>
+            detailed
+              ? ledger(a, o)
+              : `<strong class="big">${o.r > 0 ? '+' : ''}${o.r}</strong> ${reason}`,
+          () =>
+            demo()
+              ? '<strong>Fixed policy</strong>'
+              : detailed
+                ? arithmetic(ev)
+                : `<b>${f(uq.old)} → ${f(uq.value)}</b><span class="flash track"><i style="--old:${width(uq.old)}%;width:${width(uq.value)}%"></i></span>`,
+          () =>
+            `<strong class="big">${outcome}</strong>` +
+            (detailed
+              ? `<p>${stateName(o.next)} · ${tuple(o).join(' / ')} · ${o.end || 'Continue'} · ${o.r} points</p>`
+              : ''),
+        ];
+        const body = $('phases');
+        body.classList.toggle('detailed', detailed);
+        body.innerHTML = `<article><h4><span class="num">0${i + 1}</span>${titles[i]}</h4>
  <p>${prompts[i]}</p><div class="visual">${visuals[i]()}</div>
- <details><summary>Why?</summary>${demo()&&i===6?'A fixed policy lets us measure what training achieved.':why[i]}</details></article>`;
- body.scrollTop=0;
- updateSlice();extra();
-}
+ <details><summary>Why?</summary>${demo() && i === 6 ? 'A fixed policy lets us measure what training achieved.' : why[i]}</details></article>`;
+        body.scrollTop = 0;
+        updateSlice();
+        extra();
+      }
 
       function prepare() {
         const eps = demo() ? 0 : epsilon(ep),
@@ -3636,8 +4532,8 @@ function panel(){
         const out = outcome(state.s, a);
         ev = {
           ...opt,
- before:q.slice(state.s*8,state.s*8+8),
- counts:n.slice(state.s*8,state.s*8+8),
+          before: q.slice(state.s * 8, state.s * 8 + 8),
+          counts: n.slice(state.s * 8, state.s * 8 + 8),
           a,
           eps,
           out,
@@ -3651,7 +4547,8 @@ function panel(){
           const ga = best(optimal.q, ghost.s, tie).a;
           ghostEv = { a: ga, out: outcome(ghost.s, ga) };
         }
-        review=null;phase = elapsed = 0;
+        review = null;
+        phase = elapsed = 0;
         pausedAt = null;
         panel();
       }
@@ -3661,6 +4558,7 @@ function panel(){
         if (on) pausedAt = null;
         playing = on;
         single = once;
+        dirty = true;
         $('play').innerHTML = icon(on ? 'pause' : 'play') + (on ? 'Pause' : 'Play');
       }
       function reset(newTrial = false) {
@@ -3687,7 +4585,11 @@ function panel(){
         traffic = mulberry32(key ^ 0x537dae);
         const d = demo() && goal !== 'random' ? +goal : +(rand() < 0.5);
         state = states[start(d)];
- if(activeDestination!==d){activeDestination=d;buildFloor();lastLayer=''}
+        if (activeDestination !== d) {
+          activeDestination = d;
+          buildFloor();
+          lastLayer = '';
+        }
         ghost = state;
         ghostDone = false;
         heading = ghostHeading = 0.6;
@@ -3696,6 +4598,7 @@ function panel(){
         finished = false;
         $('summary').hidden = true;
         $('rows').innerHTML = '';
+        $('log').open = false;
         $('logcount').textContent = '0';
         prepare();
         refreshStats();
@@ -3724,7 +4627,8 @@ function panel(){
           playback(true);
         };
       }
-      function advance(skip = false) {review=null;
+      function advance(skip = false) {
+        review = null;
         if (finished) {
           reset(true);
           return;
@@ -3766,13 +4670,17 @@ function panel(){
                 .join('') +
               '</tr>',
           );
-          $('logcount').textContent = stepNo+1;
+          $('logcount').textContent = stepNo + 1;
           if (o.end) finish();
           else if (single) playback(false);
         }
         if (!skip || finished || !playing) panel();
       }
-      function run(once = false) {if(review!==null){review=null;panel()}
+      function run(once = false) {
+        if (review !== null) {
+          review = null;
+          panel();
+        }
         if (finished) reset(true);
         if (phase === 7) advance();
         playback(true, once);
@@ -3800,39 +4708,55 @@ function panel(){
       };
       $('reset').onclick = () => reset();
 
-function preference(key,value){
- try{
- if(value===undefined)return localStorage.getItem(key);
- localStorage.setItem(key,value);
- }catch{ /* Playback also works with storage disabled. */ }
-}
-$('hint').hidden=preference('hint')==='off';
-$('dismiss').onclick=()=>{preference('hint','off');$('hint').hidden=true;$('play').focus({preventScroll:true})};
-let trigger;
-function closeMenu(){
- if(!trigger)return;
- $(trigger.getAttribute('aria-controls')).hidden=true;
- trigger.setAttribute('aria-expanded',false);
- trigger.focus({preventScroll:true});trigger=null;
-}
-for(const button of [$('layers'),$('settings')]){
- button.onclick=()=>{
- const toggle=trigger===button;
- closeMenu();
- if(toggle)return;
- trigger=button;
- const menu=$(button.getAttribute('aria-controls'));
- menu.hidden=false;
- button.setAttribute('aria-expanded',true);
- menu.querySelector('input').focus({preventScroll:true});
- };
-}
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
-document.addEventListener('click',e=>{
- if(trigger&&trigger!==e.target&&!e.target.closest('.popup'))closeMenu();
-});
-$('restore').onclick=()=>{preference('hint','on');$('hint').hidden=false;closeMenu()};
-$('help').onclick=()=>{closeMenu();$('guide').showModal()};
+      function preference(key, value) {
+        try {
+          if (value === undefined) return localStorage.getItem(key);
+          localStorage.setItem(key, value);
+        } catch {
+          /* Playback also works with storage disabled. */
+        }
+      }
+      $('hint').hidden = preference('hint') === 'off';
+      $('dismiss').onclick = () => {
+        preference('hint', 'off');
+        $('hint').hidden = true;
+        $('play').focus({ preventScroll: true });
+      };
+      let trigger;
+      function closeMenu() {
+        if (!trigger) return;
+        $(trigger.getAttribute('aria-controls')).hidden = true;
+        trigger.setAttribute('aria-expanded', false);
+        trigger.focus({ preventScroll: true });
+        trigger = null;
+      }
+      for (const button of [$('layers'), $('settings')]) {
+        button.onclick = () => {
+          const toggle = trigger === button;
+          closeMenu();
+          if (toggle) return;
+          trigger = button;
+          const menu = $(button.getAttribute('aria-controls'));
+          menu.hidden = false;
+          button.setAttribute('aria-expanded', true);
+          menu.querySelector('input').focus({ preventScroll: true });
+        };
+      }
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeMenu();
+      });
+      document.addEventListener('click', (e) => {
+        if (trigger && trigger !== e.target && !e.target.closest('.popup')) closeMenu();
+      });
+      $('restore').onclick = () => {
+        preference('hint', 'on');
+        $('hint').hidden = false;
+        closeMenu();
+      };
+      $('help').onclick = () => {
+        closeMenu();
+        $('guide').showModal();
+      };
       document.addEventListener('keydown', (e) => {
         if (
           e.ctrlKey ||
@@ -3865,21 +4789,19 @@ $('help').onclick=()=>{closeMenu();$('guide').showModal()};
           rates.onchange();
         }
       });
-const currentPhase=()=>phase;
- function paint(time,u){
- const phase=review??currentPhase();
- if(review!==null)u=1;
+      function paint(time, u, displayed = review ?? phase) {
+        if (review !== null) u = 1;
         if (!lastLayer) composeFloor();
         g.drawImage(backdrop, 0, -22, 1080, 700);
         const { a, out: o } = ev,
-          motion = phase < 3 ? 0 : phase === 3 ? u : 1;
+          motion = displayed < 3 ? 0 : displayed === 3 ? u : 1;
         const blocked = a < 4 && !o.moved;
         const actionTime =
-          blocked && phase === 3 ? u * 0.65 : blocked && phase === 4 ? 0.65 + 0.35 * u : motion;
-        if (phase === 3 && o.moved && (state.node.name === 'D3' || o.node.name === 'D3'))
+          blocked && displayed === 3 ? u * 0.65 : blocked && displayed === 4 ? 0.65 + 0.35 * u : motion;
+        if (displayed === 3 && o.moved && (state.node.name === 'D3' || o.node.name === 'D3'))
           liftDoor(Math.sin(motion * Math.PI));
-        if (a === 5 && phase >= 3) room(o.d ? 4 : 3, !o.d, motion);
-        if (a === 6 && phase === 3) {
+        if (a === 5 && displayed >= 3) room(o.d ? 4 : 3, !o.d, motion);
+        if (a === 6 && displayed === 3) {
           const [x, y] = screen(-0.45, 4);
           local(
             x,
@@ -3898,14 +4820,28 @@ const currentPhase=()=>phase;
           path([xy(recent[i - 1].node), xy(recent[i].node)], null, inkBlack, 2.6);
         }
         g.restore();
-if(phase===3&&a<4){
- const [x,y]=xy(state.node),[tx,ty]=xy(nodes[state.node.to[a]]);
- local((x+tx)/2,(y+ty)/2,()=>{
- g.rotate(Math.atan2(ty-y,tx-x));
- path([[-26,-4],[5,-4],[5,-12],[26,0],[5,12],[5,4],[-26,4]],signal,bone,2);
- });
- }
- if(hoverVoid)plate('ATRIUM', 540, 344);
+        if (displayed === 3 && a < 4) {
+          const [x, y] = xy(state.node),
+            [tx, ty] = xy(nodes[state.node.to[a]]);
+          local((x + tx) / 2, (y + ty) / 2, () => {
+            g.rotate(Math.atan2(ty - y, tx - x));
+            path(
+              [
+                [-26, -4],
+                [5, -4],
+                [5, -12],
+                [26, 0],
+                [5, 12],
+                [5, 4],
+                [-26, 4],
+              ],
+              signal,
+              bone,
+              2,
+            );
+          });
+        }
+        if (hoverVoid) plate('ATRIUM', 540, 344);
         if (compare) {
           g.save();
           g.translate(32, 13);
@@ -3917,14 +4853,14 @@ if(phase===3&&a<4){
           const name = motion === 1 ? o.node.name : state.node.name;
           plate(name, x, y + (isOn('policy') ? 21 : 13), inkBlack, labelSize);
         }
-        if(phase===4&&blocked)plate('Blocked',x,y-85,signal,22);
- else if (phase >= 4 && phase <= 6 && o.end && o.end !== 'Timeout') {
+        if (displayed === 4 && blocked) plate('Blocked', x, y - 85, signal, 22);
+        else if (displayed >= 4 && displayed <= 6 && o.end && o.end !== 'Timeout') {
           g.save();
-          if (phase === 6 && !reduce.matches) g.globalAlpha = 1 - u;
+          if (displayed === 6 && !reduce.matches) g.globalAlpha = 1 - u;
           plate(
             a === 5 ? '+' + C.DELIVERY_REWARD : C.depletion + '  Battery empty',
             Math.max(labelSize * 7, Math.min(1080 - labelSize * 7, x)),
-            y - 83 - (reduce.matches ? 0 : 8 * (phase - 4 + u)),
+            y - 83 - (reduce.matches ? 0 : 8 * (displayed - 4 + u)),
             a === 5 ? inkBlack : signal,
             Math.max(20, labelSize),
           );
@@ -3932,13 +4868,13 @@ if(phase===3&&a<4){
         }
       }
 
-      let dirty=true;
+      let dirty = true;
       let last = 0,
         forward = false,
         seekTime = 0;
       function stopSeek() {
         forward = false;
-        if ($('ff'))press('ff',false);
+        if ($('ff')) press('ff', false);
       }
       function frame(now) {
         const dt = Math.min(90, now - last);
@@ -3952,7 +4888,7 @@ if(phase===3&&a<4){
           $('scrub').dispatchEvent(new Event('input'));
           forward = next < C.episodes;
           if (!forward) stopSeek();
-          else press('ff',true);
+          else press('ff', true);
           seekTime = now;
         }
         if (data && mode !== 'td') {
@@ -3964,7 +4900,7 @@ if(phase===3&&a<4){
             } else if (elapsed >= durations[phase]) advance();
           }
           if ((!turbo || (!playing && !forward)) && (playing || dirty)) {
-            dirty=false;
+            dirty = false;
             paint(
               reduce.matches || !playing ? 0 : now,
               playing ? clamp(elapsed / durations[phase]) : (pausedAt ?? 1),
@@ -4006,7 +4942,8 @@ if(phase===3&&a<4){
         const input = Number($('seed').value) >>> 0;
         $('seed').value = input;
         if (input === seed) return;
-        closeMenu();seed = input;
+        closeMenu();
+        seed = input;
         results = null;
         trainer?.terminate();
         testing?.terminate();
@@ -4017,10 +4954,11 @@ if(phase===3&&a<4){
         $('evaluate').disabled = true;
         $('resultSeed').textContent = 'Training';
         $('app').hidden = true;
-        $('training').hidden = false;
+        $('training').hidden = mode === 'td';
         $('progress').max = C.episodes;
         const progress = (v) => {
-          $('status').textContent = 'Training the robot · ' + fmt(v) + ' of ' + fmt(C.episodes)+' practice deliveries';
+          $('status').textContent =
+            'Training the robot · ' + fmt(v) + ' of ' + fmt(C.episodes) + ' practice deliveries';
           $('progress').value = v;
         };
         progress(0);
@@ -4083,7 +5021,9 @@ if(phase===3&&a<4){
       }
       function selector(id, items, name) {
         return (
-          '<label>'+name+'<select aria-label="' +
+          '<label>' +
+          name +
+          '<select aria-label="' +
           name +
           '" id="' +
           id +
@@ -4092,29 +5032,35 @@ if(phase===3&&a<4){
           '</select></label>'
         );
       }
-function inspector(){
- return `<section id="inspector"><div id="slice" class="row">
- ${selector('node',nodes.map(n=>n.name),'Node')}
- ${selector('level',batteries.slice(0,3),'Battery')}
- ${selector('held',['Empty tray','Carrying'],'Parcel')}
- ${selector('room',rooms,'Room')}
+      function inspector() {
+        return `<section id="inspector"><div id="slice" class="row">
+ ${selector(
+   'node',
+   nodes.map((n) => n.name),
+   'Node',
+ )}
+ ${selector('level', batteries.slice(0, 3), 'Battery')}
+ ${selector('held', ['Empty tray', 'Carrying'], 'Parcel')}
+ ${selector('room', rooms, 'Room')}
  <button id="follow" aria-pressed="true">Follow robot</button>
  </div><label><input type="checkbox" id="invalid">Show invalid actions</label><div id="values"></div>
  <p class="muted">Click a pad to inspect it. Battery, parcel and room also control the floor overlays.</p></section>`;
-}
-let inspectorTab=false;
-function chooseInspector(show){
- if(demo()){
- inspectorTab=show;
- $('pair').hidden=show;
- $('inspector').hidden=!show;
- press('routesTab',!show);press('inspectTab',show);
- }
-}
-      function inspect() {dirty=true;
+      }
+      let inspectorTab = false;
+      function chooseInspector(show) {
+        if (demo()) {
+          inspectorTab = show;
+          $('pair').hidden = show;
+          $('inspector').hidden = !show;
+          press('routesTab', !show);
+          press('inspectTab', show);
+        }
+      }
+      function inspect() {
+        dirty = true;
         if (!data || !$('node')) return;
         if (isOn('follow')) {
-          const o = phase === 7 && ev.out.next !== -1 ? ev.out : state;
+          const o = (review ?? phase) >= 4 && ev.out.next !== -1 ? ev.out : state;
           $('node').value = o.node.id;
           $('level').value = o.b;
           $('held').value = o.h;
@@ -4122,7 +5068,8 @@ function chooseInspector(show){
         }
         const args = [+$('level').value, +$('held').value, +$('room').value];
         const s = indexOfState(+$('node').value, ...args);
-        $('values').innerHTML = '<div class="overline">' + stateName(s) + '</div>' + bars(s, best(q, s).a);
+        $('values').innerHTML =
+          '<div class="overline">' + stateName(s) + '</div>' + bars(s, best(q, s).a);
         heatRows = nodes.map((node) => {
           const st = indexOfState(node.id, ...args),
             { a, max } = best(q, st);
@@ -4134,7 +5081,7 @@ function chooseInspector(show){
           lo = Math.min(...vals),
           hi = Math.max(...vals);
         currentRange = [lo, hi, Math.max(1, ...heatRows.map((r) => r.count))];
-        $('legend').hidden = !['heat', 'policy', 'visits','labels'].some(isOn) && !compare;
+        $('legend').hidden = !['heat', 'policy', 'visits', 'labels'].some(isOn) && !compare;
         $('legend').innerHTML =
           batteries[args[0]] +
           ' · ' +
@@ -4149,7 +5096,8 @@ function chooseInspector(show){
             : '') +
           (isOn('visits') ? '<br>Ring · 0 to ' + fmt(currentRange[2]) + ' visits' : '') +
           (isOn('policy') ? '<br>Arrows · greedy action' : '') +
-          (isOn('labels')?'<br>Letters and numbers · pad address':'')+(compare ? '<br>Dashed outline · policies differ' : '');
+          (isOn('labels') ? '<br>Letters and numbers · pad address' : '') +
+          (compare ? '<br>Dashed outline · policies differ' : '');
         composeFloor();
       }
       function overlays() {
@@ -4225,7 +5173,8 @@ function chooseInspector(show){
       canvas.onmousemove = (e) => {
         const id = hit(e),
           r = heatRows[ids[id]];
-        if(hoverVoid!==(id==='C3'))dirty=true;hoverVoid = id === 'C3';
+        if (hoverVoid !== (id === 'C3')) dirty = true;
+        hoverVoid = id === 'C3';
         canvas.title =
           id === 'C3'
             ? 'Atrium (void, not traversable)'
@@ -4243,7 +5192,8 @@ function chooseInspector(show){
         canvas.style.cursor = r ? 'pointer' : 'default';
       };
       canvas.onmouseleave = () => {
-        hoverVoid = false;dirty=true;
+        hoverVoid = false;
+        dirty = true;
       };
       canvas.onclick = (e) => {
         const id = ids[hit(e)];
@@ -4251,33 +5201,35 @@ function chooseInspector(show){
           press('follow', false);
           $('node').value = id;
           inspect();
-          $('explore').open=true;chooseInspector(true);$('inspector').scrollIntoView({ block: 'nearest' });
+          $('explore').open = true;
+          chooseInspector(true);
+          $('inspector').scrollIntoView({ block: 'nearest' });
         }
       };
       $('viewport').insertAdjacentHTML('afterend', '<div id="legend" hidden></div>');
       for (const id of ['heat', 'policy', 'visits', 'labels'])
         $(id).onclick = () => {
-
           if (id === 'labels' && matchMedia('(max-width:640px)').matches) zoom(isOn(id));
           inspect();
         };
       let chartWidth = 0;
       const inset = 39;
       const xPos = (e) => inset + ((chartWidth - 2 * inset) * (e - 1)) / (C.episodes - 1);
-for(const id of ['successMetric','rewardMetric','scheduleToggle','reference']){
- $(id).onclick=()=>{
- if(id.endsWith('Metric')){
- press('successMetric',id==='successMetric');
- press('rewardMetric',id==='rewardMetric');
- }else press(id,!isOn(id));
- chartWidth=0;plot();
- };
-}
-$('reports').onclick=()=>{
- press('reports',!isOn('reports'));
- $('bench').classList.toggle('withReport',isOn('reports'));
-};
-function plot() {
+      for (const id of ['successMetric', 'rewardMetric', 'scheduleToggle', 'reference']) {
+        $(id).onclick = () => {
+          if (id.endsWith('Metric')) {
+            press('successMetric', id === 'successMetric');
+            press('rewardMetric', id === 'rewardMetric');
+          } else press(id, !isOn(id));
+          chartWidth = 0;
+          plot();
+        };
+      }
+      $('reports').onclick = () => {
+        press('reports', !isOn('reports'));
+        $('bench').classList.toggle('withReport', isOn('reports'));
+      };
+      function plot() {
         const svg = $('curves'),
           width = svg.clientWidth;
         if (!data || !sums || !width) return;
@@ -4299,8 +5251,8 @@ function plot() {
           let html = '';
           const ref = references.at(-1);
           {
- const k=Number(isOn('successMetric'));
- const top=31,
+            const k = Number(isOn('successMetric'));
+            const top = 31,
               base = top + 259,
               low = k ? 0 : -rewardSpan,
               high = k ? 1 : 0;
@@ -4316,10 +5268,12 @@ function plot() {
               if (isOn('scheduleToggle')) html += text(W + 6, y(v) + 4, n);
             }
             const target = y(k ? ref[3] / 100 : ref[2]);
-            if(isOn("reference"))html +=
-              axis(inset, target, W, target, 'var(--mute-2)', 'stroke-dasharray="4 4"') +
-              text(inset + 4, target + (k ? -5 : 30), 'Report ' + ref[2 + k] + (k ? '%' : ''));
-            if(isOn('scheduleToggle'))html += series((e) => base - 259 * epsilon(e), 'var(--mute)', 'stroke-dasharray="6 4"');
+            if (isOn('reference'))
+              html +=
+                axis(inset, target, W, target, 'var(--mute-2)', 'stroke-dasharray="4 4"') +
+                text(inset + 4, target + (k ? -5 : 30), 'Report ' + ref[2 + k] + (k ? '%' : ''));
+            if (isOn('scheduleToggle'))
+              html += series((e) => base - 259 * epsilon(e), 'var(--mute)', 'stroke-dasharray="6 4"');
             html += series((e) => y(mean(k, e)));
           }
           for (const e of Object.keys(data.snapshots))
@@ -4388,15 +5342,19 @@ function plot() {
 
       function stats() {
         if (!$('stats') || !data || !sums) return;
-if($('checkpoint')){
- $('checkpoint').textContent=`Episode ${fmt(ep)} · exploration rate ${f(epsilon(ep),4)} · ${pct(mean(1,ep,1))} delivered so far`;
- for(const b of $('marks').children)b.setAttribute('aria-pressed',+b.dataset.episode===ep);
- }
- const span = 'Over the last '  + fmt(Math.min(ep, C.window)) + ' training episodes';
-$('coverage').textContent=`${fmt(data.history[3][ep])} of ${pairs} legal pairs visited · exploration rate ${f(epsilon(ep),4)}`;
- $('stats').innerHTML = [
+        if ($('checkpoint')) {
+          $('checkpoint').textContent =
+            `Episode ${fmt(ep)} · exploration rate ${f(epsilon(ep), 4)} · ${pct(mean(1, ep, 1))} delivered so far`;
+          for (const b of $('marks').children) b.setAttribute('aria-pressed', +b.dataset.episode === ep);
+        }
+        const span = 'Over the last ' + fmt(Math.min(ep, C.window)) + ' training episodes';
+        $('coverage').textContent =
+          `${fmt(data.history[3][ep])} of ${pairs} legal pairs visited · exploration rate ${f(epsilon(ep), 4)}`;
+        $('stats').innerHTML = [
           ['Episode', fmt(ep), 'Completed training episodes'],
- ['Success rate',pct(mean(1,ep)),span],['Total reward',f(mean(0,ep),2),span],['Steps',f(mean(2,ep),2),span],
+          ['Success rate', pct(mean(1, ep)), span],
+          ['Total reward', f(mean(0, ep), 2), span],
+          ['Steps', f(mean(2, ep), 2), span],
         ]
           .map(([k, v, t]) => '<div title="' + t + '"><small>' + k + '</small><b>' + v + '</b></div>')
           .join('');
@@ -4405,7 +5363,7 @@ $('coverage').textContent=`${fmt(data.history[3][ep])} of ${pairs} legal pairs v
           frac = (C.epsilonStart - eps) / (C.epsilonStart - C.epsilonEnd);
         $('success').textContent = Math.round(rate * 100) + '%';
         $('fill').style.height = 100 * rate + '%';
-$('gaugeLabel').textContent='Success';
+        $('gaugeLabel').textContent = 'Success';
         $('eps').textContent = f(eps, eps === C.epsilonEnd ? 2 : 3);
         $('arc').setAttribute('stroke-dasharray', 100 * frac + ' 100');
         $('needle').setAttribute('transform', `rotate(${270 * frac} 120 120)`);
@@ -4437,21 +5395,24 @@ $('gaugeLabel').textContent='Success';
         stats();
         experiment(testDrain);
       }
-function replayUI(){
- $('modeControls').innerHTML=`<div class="controls">
+      function replayUI() {
+        $('modeControls').innerHTML = `<div class="controls">
  <div id="timeline"><label for="scrub">Training timeline</label>
  <small id="checkpoint"></small>
  <input type="range" min="1" max="${C.episodes}" value="${ep}" id="scrub">
- <div id="marks">${C.checkpoints.map(x=>`<button data-episode="${x}" aria-label="Episode ${fmt(x)}">${x>=1000?x/1000+'k':x}</button>`).join('')}</div></div>
+ <div id="marks">${C.checkpoints.map((x) => `<button data-episode="${x}" aria-label="Episode ${fmt(x)}">${x >= 1000 ? x / 1000 + 'k' : x}</button>`).join('')}</div></div>
  <button id="ff" aria-pressed="false">Fast-forward training</button><button id="watch">Watch one episode here</button></div>`;
- $('analytics').innerHTML='<h3>Inspect Q-values</h3>'+inspector();
- function seek(v){
- ep=+v;trial=0;
- $('scrub').value=ep;
- reset();
- }
- $('marks').onclick=e=>{if(e.target.dataset.episode)seek(e.target.dataset.episode)};
- $('scrub').oninput=e=>seek(e.target.value);
+        $('analytics').innerHTML = '<h3>Inspect Q-values</h3>' + inspector();
+        function seek(v) {
+          ep = +v;
+          trial = 0;
+          $('scrub').value = ep;
+          reset();
+        }
+        $('marks').onclick = (e) => {
+          if (e.target.dataset.episode) seek(e.target.dataset.episode);
+        };
+        $('scrub').oninput = (e) => seek(e.target.value);
 
         $('ff').onclick = () => {
           if (forward) {
@@ -4461,7 +5422,7 @@ function replayUI(){
           playback(false);
           if (ep === C.episodes) seek(1);
           forward = true;
-          press('ff',true);
+          press('ff', true);
         };
         $('watch').onclick = () => {
           reset();
@@ -4474,14 +5435,16 @@ function replayUI(){
         updateSlice = inspect;
         overlay = overlays;
         refreshStats = stats;
-$('invalid').onchange=inspect;
- $('drawerHint').textContent=demo()?'Destination, routes and estimates':'Training timeline and estimates';
- if(demo()){
- $('routesTab').onclick=()=>chooseInspector(false);
- $('inspectTab').onclick=()=>chooseInspector(true);
- chooseInspector(inspectorTab);
- }
- $('slice').onchange = () => {
+        $('invalid').onchange = inspect;
+        $('drawerHint').textContent = demo()
+          ? 'Destination, routes and estimates'
+          : 'Training timeline and estimates';
+        if (demo()) {
+          $('routesTab').onclick = () => chooseInspector(false);
+          $('inspectTab').onclick = () => chooseInspector(true);
+          chooseInspector(inspectorTab);
+        }
+        $('slice').onchange = () => {
           press('follow', false);
           inspect();
         };
@@ -4558,10 +5521,10 @@ $('invalid').onchange=inspect;
             )
             .join('') +
           '</tbody></table>';
- $('finding').textContent=results?
- `At ${pct(testDrain)} drain, Q-Learning delivers ${pct((results[0][0]+results[2][0])/2)} of parcels and the optimal policy delivers ${pct((results[1][0]+results[3][0])/2)}.`:
- 'Both policies face identical traffic and battery draws during testing.';
- }
+        $('finding').textContent = results
+          ? `At ${pct(testDrain)} drain, Q-Learning delivers ${pct((results[0][0] + results[2][0]) / 2)} of parcels and the optimal policy delivers ${pct((results[1][0] + results[3][0]) / 2)}.`
+          : 'Both policies face identical traffic and battery draws during testing.';
+      }
       function testPolicies() {
         testing?.terminate();
         results = null;
@@ -4631,10 +5594,10 @@ $('invalid').onchange=inspect;
             .join('') +
           '<p class="muted">↑ Pick up　✓ Deliver　× Blocked　ϟ Charge<br>Full routes share the same draws. Animation stops with the learned policy. Outlines show disagreements in this slice.</p></div>';
       }
-function demoUI(){
- $('modeControls').innerHTML=`<div class="controls">
+      function demoUI() {
+        $('modeControls').innerHTML = `<div class="controls">
  <div id="destination" class="tabs" role="group" aria-label="Destination">Destination
- ${['Random',...rooms].map((name,i)=>`<button data-goal="${i?i-1:'random'}">${name}</button>`).join('')}</div>
+ ${['Random', ...rooms].map((name, i) => `<button data-goal="${i ? i - 1 : 'random'}">${name}</button>`).join('')}</div>
  <label><input type="checkbox" role="switch" id="clean"><span>Deterministic route<small>No blocking or battery drain.</small></span></label>
  <label><input type="checkbox" role="switch" id="compare"><span>Compare with optimal<small>A ghost follows Value Iteration with the same random draws.</small></span></label>
  <a class="cta" href="#experiment">Try a longer battery ↗</a></div>`;
@@ -4645,16 +5608,17 @@ function demoUI(){
           '</div>';
         $('pair').innerHTML =
           '<div class="heading"><h2>Clean delivery routes</h2></div><div class="padded" id="routes"></div>';
-function markGoal(){
- for(const b of $('destination').children)b.setAttribute('aria-pressed',b.dataset.goal===goal);
- }
- markGoal();
+        function markGoal() {
+          for (const b of $('destination').children)
+            b.setAttribute('aria-pressed', b.dataset.goal === goal);
+        }
+        markGoal();
         $('clean').checked = clean;
         $('compare').checked = compare;
         $('destination').onclick = (e) => {
- if(!e.target.dataset.goal)return;
- goal=e.target.dataset.goal;
- markGoal();
+          if (!e.target.dataset.goal) return;
+          goal = e.target.dataset.goal;
+          markGoal();
           trial = 0;
           reset();
         };
@@ -4663,9 +5627,9 @@ function markGoal(){
           reset();
         };
         $('compare').onchange = (e) => {
-          compare=e.target.checked;
- setup();
- $('compare').focus({preventScroll:true});
+          compare = e.target.checked;
+          setup();
+          $('compare').focus({ preventScroll: true });
         };
 
         extra = comparison;
@@ -4700,33 +5664,40 @@ function markGoal(){
         clearInterval(exampleTimer);
         exampleTimer = null;
         playback(false);
-mode=next;
- $('helper').textContent={replay:'Watch the robot learn, checkpoint by checkpoint.', demo:'See the finished policy, optionally against the optimal one.',td:'Follow one reward backwards through three moves.'}[mode];
+        mode = next;
+        $('helper').textContent = {
+          replay: 'Watch the robot learn, checkpoint by checkpoint.',
+          demo: 'See the finished policy, optionally against the optimal one.',
+          td: 'Follow one reward backwards through three moves.',
+        }[mode];
         extra = () => {};
         compare = false;
         pDrain = demo() ? testDrain : C.drain;
         optimal = solve(pDrain);
         for (const id of ['demo', 'replay', 'td']) press(id, id === next);
-$('app').hidden = !data || next === 'td';
- $('training').hidden=!!data||next==='td';
+        $('app').hidden = !data || next === 'td';
+        $('training').hidden = !!data || next === 'td';
         $('example').hidden = next !== 'td';
         $('tools').hidden = next === 'td';
         if (next === 'td') worked();
         else if (data) setup();
       }
-const modeIds=['replay','demo','td'];
-for(const id of modeIds)$(id).onclick=()=>{
- switchMode(id);
- try{history.replaceState(null,'','#'+id)}catch{}
-};
-function linkMode(){
- const id=location.hash.slice(1);
- if(modeIds.includes(id)){
-  switchMode(id);
-  requestAnimationFrame(()=>$('simulator').scrollIntoView({behavior:'instant'}));
- }
-}
-addEventListener('hashchange',linkMode);
+      const modeIds = ['replay', 'demo', 'td'];
+      for (const id of modeIds)
+        $(id).onclick = () => {
+          switchMode(id);
+          try {
+            history.replaceState(null, '', '#' + id);
+          } catch {}
+        };
+      function linkMode() {
+        const id = location.hash.slice(1);
+        if (modeIds.includes(id)) {
+          switchMode(id);
+          requestAnimationFrame(() => $('simulator').scrollIntoView({ behavior: 'instant' }));
+        }
+      }
+      addEventListener('hashchange', linkMode);
       // Separate fixed-alpha example. Each cell uses the previous episode's downstream value.
       let exampleTimer;
       function worked() {
@@ -4851,15 +5822,14 @@ addEventListener('hashchange',linkMode);
           },
           { rootMargin: '0px 0px 48px' },
         );
-        for (const node of document.querySelectorAll(
-          'blockquote,.showcase .tile,#method article,pre',
-        )) {
+        for (const node of document.querySelectorAll('blockquote,.showcase .tile,#method article,pre')) {
           node.classList.add('reveal');
           observer.observe(node);
         }
       }
       requestAnimationFrame(frame);
-      load();linkMode();
+      load();
+      linkMode();
     </script>
   </body>
 </html>
