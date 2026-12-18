@@ -5,6 +5,95 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Indoor Delivery Robot: Q-Learning Visualizer</title>
 <link rel="icon" href="data:,">
+<style>
+:root{color-scheme:dark;--back:#090f1c;--panel:#121c2e;--well:#0d1626;--line:#27364d;--text:#eef4ff;--dim:#a1b1ca;--accent:#55e3ca;--tint:#133438;--blue:#82b5ff;--violet:#b59cff;--bad:#ff8793;--gold:#ffca76;--row:#1a283d}
+body.light{color-scheme:light;--back:#eef3f9;--panel:#fff;--well:#f6f9fc;--line:#d6e0eb;--text:#142339;--dim:#506581;--accent:#006e62;--tint:#d8f6f0;--blue:#1c57ac;--violet:#6840a8;--bad:#b5213c;--gold:#935300;--row:#e9f0f8}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--back);color:var(--text);font:14px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1600px;margin:auto;padding:0 clamp(14px,2.25vw,42px) 40px}
+header,nav,.row,.heading,.bar,.tabs,.hud,.caption,.tools,.controls,.inline,.state,.actions{display:flex;align-items:center;gap:10px}
+header,nav,.heading,.controls{justify-content:space-between}
+header{padding:19px 0 15px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(17px,1.6vw,26px);letter-spacing:-.75px;font-weight:710}
+h2{font-size:17px;letter-spacing:-.35px}h3{font-size:14px}
+small,.muted,header p{color:var(--dim);font-size:12px}header p{margin-top:1px;letter-spacing:.25px}
+svg{width:17px;height:17px;vertical-align:middle;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.logo{background:#54e2c7;color:#0a2630;width:44px;height:44px;border-radius:13px;display:grid;place-items:center}.logo svg{width:30px;height:30px}
+button,select,input,summary{font:inherit;color:inherit}
+button,select,input[type=number]{border:1px solid var(--line);border-radius:8px;background:var(--row);font-size:13px;font-weight:590;padding:0 11px;height:35px;cursor:pointer}
+button,.inline{display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+button:hover,select:hover{border-color:var(--accent);color:var(--accent)}
+button:disabled{opacity:.55;cursor:wait}
+button[aria-pressed=true],.active{color:var(--accent);background:var(--tint);border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+input{accent-color:var(--accent)}input[type=number]{width:90px;cursor:text}input[type=range]{min-width:50px;cursor:pointer}
+label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--dim);white-space:nowrap}label input,label select{color:var(--text)}
+.icon{width:36px;padding:0}
+.primary,.primary:hover{background:#54e2c7;color:#09272d;border-color:#54e2c7;font-weight:740;min-width:90px}.primary:hover{background:#8fffe9}
+nav{border-bottom:1px solid var(--line);margin-bottom:16px;flex-wrap:wrap}.tabs{gap:19px}
+.tabs button{height:53px;font-size:14px;padding:0 3px;background:none;border:0;border-radius:0;border-bottom:3px solid transparent;color:var(--dim)}
+.tabs button[aria-pressed=true]{color:var(--accent);border-color:currentColor}
+.tools{gap:8px;flex-wrap:wrap}.tools select{background:var(--well)}
+.panel{border-radius:15px;background:var(--panel);border:1px solid var(--line);overflow:hidden}
+.layout{display:grid;grid-template-columns:minmax(0,1.57fr) minmax(420px,1fr);gap:16px;align-items:stretch}
+.hud{justify-content:space-around;gap:4px;padding:12px 6px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.hud>div{display:grid;gap:2px;justify-items:start}.hud b{font-size:14px;display:flex;align-items:center;gap:5px}
+.overline,.hud small,.stats small,th{font-size:10.5px;letter-spacing:1.1px;color:var(--dim);font-weight:680;text-transform:uppercase}
+.mint,.heading svg,.caption svg,.positive{color:var(--accent)}.negative{color:var(--bad)}.purple{color:var(--violet)}.gold{color:var(--gold)}
+.stage{position:relative;background:radial-gradient(ellipse at 56% 90%,#66445988,transparent 73%),linear-gradient(165deg,#111d33,#1b2c47 55%,#352438);isolation:isolate;flex:1;display:flex;align-items:center}
+.stage:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.16;background-image:radial-gradient(#8194af 1px,transparent 1px);background-size:22px 22px;mask-image:linear-gradient(black,transparent)}
+#world{display:block;width:100%;filter:drop-shadow(0 15px 14px #03091daf)}
+.level,.compass{position:absolute;top:16px;color:#c6d6ef;pointer-events:none}
+.level{left:16px;letter-spacing:1.6px;font-size:11px;font-weight:730;background:#0c1426ad;border:1px solid #ffffff30;padding:7px 10px;border-radius:7px}
+.compass{right:22px;font:bold 12px system-ui}.compass svg{width:36px;height:36px;transform:rotate(63deg)}
+.stageTools{position:absolute;bottom:12px;left:14px;right:14px;display:flex;gap:6px;justify-content:space-between;align-items:end}
+.stageTools button{background:#101a2ade;color:#c5d4ed;border-color:#475069;font-size:12px;height:31px;padding:0 9px;backdrop-filter:blur(7px)}
+.stageTools button[aria-pressed=true]{color:#77f7de;border-color:#54e2c7}
+.stageTools svg{width:15px}
+.caption{border-block:1px solid var(--line);padding:9px 16px;min-height:57px;font-size:13px;background:var(--well)}
+.caption svg{height:21px;width:21px}
+.sim,.trace{display:flex;flex-direction:column}
+.controls{padding:13px 16px;flex-wrap:wrap;gap:10px}
+.controls label{flex:1}.controls select{font-size:12px}
+#scrub{flex:1;width:100%}.progress{padding:16px;text-align:center}progress{display:block;width:100%;accent-color:var(--accent)}
+.heading{padding:14px 17px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.badge,.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;border-radius:6px;padding:4px 8px;background:var(--row)}
+.badge{color:var(--accent);background:var(--tint)}
+#phases{padding:8px 12px;flex:1;display:flex;flex-direction:column;gap:3px}
+.phase{border:1px solid transparent;border-radius:9px;padding:6px 9px;flex:auto;display:flex;flex-direction:column;justify-content:center}
+.phase.live{background:var(--tint);border-color:color-mix(in srgb,var(--accent) 52%,transparent)}
+.phaseTop{display:flex;align-items:center;gap:9px;line-height:21px;font-size:13px;font-weight:635}
+.phaseTop>span:last-child{margin-left:auto;font-size:12px;font-weight:500;color:var(--dim);white-space:nowrap}
+.num{display:grid;place-items:center;color:var(--dim);border-radius:6px;width:22px;height:22px;background:var(--row);font:600 12px monospace}
+.live .num{background:var(--accent);color:var(--panel)}.live .phaseTop,.done .num{color:var(--accent)}
+.state{flex-wrap:wrap;gap:5px;margin:7px 0 1px 30px}.state .chip{background:var(--well)}
+.qrow{display:grid;grid-template-columns:1.1fr 1.6fr 64px 53px;gap:10px;align-items:center;font:12px/1.6 ui-monospace,monospace;text-align:right}
+.qrow>span:first-child{text-align:left;font:12px system-ui;white-space:nowrap}
+.qhead,.invalid{color:var(--dim)}.invalid{opacity:.58}.invalid span:first-child{text-decoration:line-through}
+.track{height:7px;border-radius:5px;overflow:hidden;background:var(--line)}.track i{display:block;height:100%;background:var(--blue);border-radius:5px}
+.best{color:var(--accent)}.best i{background:var(--accent)}.qhead{margin:5px 0;font-size:11px}
+@keyframes flash{from{width:var(--old);filter:brightness(2)}}
+.flash i{animation:flash .57s ease-out}
+.explain{font-size:12px;margin:6px 0 1px 31px;line-height:1.6}
+.coin{margin:7px 0;position:relative;height:6px;background:var(--blue);border-radius:4px}.coin div{background:var(--gold);height:100%;border-radius:4px}.coin i{position:absolute;top:-4px;background:var(--text);width:3px;height:14px}
+.math{font:12px/1.6 ui-monospace,monospace}
+@keyframes appear{from{opacity:0;transform:translateY(4px)}}
+.math div{animation:appear .2s both;animation-delay:calc(var(--i)*.11s)}
+details{border-top:1px solid var(--line)}summary{cursor:pointer;padding:12px 16px;color:var(--dim);font-size:13px;font-weight:600}
+summary:hover{color:var(--text)}.scroll{overflow:auto;max-height:240px}
+table{width:100%;border-collapse:collapse;font-size:13px;text-align:right}td,th{padding:9px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+.section{margin-top:16px}.padded{padding:18px}
+#summary{position:absolute;top:44%;left:50%;transform:translate(-50%,-50%);width:min(410px,88%);box-shadow:0 20px 60px #030714bb;text-align:center}
+#summary p{margin:12px 0}.route{max-height:88px;overflow:auto;font:12px/1.7 monospace;color:var(--dim);margin-bottom:14px}
+dialog{padding:22px;max-width:min(90vw,480px);color:var(--text)}dialog::backdrop{background:#020819aa}
+dt{color:var(--accent);font-weight:600;margin-top:9px}dd{margin:0}
+@media(max-width:1150px){.layout{grid-template-columns:minmax(0,1.4fr) minmax(385px,1fr)}.tabs{gap:10px}.tabs button{font-size:13px}.tools{gap:5px}.controls{padding:10px}.stageTools{bottom:9px}.stageTools button{padding:0 6px}.phase{padding:4px 6px}.qrow{gap:6px;grid-template-columns:104px 1fr 52px 40px}}
+@media(max-width:1000px){nav{padding-bottom:10px}.layout{grid-template-columns:1fr}.sim,.trace{min-width:0}.qrow{line-height:2}header{flex-wrap:wrap}.stageTools{bottom:7px}}
+@media(max-width:640px){main{padding:0 9px 24px}.logo{width:35px;height:35px}.tabs{gap:6px}.tabs button{font-size:11px}.tabs svg,.tools button:not(.primary) svg,.compass{display:none}.tools button,.tools select{padding:0 7px;font-size:12px}.primary{min-width:70px}.level{font-size:8px;top:5px;left:5px;padding:4px}.hud small{font-size:8px;letter-spacing:0}.hud b{font-size:11px}.hud svg{display:none}.stageTools{left:5px;right:5px}.stageTools button{font-size:10px;height:25px;padding:0 5px}.stageTools svg{display:none}.stage{padding-bottom:25px}.state{margin-left:0}.phaseTop{font-size:12px}.phaseTop>span:last-child{font-size:10px}.controls label{flex:auto}.math{font-size:11px}.row{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
 <script id="engine">
@@ -167,7 +256,51 @@ function junction(){
   return rows;
 }
 </script>
+<main>
+<header>
+<div class="row"><div class="logo" data-icon="robot"></div><div><h1>Indoor Delivery Robot: Q-Learning Visualizer</h1><p>Reinforcement learning in a simulated hotel</p></div></div>
+<div class="row"><label>Seed <input type="number" id="seed" min="0" max="4294967295" value="2123" title="Changing the seed trains a new reproducible policy"></label>
+<button id="help" title="Glossary and keyboard shortcuts" data-icon="help">Guide</button><button id="theme" class="icon" aria-label="Toggle light and dark theme" data-icon="sun"></button></div>
+</header>
+<nav>
+<div class="tabs"><button id="replay" data-icon="replay" aria-pressed="true">Learning Replay</button><button id="demo" data-icon="route" aria-pressed="false">Greedy Policy Demo</button><button id="td" data-icon="book" aria-pressed="false">TD Example</button></div>
+<div class="tools" id="tools"><button id="play" class="primary" data-icon="play" title="Space">Play</button><button id="step" data-icon="step" title="Right arrow">Step</button><button id="phase" data-icon="phase" title="Shift + right arrow">Phase Step</button><button id="reset" data-icon="reset" title="R">Reset</button>
+<select id="speed" aria-label="Playback speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="100">Turbo</option></select></div>
+</nav>
+<div id="training" class="panel progress"><div id="status">Training</div><progress id="progress"></progress></div>
+<div id="app" hidden>
+<div class="layout">
+<section class="panel sim">
+<div class="hud" id="hud"></div>
+<div class="stage">
 <canvas id="world" width="1620" height="1050" aria-label="Level 2 hotel with a delivery robot and a central atrium"></canvas>
+<div class="level inline" data-icon="layers">LEVEL 2</div><div class="compass inline" data-icon="arrow">N</div>
+<div class="stageTools"><div class="tools"><button id="heat" data-icon="heat" aria-pressed="false">Value heatmap</button><button id="policy" data-icon="route" aria-pressed="false">Policy arrows</button><button id="visits" data-icon="eye" aria-pressed="false">Visit glow</button></div><button id="labels" data-icon="tag" aria-pressed="false" title="Show node labels">Labels</button></div>
+<div id="summary" class="panel padded" hidden></div>
+</div>
+<div class="caption"><span data-icon="robot"></span><span id="narrate" aria-live="polite"></span></div>
+<div id="modeControls"></div>
+</section>
+<section class="panel trace">
+<div class="heading"><h2 class="inline" data-icon="pulse">Decision panel</h2><span id="counter" class="badge"></span></div>
+<div id="phases"></div>
+<details id="log"><summary>Step log <span id="logcount"></span></summary><div class="scroll"><table><thead><tr><th>t</th><th>State</th><th>Action</th><th>Choice</th><th>r</th><th>Next</th><th>TD error</th></tr></thead><tbody id="rows"></tbody></table></div></details>
+</section>
+</div>
+<div id="analytics"></div>
+</div>
+<div id="example" hidden></div>
+<dialog id="guide" class="panel"><h2>How to read a decision</h2>
+<dl><dt>ε · Exploration rate</dt><dd>The chance of trying a random legal action.</dd>
+<dt>Greedy action</dt><dd>The action with the highest estimated return. A star marks the winner of a random tie.</dd>
+<dt>α · Learning rate</dt><dd>How much of the new evidence changes an estimate.</dd>
+<dt>γ · Discount factor</dt><dd>How much a reward one step later is worth today.</dd>
+<dt>TD error</dt><dd>The target minus the previous estimate. Positive means better than expected.</dd>
+<dt>Off-policy learning</dt><dd>The robot can explore and still learn from the best estimated next action.</dd></dl>
+<p>Space plays or pauses. → advances an action. Shift + → advances a phase. R resets. Keys 1–5 select speed.</p><br>
+<form method="dialog"><button class="primary">Close</button></form></dialog>
+</main>
+
 <script>
 "use strict";
 // Renderer. World coordinates use a 2:1 dimetric projection. Cache the lit floor.
@@ -313,7 +446,7 @@ function buildFloor(){
   }
   for(let i=0;i<5;i++){
     if(i!==3)door(i,m,201+i);
-    if(i!==4)door(i,M,206+i,true);
+    if(i!==4)door(i,M,i?205+i:210,true);
   }
   for(const [a,b] of edges){
     const [x,y]=xy(a),[X,Y]=xy(b);
@@ -432,7 +565,7 @@ function obstacle(x,y,kind,u){
 }
 function scenery(time,lift,drop,charge){
   door(3,-.63,204,false,drop[0]);door(4,4.63,209,true,drop[1]);
-  local(...P(3.47,1.92),()=>{
+  local(...P(3.52,1.81),()=>{
     const steel=grad(-37,0,37,0,'#535968','#e2edf3','#7c909e','#f6ffff','#687584');
     rect(-40,-79,80,79,steel,3,'#384459',2);
     rect(-32,-63,64,63,'#141c2b');
@@ -450,7 +583,7 @@ function scenery(time,lift,drop,charge){
 function signage(){
   tag('Room 204',846,139,colors[0],17);tag('Room 209',621,619,colors[1],17);
   tag('D / DOCK',109,376,'#79dcff');tag('STORE',372,165,'#ffdb92');
-  tag('LIFT',729,337,'#e1f4ff',14);
+  tag('LIFT',760,329,'#e1f4ff',14);
 }
 function pose(from,ev,u,heading,time,ghost=false){
   const {node,b,h,d}=from;
@@ -469,6 +602,232 @@ function pose(from,ev,u,heading,time,ghost=false){
   }
   return [x,y];
 }
+// UI. Inline icons and formatting shared by playback, charts and the inspector.
+const icons={
+  robot:'M12 2v4 M10 2h4 M6 6h12q3 0 3 3v8q0 3-3 3H6q-3 0-3-3V9q0-3 3-3 M1 11v4m22-4v4 M8 11v2m8-2v2m-6 3h4',
+  help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 4 3q-1 0-1 2m0 3h.1',
+  sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
+  replay:'M4 10a8 8 0 1 1 1 7 M4 4v6h6m1 0 4 3-4 2z',route:'M5 20a2 2 0 1 0 0-4 2 2 0 1 0 0 4M19 8a2 2 0 1 0 0-4 2 2 0 1 0 0 4M7 18h10a3 3 0 0 0 0-6H7a3 3 0 0 1 0-6h10',
+  book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',play:'M6 4l13 8-13 8z',pause:'M8 5v14m8-14v14',
+  step:'M5 5l10 7-10 7zM19 5v14',phase:'M4 6l6 6-6 6m9-12 6 6-6 6',reset:'M4 10a8.5 8.5 0 1 1 1 7 M4 4v6h6',
+  pulse:'M2 12h5l3-9 4 18 3-9h5',layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+  arrow:'M12 2L4 21l8-5 8 5zM12 2v14',heat:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  eye:'M2 12q10-15 20 0-10 15-20 0M15 12a3 3 0 1 0-6 0 3 3 0 1 0 6 0',
+  tag:'M3 3h9l10 10-9 9L3 12zM8 8h.1',battery:'M2 6h17v12H2zM22 10v4M6 10v4m4-4v4m4-4v4',
+  box:'M2 7l10-5 10 5v10l-10 5-10-5zM2 7l10 5 10-5M12 12v10M7 5l10 5',chart:'M3 3v18h18M6 15l5-6 4 3 6-8'
+};
+const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[k]+'" '+(k==='play'?'style="fill:currentColor"':'')+'></path></svg>';
+document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)));
+const fmt=n=>n.toLocaleString('en-US'), f=(n,k=3)=>n.toFixed(k), pct=n=>f(n*100,1)+'%';
+const tip=(value,title)=>'<span title="'+title+'">'+value+'</span>';
+const tuple=o=>[o.node.name,batteries[o.b],o.h?'Carrying':'Empty tray',rooms[o.d]];
+const chips=o=>'<div class="state">'+tuple(o).map(x=>'<span class="chip">'+x+'</span>').join('')+'</div>';
+const short=o=>o.node.name+' · '+batteries[o.b]+' · '+(o.h?'Parcel':'Empty');
+const via=e=>e.explore?'Explore':'Exploit';
+const titles=['Observe state','Evaluate Q(s, a)','Epsilon-greedy decision','Act','Environment dice','Reward','Q-learning update','Next state'];
+const durations=[450,520,850,800,720,550,1150,450];
+const isOn=id=>$(id)?.getAttribute('aria-pressed')==='true';
+const press=(id,v)=>$(id).setAttribute('aria-pressed',v);
+let data,seed,ep=C.episodes,mode='replay',q,n,optimal,rand,traffic,state,ev,phase=0,elapsed=0;
+let playing=false,single=false,finished=false,stepNo=0,total,discounted,trail,heading,trial=0;
+let compare=false,clean=false,goal='random',pDrain=C.drain,ghost,ghostEv,ghostHeading,ghostDone;
+let overlay=()=>{},refreshStats=()=>{},extra=()=>{},updateSlice=()=>{};
+const demo=()=>mode==='demo',speed=()=>+$('speed').value;
+function bars(s,mark,change){
+  const valid=states[s].valid, width=Math.max(1,...valid.map(a=>Math.abs(q[s*8+a])),Math.abs(change?.old||0));
+  const W=x=>Math.abs(x)/width*100+'%';
+  return '<div class="qrow qhead"><span>Action</span><span>Magnitude |Q|</span><span>Q-value</span><span>Visits</span></div>'+
+    actions.map((name,a)=>{
+      const j=s*8+a,v=q[j],ok=valid.includes(a),hit=j===change?.j;
+      return '<div class="qrow '+(!ok?'invalid':a===mark?'best':'')+(hit?' flash':'')+'" title="'+
+        (ok?'Q('+s+', '+name+') = '+v+' · N = '+n[j]:'Unavailable in this state')+'"><span>'+name+(a===mark?' ★':'')+'</span>'+
+        '<span class="track"><i style="width:'+(ok?W(v):0)+';--old:'+W(change?.old||0)+'"></i></span><span>'+(ok?f(v):'—')+'</span><span>'+(ok?fmt(n[j]):'—')+'</span></div>';
+    }).join('');
+}
+function hud(o){
+  const pairs=[['Episode',fmt(demo()?trial+1:ep),'Training checkpoint or demo number'],['Step',stepNo+1,'Action number in this delivery'],
+    ['Destination','<span class="'+(o.d?'purple':'gold')+'">'+rooms[o.d]+'</span>','Delivery room'],
+    ['Battery','<span class="'+['mint','gold','negative','muted'][o.b]+'">'+icon('battery')+' '+batteries[o.b]+'</span>','Battery level after successful moves'],
+    ['Parcel',icon('box')+(o.h?'On tray':'Empty'),'Carrying status'],['Epsilon',f(ev.eps,3),'Random action probability at this episode']];
+  $('hud').innerHTML=pairs.map(([k,v,t])=>'<div title="'+t+'"><small>'+k+'</small><b>'+v+'</b></div>').join('');
+}
+function dice(e){
+  if(e.a>=4)return 'No movement draws for '+actions[e.a]+'.';
+  if(clean&&demo())return 'Deterministic route · traffic and drain disabled';
+  return 'Move '+tip(f(e.m,5),e.m)+(e.out.moved?' &lt; ':' ≥ ')+C.success+(e.out.moved?' · clear':' · blocked, safety stop')+
+    (e.out.moved?'<br>Battery '+tip(f(e.b,5),e.b)+(e.out.drain?' &lt; ':' ≥ ')+pDrain+(e.out.drain?' · drained':' · unchanged'):'');
+}
+function arithmetic(e){
+  if(demo())return 'Q frozen · no visits or estimates change during testing.';
+  const {count,rate,old,future,target,error,value}=e.uq;
+  const lines=['N '+(count-1)+' → '+count+' · α = max('+C.alphaMin+', 1/'+count+'^'+C.exponent+') = '+f(rate,5),
+    'max Q(s′, a′) = '+f(future,5)+(e.out.end?' (terminal)':''),
+    'Target = '+e.out.r+' + '+C.gamma+' × '+f(future,5)+' = '+f(target,5),
+    '<span class="'+(error<0?'negative':'positive')+'">TD error = '+f(target,5)+' − ('+f(old,5)+') = '+f(error,5)+'</span>',
+    'Q new = '+f(old,5)+' + '+f(rate,5)+' × ('+f(error,5)+') = '+f(value,5)];
+  return '<div class="math">'+lines.map((x,i)=>'<div style="--i:'+i+'" title="Full precision '+[rate,future,target,error,value][i]+'">'+x+'</div>').join('')+'</div>';
+}
+function panel(){
+  const {a,u,eps,explore,greedy,out:o,uq}=ev, s=state.s;
+  hud(phase>=4?o:state);
+  const flip=tip(f(u,5),u)+(explore?' &lt; ':' ≥ ')+tip(f(eps,5),eps);
+  const choice=via(ev)+' · '+actions[a];
+  const reward='Step '+C.stepCost+(a===7?' · Wait '+C.waitExtra:'')+(o.b===3?' · Depletion '+C.depletion:'')+(a===5?' · Delivery +'+C.DELIVERY_REWARD:'')+' = '+o.r;
+  const result=a>=4?'No dice':o.moved?o.drain?'Moved · drain':'Moved · steady':'Blocked';
+  const brief=['State '+s+' / 287','★ '+actions[greedy.a],choice,actions[a],result,'r = '+o.r,demo()?'Q frozen':'ΔQ '+f(uq.value-uq.old),o.end||'Continue · '+o.next];
+  const detail=[chips(state),bars(s,phase>=6?best(q,s).a:greedy.a,phase===6&&!demo()?uq:null),
+    'u = '+flip+' · '+(explore?'⚄ Random action':'Best known action')+(greedy.k>1?' · '+greedy.k+' tied, random tie-break':'')+
+    '<div class="coin" title="Gold explores, blue exploits. Marker shows the draw."><div style="width:'+eps*100+'%"></div><i style="left:'+u*100+'%"></i></div>'+
+    (explore&&a!==greedy.a?(q[s*8+a]<greedy.max?'Exploration: not the best-known move':'Exploration chose another tied action'):''),
+    state.node.name+' → '+(a<4?nodes[state.node.to[a]].name:actions[a]),dice(ev),reward,arithmetic(ev),chips(o)];
+  $('counter').textContent='Phase '+(phase+1)+' / 8';
+  $('phases').innerHTML=titles.map((t,i)=>'<div class="phase '+(phase===i?'live':phase>i?'done':'')+'"><div class="phaseTop"><span class="num">'+(i+1)+'</span>'+t+'<span title="'+(i===0?'((node × 3 + battery) × 2 + carrying) × 2 + room':t)+'">'+(i<=phase||i===1?brief[i]:'—')+'</span></div>'+
+    (i===1||i===phase||i===0?'<div class="'+(i>=2?'explain':'')+'">'+detail[i]+'</div>':'')+'</div>').join('');
+  const context='At '+state.node.name+' with '+batteries[state.b].toLowerCase()+' battery, '+(state.h?'carrying a parcel for ':'collecting a parcel for ')+rooms[state.d]+'. ';
+  const captions=[context+'The robot checks its options.',context+actions[greedy.a]+' has the best Q ('+f(greedy.max,2)+').',
+    'Draw '+flip+'. '+choice+'.',choice+' from '+state.node.name+'.',dice(ev).replace('<br>','. '),reward+'.',
+    demo()?'Q frozen. The robot follows its trained policy.':'The target is '+f(uq.target)+'. '+actions[a]+' changes from '+f(uq.old)+' to '+f(uq.value)+'.',
+    state.node.name+' → '+o.node.name+' · '+choice+' · '+result+' · Reward '+o.r+'. '+(o.end||'Continue to the next decision.')];
+  $('narrate').innerHTML=captions[phase];
+  updateSlice();extra();
+}
+function prepare(){
+  const eps=demo()?0:epsilon(ep),tie=traffic(),m=traffic(),b=traffic();
+  const opt=demo()?{greedy:best(q,state.s,tie),u:rand(),explore:false}:decide(q,state.s,eps,rand);
+  const a=demo()?opt.greedy.a:opt.a;
+  const outcome=(s,a)=>transition(s,a,clean&&demo()?0:m,clean&&demo()?1:b,pDrain,stepNo+1);
+  const out=outcome(state.s,a);
+  ev={...opt,a,eps,out,m,b,kind:Math.floor(mulberry32(seed+stepNo*97+trial)()*4),uq:update(q,n,state.s,a,out,false)};
+  ghostEv=null;
+  if(compare&&!ghostDone){
+    const ga=best(optimal.q,ghost.s,tie).a;
+    ghostEv={a:ga,out:outcome(ghost.s,ga)};
+  }
+  phase=elapsed=0;panel();
+}
+function playback(on,once=false){
+  playing=on;single=once;
+  $('play').innerHTML=icon(on?'pause':'play')+(on?'Pause':'Play');
+}
+function reset(newTrial=false){
+  if(!data)return;
+  playback(false);if(newTrial)trial++;
+  const snap=data.snapshots[demo()?C.episodes:ep];
+  q=snap.q.slice();n=snap.n.slice();
+  const key=seed+ep*7591+trial*17713;
+  rand=mulberry32(key);traffic=mulberry32(key^0x537dae);
+  const d=demo()&&goal!=='random'?+goal:+(rand()<.5);
+  state=states[start(d)];ghost=state;ghostDone=false;heading=ghostHeading=.6;
+  stepNo=total=discounted=0;trail=[state];finished=false;
+  $('summary').hidden=true;$('rows').innerHTML='';$('logcount').textContent='(0)';
+  prepare();refreshStats();
+}
+function finish(){
+  finished=true;playback(false);
+  $('summary').hidden=false;
+  $('summary').innerHTML='<h2 class="'+(ev.a===5?'mint':'negative')+'">'+ev.out.end+'</h2><p>'+tip(stepNo+1+' steps','Number of logged actions')+' · '+tip(total+' reward','Sum of rewards')+' · '+tip(f(discounted,2)+' return','Sum of γ^(t−1) × reward')+'</p><div class="route">'+trail.map(o=>o.node.name).join(' → ')+'</div><div class="tools" style="justify-content:center"><button id="inspectEnd">Inspect result</button><button id="again" class="primary">Next episode</button></div>';
+  $('inspectEnd').onclick=()=>$('summary').hidden=true;
+  $('again').onclick=()=>{reset(true);playback(true);};
+}
+function advance(skip=false){
+  if(finished){reset(true);return;}
+  elapsed=0;
+  if(phase===7){
+    if(ev.a<4)heading=(ev.a-.5)*Math.PI/2;
+    state=states[ev.out.next];stepNo++;
+    if(ghostEv){
+      ghostDone=!!ghostEv.out.end;
+      ghost=ghostDone?ghostEv.out:states[ghostEv.out.next];
+      if(ghostEv.a<4)ghostHeading=(ghostEv.a-.5)*Math.PI/2;
+    }
+    prepare();return;
+  }
+  phase++;
+  const o=ev.out;
+  if(phase===6&&!demo())update(q,n,state.s,ev.a,o);
+  if(phase===7){
+    total+=o.r;discounted+=o.r*C.gamma**stepNo;trail.push(o);
+    $('rows').insertAdjacentHTML('afterbegin','<tr>'+[stepNo+1,tuple(state).join(' / '),actions[ev.a],via(ev),o.r,tuple(o).join(' / '),demo()?'Frozen':f(ev.uq.error)].map(v=>'<td>'+v+'</td>').join('')+'</tr>');
+    $('logcount').textContent='('+(stepNo+1)+')';
+    if(o.end)finish();else if(single)playback(false);
+  }
+  if(!skip||finished||!playing)panel();
+}
+function run(once=false){
+  if(finished)reset(true);
+  if(phase===7)advance();
+  playback(true,once);
+}
+$('play').onclick=()=>playing?playback(false):run();
+$('step').onclick=()=>run(true);
+$('phase').onclick=()=>{playback(false);advance();};
+$('reset').onclick=()=>reset();
+$('theme').onclick=()=>{document.body.classList.toggle('light');refreshStats();};
+$('help').onclick=()=>$('guide').showModal();
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||$('guide').open||!data||mode==='td')return;
+  if(e.code==='Space'||e.key==='ArrowRight'||e.key.toLowerCase()==='r'){
+    e.preventDefault();$(e.code==='Space'?'play':e.key==='ArrowRight'?e.shiftKey?'phase':'step':'reset').click();
+  }else if(/^[1-5]$/.test(e.key))$('speed').selectedIndex=+e.key-1;
+});
+function paint(time,u){
+  g.clearRect(0,0,1080,700);g.drawImage(bg,0,0,1080,700);
+  const o=ev.out,a=ev.a, motion=phase<3?0:phase===3?u:1;
+  const open=state.node.name==='D3'||o.node.name==='D3';
+  scenery(time,open?Math.sin(motion*Math.PI):0,[0,1].map(d=>a===5&&d===o.d?motion:0),a===6&&phase===3);
+  overlay();
+  for(const [i,t] of trail.slice(-7).entries()){
+    const [x,y]=xy(t.node);g.globalAlpha=(i+1)/10;oval(x,y,9,5,rings[t.b]);g.globalAlpha=1;
+  }
+  signage();
+  if(compare){g.save();g.translate(33,12);pose(ghost,ghostEv,motion,ghostHeading,time,true);g.restore();}
+  const [x,y]=pose(state,ev,motion,heading,time);
+  if(phase===2||phase===3)tag(ev.explore?'Exploring · random':'Exploiting · best Q',Math.max(112,Math.min(968,x)),y-102,'#a2ffec',15);
+  if(phase>=4&&phase<=6&&o.end&&o.end!=='Timeout'){
+    const won=a===5;
+    tag(won?'Ding! +'+C.DELIVERY_REWARD:'Battery empty '+C.depletion,Math.max(122,Math.min(958,x)),y-87-10*(phase-4+u),won?'#77ffbe':'#ff8892');
+  }
+}
+let last=0;
+function frame(now){
+  const dt=Math.min(90,now-last);last=now;
+  if(data&&mode!=='td'){
+    const turbo=speed()===100;
+    if(playing){
+      elapsed+=dt*speed();
+      if(turbo){for(let i=0;i<8&&playing;i++)advance(true);}
+      else if(elapsed>=durations[phase])advance();
+    }
+    if(!turbo||!playing)paint(reduce.matches?0:now,playing?clamp(elapsed/durations[phase]):1);
+  }
+  requestAnimationFrame(frame);
+}
+// The local blob worker needs no server or external dependencies.
+function worker(task,args,onProgress,onDone){
+  const url=URL.createObjectURL(new Blob([$('engine').textContent,
+    'onmessage=e=>{const result='+task+'(...e.data,v=>postMessage({v}));postMessage({result})}'],{type:'text/javascript'}));
+  const job=new Worker(url);URL.revokeObjectURL(url);
+  job.onmessage=({data:m})=>{if('v' in m)onProgress(m.v);else{job.terminate();onDone(m.result);}};
+  job.onerror=()=>{$('status').textContent='Worker unavailable. Allow local blob workers to train the model.';};
+  job.postMessage(args);return job;
+}
+let trainer,testing;
+function load(){
+  const input=Number($('seed').value)>>>0;
+  $('seed').value=input;if(input===seed)return;
+  seed=input;trainer?.terminate();testing?.terminate();data=null;playback(false);
+  $('app').hidden=true;$('training').hidden=false;$('progress').max=C.episodes;
+  const progress=v=>{$('status').textContent='Training '+fmt(v)+' / '+fmt(C.episodes);$('progress').value=v;};
+  progress(0);
+  trainer=worker('train',[seed],progress,result=>{
+    data=result;optimal=solve(pDrain);$('training').hidden=true;$('app').hidden=mode==='td';
+    if(mode!=='td')setup();
+  });
+}
+$('seed').onchange=load;
+function setup(){reset();}
+requestAnimationFrame(frame);
+load();
 </script>
 </body>
 </html>
