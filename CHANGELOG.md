@@ -22,3 +22,4 @@ and [Semantic Versioning](https://semver.org/).
 - Generate six offline screenshots and a looping route animation from the live simulation with Playwright and FFmpeg.
 - Advance the training cursor at the selected speed, skip rendering in Turbo and maintain a repeatable offline UI test across desktop and tablet sizes.
 - Explain the live results, model assumptions and walkthrough, refresh the captures and add contributor, citation and security guidance.
+- Define push and pull request checks, a least-privilege Pages deployment, Dependabot updates and structured issue and pull request templates.

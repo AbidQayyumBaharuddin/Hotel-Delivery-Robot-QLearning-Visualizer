@@ -1,0 +1,28 @@
+name: Bug report
+description: Report an incorrect result or display problem.
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, operating system and app version
+    validations:
+      required: true
+  - type: input
+    id: state
+    attributes:
+      label: Seed, mode, checkpoint and destination
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How can we reproduce this?
+      description: Include the step number and phase. Remove any private information.
+    validations:
+      required: true
+  - type: textarea
+    id: difference
+    attributes:
+      label: What did you expect and what happened?
+    validations:
+      required: true
