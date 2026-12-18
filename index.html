@@ -93,6 +93,23 @@ dt{color:var(--accent);font-weight:600;margin-top:9px}dd{margin:0}
 @media(max-width:1000px){nav{padding-bottom:10px}.layout{grid-template-columns:1fr}.sim,.trace{min-width:0}.qrow{line-height:2}header{flex-wrap:wrap}.stageTools{bottom:7px}}
 @media(max-width:640px){main{padding:0 9px 24px}.logo{width:35px;height:35px}.tabs{gap:6px}.tabs button{font-size:11px}.tabs svg,.tools button:not(.primary) svg,.compass{display:none}.tools button,.tools select{padding:0 7px;font-size:12px}.primary{min-width:70px}.level{font-size:8px;top:5px;left:5px;padding:4px}.hud small{font-size:8px;letter-spacing:0}.hud b{font-size:11px}.hud svg{display:none}.stageTools{left:5px;right:5px}.stageTools button{font-size:10px;height:25px;padding:0 5px}.stageTools svg{display:none}.stage{padding-bottom:25px}.state{margin-left:0}.phaseTop{font-size:12px}.phaseTop>span:last-child{font-size:10px}.controls label{flex:auto}.math{font-size:11px}.row{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.stats{display:grid;grid-template-columns:repeat(6,1fr);padding:14px 0;border-bottom:1px solid var(--line)}
+.stats div{padding:0 18px;border-right:1px solid var(--line)}
+.stats b{display:block;font-size:19px;font-weight:650;letter-spacing:-.45px;margin-top:4px}
+#charts{position:relative;padding:0 12px 10px}
+#curves{width:100%;height:308px;display:block;cursor:crosshair}
+#hover{pointer-events:none;position:absolute;top:46px;padding:10px;font-size:12px;box-shadow:0 6px 15px #0004}
+.split{display:grid;grid-template-columns:1.15fr 1fr;gap:16px}
+.split>section{min-width:0}.split .qrow{line-height:2}
+#slice{flex-wrap:wrap;gap:7px;margin-bottom:12px}
+#slice select{padding:0 6px}
+#legend{position:absolute;right:15px;bottom:57px;font-size:11px;background:#0b1223df;border-radius:7px;padding:6px;color:white}
+.scale{display:inline-block;width:74px;height:8px;border-radius:3px;background:linear-gradient(90deg,#e86269,#efd85b,#39dda0)}
+#guide{overflow-y:auto}.scroll::-webkit-scrollbar,#phases::-webkit-scrollbar{width:6px;height:6px}
+.scroll::-webkit-scrollbar-thumb,#phases::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px}
+@media(min-width:1001px){.trace{contain:size;min-height:665px}.sim{min-height:675px}#phases{overflow:auto;min-height:0}.trace:has(details[open]){contain:none}.trace:has(details[open]) #phases{min-height:630px}}
+@media(max-width:1100px){.split{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr);row-gap:12px}}
+@media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}.stats b{font-size:15px}.stats small{font-size:9px}}
 </style>
 </head>
 <body>
@@ -182,7 +199,9 @@ function update(q,n,s,a,out,write=true) {
 function train(seed,progress=()=>{}) {
   const rand=mulberry32(seed), q=new Float64Array(states.length*8), n=new Uint32Array(q.length);
   const history=Array.from({length:4},()=>new Float64Array(C.episodes+1)), snapshots={};
-  let visited=0;
+  // Compact update journal makes any episode addressable without retraining.
+  const journal=[], offsets=new Uint32Array(C.episodes+1);
+  let visited=0,at=0;
   for(let e=1;e<=C.episodes;e++){
     let s=start(+(rand()<.5)), total=0;
     for(let t=1;t<=C.maxSteps;t++){
@@ -190,17 +209,21 @@ function train(seed,progress=()=>{}) {
       const m=a<4?rand():1, b=m<C.success?rand():1;
       const out=transition(s,a,m,b,C.drain,t);
       if(!n[s*8+a])visited++;
-      update(q,n,s,a,out);
+      const change=update(q,n,s,a,out);
+      if(!(at%65536))journal.push([new Uint16Array(65536),new Float64Array(65536)]);
+      const [idx,val]=journal[at>>>16];
+      idx[at&65535]=change.j;val[at&65535]=change.value;at++;
       total+=out.r;
       if(out.end){
         history[0][e]=total;history[1][e]=+(a===5);history[2][e]=t;history[3][e]=visited;break;
       }
       s=out.next;
     }
+    offsets[e]=at;
     if(C.checkpoints.includes(e)||e===C.episodes)snapshots[e]={q:q.slice(),n:n.slice()};
     if(e%2000===0)progress(e);
   }
-  return {history,snapshots};
+  return {history,snapshots,offsets,journal};
 }
 
 // Value iteration uses the full outcome distribution instead of samples.
@@ -712,8 +735,13 @@ function playback(on,once=false){
 function reset(newTrial=false){
   if(!data)return;
   playback(false);if(newTrial)trial++;
-  const snap=data.snapshots[demo()?C.episodes:ep];
+  const base=demo()?C.episodes:+Object.keys(data.snapshots).filter(x=>+x<=ep).pop();
+  const snap=data.snapshots[base];
   q=snap.q.slice();n=snap.n.slice();
+  if(!demo())for(let i=data.offsets[base];i<data.offsets[ep];i++){
+    const [idx,val]=data.journal[i>>>16],j=idx[i&65535];
+    q[j]=val[i&65535];n[j]++;
+  }
   const key=seed+ep*7591+trial*17713;
   rand=mulberry32(key);traffic=mulberry32(key^0x537dae);
   const d=demo()&&goal!=='random'?+goal:+(rand()<.5);
@@ -825,7 +853,162 @@ function load(){
   });
 }
 $('seed').onchange=load;
-function setup(){reset();}
+
+
+// Replay analytics. Prefix sums provide exact trailing windows, including early partial ones.
+let sums,hoverAt=0,heatRows=[],currentRange;
+const references=[[1,10000,-52.7,1.9,25.7],[20001,30000,-35.5,35.6,22.6],[45001,55000,-10.6,78.1,13.8],[90001,100000,-10.4,79.1,13.9]];
+const mean=(k,e,from=Math.max(1,e-C.window+1))=>(sums[k][e]-sums[k][from-1])/(e-from+1);
+function report(){
+  return '<section class="panel"><div class="heading"><h2>Training windows</h2><small>Live / grey reference</small></div><div class="scroll"><table><thead><tr><th>Episodes</th><th>Reward</th><th>Success</th><th>Steps</th></tr></thead><tbody>'+
+    references.filter(r=>r[1]<=C.episodes).map(([a,b,...ref])=>'<tr><td>'+fmt(a)+'–'+fmt(b)+'</td>'+ref.map((x,i)=>'<td title="Mean across '+fmt(b-a+1)+' episodes">'+(i===1?pct(mean(i,b,a)):f(mean(i,b,a),1))+' <small>/ '+x+(i===1?'%':'')+'</small></td>').join('')+'</tr>').join('')+
+    '</tbody></table></div><p class="padded muted">The grey figures come from a separate run. The simulation charges one step for every action, including delivery.</p></section>';
+}
+function selector(id,items,name){
+  return '<select aria-label="'+name+'" id="'+id+'">'+items.map((x,i)=>'<option value="'+i+'">'+x+'</option>').join('')+'</select>';
+}
+function inspector(){
+  return '<section id="inspector" class="panel"><div class="heading"><h2>Q-table inspector</h2><button id="follow" aria-pressed="true">Follow robot</button></div><div class="padded"><div id="slice" class="row">'+
+    selector('node',nodes.map(n=>n.name),'Node')+selector('level',batteries.slice(0,3),'Battery')+selector('held',['Empty tray','Carrying'],'Parcel')+selector('room',rooms,'Room')+
+    '</div><div id="values"></div><p class="muted">Click any pad to inspect it. Battery, parcel and room also control the floor overlays.</p></div></section>';
+}
+function inspect(){
+  if(!data||!$('node'))return;
+  if(isOn('follow')){
+    const o=phase===7&&ev.out.next!==-1?ev.out:state;
+    $('node').value=o.node.id;$('level').value=o.b;$('held').value=o.h;$('room').value=o.d;
+  }
+  const args=[+$('level').value,+$('held').value,+$('room').value];
+  const s=indexOfState(+$('node').value,...args);
+  $('values').innerHTML='<div class="overline">State '+s+'</div>'+bars(s,best(q,s).a);
+  heatRows=nodes.map(node=>{
+    const st=indexOfState(node.id,...args),{a,max}=best(q,st);
+    const count=states[st].valid.reduce((sum,i)=>sum+n[st*8+i],0);
+    const k=best(optimal.q,st).a;
+    return {node,a,max,count,k};
+  });
+  const vals=heatRows.map(r=>r.max),lo=Math.min(...vals),hi=Math.max(...vals);
+  currentRange=[lo,hi,Math.max(1,...heatRows.map(r=>r.count))];
+  $('legend').hidden=!['heat','policy','visits'].some(isOn)&&!compare;
+  $('legend').innerHTML=batteries[args[0]]+' · '+(args[1]?'Parcel':'Empty')+' · '+rooms[args[2]]+
+    (isOn('heat')?'<br>'+f(lo,2)+' <span class="scale"></span> '+f(hi,2):'')+
+    (isOn('visits')?'<br>Halo · 0 to '+fmt(currentRange[2])+' visits':'')+
+    (compare?'<br>Pink outline · policies differ':'');
+}
+function overlays(){
+  const [lo,hi,mx]=currentRange;
+  for(const {node,a,max,count,k} of heatRows){
+    const [x,y]=xy(node);
+    if(isOn('visits'))glow(x,y,63,'#49dfff'+Math.round(245*Math.log1p(count)/Math.log1p(mx)).toString(16).padStart(2,'0'),.58);
+    if(isOn('heat')){
+      const t=(max-lo)/(hi-lo||1);
+      oval(x,y,46,23,'hsla('+t*155+',80%,55%,.8)','#fff9');
+    }
+    if(compare&&k!==a)oval(x,y,49,25,null,'#ff75c6',4);
+    if(isOn('policy')){
+      if(a<4)local(x,y,()=>{
+        g.rotate(Math.atan2(a===0||a===3?-1:1,a<2?2:-2));
+        g.shadowColor='#0af';g.shadowBlur=8;
+        for(const [c,w] of [['#0e2949',9],['#e1ffff',4]])path([[-15,0],[16,0],[6,-9],[16,0],[6,9]],null,c,w);
+      });else tag(['Pick','Drop','Charge','Wait'][a-4],x,y,'#a5fff2',13);
+    }
+    if(isOn('labels')){
+      rect(x-13,y+12,26,17,'#21182bb8',4);label(node.name,x,y+21,'#fffeefdf',13);
+    }
+  }
+}
+function hit(e){
+  const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*1080/r.width-540,y=(e.clientY-r.top)*700/r.height-145;
+  const a=Math.round((y/47+x/94)/2),b=Math.round((y/47-x/94)/2);
+  return a>=0&&a<=4&&b>=0&&b<=4?'ABCDE'[a]+(b+1):'';
+}
+canvas.onmousemove=e=>{
+  const id=hit(e),r=heatRows[ids[id]];
+  canvas.title=id==='C3'?'Atrium (void, not traversable)':r?id+' · '+actions[r.a]+' · max Q = '+f(r.max,5)+' · '+fmt(r.count)+' visits'+(compare?' · Optimal '+actions[r.k]:''):'';
+  canvas.style.cursor=r?'pointer':'default';
+};
+canvas.onclick=e=>{const id=ids[hit(e)];if(id!=null){press('follow',false);$('node').value=id;inspect();$('inspector').scrollIntoView({block:'nearest'});}};
+canvas.insertAdjacentHTML('afterend','<div id="legend" hidden></div>');
+for(const id of ['heat','policy','visits','labels'])$(id).onclick=()=>{press(id,!isOn(id));inspect();};
+function plot(){
+  const c=$('curves');if(!c||!c.clientWidth)return;
+  const W=c.clientWidth,H=308,L=50,R=W-51,w=R-L;
+  c.width=W*2;c.height=H*2;
+  const ctx=c.getContext('2d'),style=getComputedStyle(document.body),color=k=>style.getPropertyValue('--'+k).trim();
+  ctx.scale(2,2);ctx.font='11px system-ui';ctx.textBaseline='middle';
+  const X=e=>L+(e-1)*w/(C.episodes-1);
+  function line(pts,c,lw=1,dash=[]){
+    ctx.beginPath();ctx.strokeStyle=c;ctx.lineWidth=lw;ctx.setLineDash(dash);
+    for(const [x,y] of pts)ctx.lineTo(x,y);ctx.stroke();ctx.setLineDash([]);
+  }
+  function txt(v,x,y,c='dim',align='center'){ctx.textAlign=align;ctx.fillStyle=color(c);ctx.fillText(v,x,y);}
+  const end=C.episodes;
+  for(let k=0;k<2;k++){
+    const top=29+k*143,base=top+102,accent=color(k?'violet':'accent');
+    const Y=v=>base-102*(k?v:(v+80)/80);
+    txt(k?'Delivery success':'Total reward',L,top-15,'text','left');
+    for(let i=0;i<=4;i++){
+      const y=base-i*25.5;
+      line([[L,y],[R,y]],color('line'));
+      txt(k?i*25+'%':(i-4)*20,L-9,y,'dim','right');
+      if(i%2===0)txt(f(i/4,1),R+9,y,'gold','left');
+    }
+    const pts=[];
+    for(let x=0;x<=w;x++){
+      const e=1+Math.round((end-1)*x/w);
+      pts.push([L+x,Y(mean(k,e))]);
+    }
+    const fade=ctx.createLinearGradient(0,top,0,base);fade.addColorStop(0,accent+'49');fade.addColorStop(1,accent+'03');
+    ctx.save();ctx.beginPath();ctx.rect(L,top,w,102);ctx.clip();
+    line(pts,accent,2);ctx.lineTo(R,base);ctx.lineTo(L,base);ctx.fillStyle=fade;ctx.fill();ctx.restore();
+    const ref=Y(k?.79:-10.4);
+    line([[L,ref],[R,ref]],color('dim'),1.3,[3,4]);
+    line([[L,base-102*epsilon(1)],[X(Math.min(C.anneal,end)),base-102*epsilon(Math.min(C.anneal,end))],[R,base-102*epsilon(end)]],color('gold'),1.4,[6,5]);
+    for(const e of C.checkpoints)if(e<=end)line([[X(e),base],[X(e),base+6]],color('dim'));
+    for(const e of [ep,hoverAt])if(e){
+      line([[X(e),top],[X(e),base]],color('text'),1.3,e===ep?[]:[3,2]);
+      ctx.beginPath();ctx.arc(X(e),Y(mean(k,e)),4,0,Math.PI*2);ctx.fillStyle=accent;ctx.fill();
+    }
+  }
+  for(let i=0;i<=4;i++)txt(fmt(end*i/4),L+i*w/4,296);
+  if(w>460)txt('ε reaches '+C.epsilonEnd+' at episode '+fmt(C.anneal),X(C.anneal),14,'gold');
+}
+function stats(){
+  if(!$('stats')||!data||!sums)return;
+  const span='Over the last '+fmt(Math.min(ep,C.window))+' training episodes';
+  $('stats').innerHTML=[['Episode',fmt(ep),'Completed training episodes'],['Epsilon',f(epsilon(ep),4),'Linear exploration schedule'],['Success',pct(mean(1,ep)),span],['Mean reward',f(mean(0,ep),2),span],['Mean steps',f(mean(2,ep),2),span],['Pairs visited',fmt(data.history[3][ep])+' / '+pairs,'Count of legal pairs with N greater than zero']].map(([k,v,t])=>'<div title="'+t+'"><small>'+k+'</small><b>'+v+'</b></div>').join('');
+  plot();
+}
+function replayUI(){
+  sums=data.history.slice(0,3).map(h=>{const sum=h.slice();for(let i=1;i<h.length;i++)sum[i]+=sum[i-1];return sum;});
+  $('modeControls').innerHTML='<div class="controls"><label>Checkpoint <select id="checkpoint">'+Object.keys(data.snapshots).map(e=>'<option value="'+e+'">'+fmt(+e)+'</option>').join('')+'</select></label><label title="Fast-forward training">Fast-forward <input type="range" min="1" max="'+C.episodes+'" id="scrub"></label><button id="watch">'+icon('play')+' Watch one episode here</button></div>';
+  $('analytics').innerHTML='<section class="panel section" id="trainingCharts"><div class="heading"><h2 class="inline">'+icon('chart')+' Training curves</h2><small>'+fmt(C.window)+'-episode moving average　 <span class="gold">┄ ε</span>　┄ Report −10.4 / 79%</small></div><div class="stats" id="stats"></div><div id="charts"><canvas id="curves" aria-label="Reward and success rate by episode"></canvas><div id="hover" class="panel" hidden></div></div></section><div class="split section">'+report()+inspector()+'</div>';
+  $('scrub').value=ep;$('checkpoint').value=ep;
+  function seek(v){
+    ep=+v;trial=0;$('scrub').value=ep;
+    $('checkpoint').value=Object.keys(data.snapshots).filter(x=>+x<=ep).pop();
+    reset();
+  }
+  $('scrub').oninput=e=>seek(e.target.value);$('checkpoint').onchange=e=>seek(e.target.value);
+  $('watch').onclick=()=>{reset();run();};
+  $('curves').onpointermove=e=>{
+    const W=$('curves').clientWidth;
+    hoverAt=Math.round(clamp((e.offsetX-50)/(W-101))*(C.episodes-1))+1;
+    const h=$('hover');h.hidden=false;h.style.left=Math.max(0,Math.min(W-185,e.offsetX+23))+'px';
+    h.innerHTML='Episode '+fmt(hoverAt)+'<br>Reward '+f(mean(0,hoverAt),5)+'<br>Success '+f(100*mean(1,hoverAt),4)+'%<br>ε '+f(epsilon(hoverAt),7);
+    plot();
+  };
+  $('curves').onpointerleave=()=>{hoverAt=0;$('hover').hidden=true;plot();};
+  $('curves').onclick=()=>{if(hoverAt)seek(hoverAt);};
+}
+function setup(){
+  if(demo())demoUI();else replayUI();
+  updateSlice=inspect;overlay=overlays;refreshStats=stats;
+  $('slice').onchange=()=>{press('follow',false);inspect();};
+  $('follow').onclick=()=>{press('follow',!isOn('follow'));inspect();};
+  trial=0;reset();
+}
+window.addEventListener('resize',plot);
 requestAnimationFrame(frame);
 load();
 </script>
