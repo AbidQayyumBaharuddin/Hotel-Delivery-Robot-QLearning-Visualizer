@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Indoor Delivery Robot: Q-Learning Visualizer</title>
+<link rel="icon" href="data:,">
+</head>
+<body>
+<script id="engine">
+"use strict";
+// Single source of truth for the hotel, training and evaluation.
+const CONFIG = {
+  gamma: .9, epsilonStart: 1, epsilonEnd: .05, anneal: 50000,
+  alphaMin: .02, exponent: .6, episodes: 100000, maxSteps: 200,
+  success: .8, drain: .25, stepCost: -1, waitExtra: -1, depletion: -20,
+  DELIVERY_REWARD: 9, window: 2000, tests: 20000, tolerance: 1e-10,
+  checkpoints: [1,100,1000,5000,10000,25000,50000,75000,100000],
+  exampleAlpha: .5, arrival: 9
+};
+const C = CONFIG;
+function mulberry32(seed) {
+  return () => {
+    let t = seed = (seed + 0x6D2B79F5) | 0;
+    t = Math.imul(t ^ t >>> 15, t | 1);
+    t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+// Environment. Only actual nodes receive an index. N/E/S/W use action IDs 0–3.
+const nodes = [], edges = [], ids = {}, actions = ['Move North','Move East','Move South','Move West','Pick up','Drop off','Charge','Wait'];
+const batteries = ['High','Medium','Low','Empty'], rooms = ['R204','R209'];
+for (let y=0;y<5;y++) for (let x=0;x<5;x++) {
+  if (x===2 && y===2) continue;
+  const name='ABCDE'[x]+(y+1), id=nodes.length;
+  ids[name]=id;
+  nodes.push({id,x,y,name,to:[]});
+}
+for (const n of nodes) for (const m of nodes) {
+  const a=m.x===n.x && m.y===n.y+1 ? 2 :
+    m.y===n.y && n.y%2 && m.x===n.x+1 ? 1 : -1;
+  if (a<0) continue;
+  n.to[a]=m.id;
+  m.to[(a+2)%4]=n.id;
+  edges.push([n,m]);
+}
+const indexOfState=(n,b,h,d)=>((n*3+b)*2+h)*2+d;
+const states=Array.from({length:nodes.length*12},(_,s)=>{
+  const node=nodes[Math.floor(s/12)], b=Math.floor(s/4)%3, h=(s>>1)&1, d=s&1;
+  const valid=actions.map((_,a)=>a).filter(a=>a<4 ? node.to[a]!=null :
+    a===4 ? !h && node.name==='B3' : a===5 ? h && node.name===['D1','E5'][d] : a===6 ? node.name==='A5' : true);
+  return {s,node,b,h,d,valid};
+});
+const pairs=states.reduce((sum,s)=>sum+s.valid.length,0);
+const start=d=>indexOfState(ids.A5,0,0,d);
+function transition(s,a,moveDraw=0,batteryDraw=1,p=C.drain,t=1) {
+  const {node,b,h,d,valid}=states[s];
+  if (!valid.includes(a)) throw Error('Invalid action');
+  const moved=a<4 && moveDraw<C.success, drain=moved && batteryDraw<p;
+  const n=nodes[moved?node.to[a]:node.id], level=a===6?0:b+Number(drain);
+  const held=a===4?1:a===5?0:h, empty=level===3, delivered=a===5;
+  const end=delivered?'Delivered':empty?'Battery empty':t>=C.maxSteps?'Timeout':'';
+  const r=C.stepCost+(a===7?C.waitExtra:0)+(empty?C.depletion:0)+(delivered?C.DELIVERY_REWARD:0);
+  return {next:end?-1:indexOfState(n.id,level,held,d),node:n,b:level,h:held,d,moved,drain,end,r};
+}
+</script>
+</body>
+</html>

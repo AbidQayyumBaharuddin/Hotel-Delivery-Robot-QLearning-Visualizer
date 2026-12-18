@@ -8,3 +8,4 @@ and [Semantic Versioning](https://semver.org/).
 ### Added
 
 - Initialized the project with common editor settings and exclusions for local files.
+- Encode the 24 pads and 26 corridors, action constraints, battery transitions and terminal rewards so every view can share one model.
