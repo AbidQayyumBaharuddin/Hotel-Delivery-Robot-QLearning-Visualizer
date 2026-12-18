@@ -20,3 +20,4 @@ and [Semantic Versioning](https://semver.org/).
 - Animate nine fixed-alpha backups with exact intermediate values and show how arrival affects decisions one episode at a time.
 - Preserve partial motion on pause, extend the safety stop through the traffic draw, and keep the current episode and active phase visible at smaller widths.
 - Generate six offline screenshots and a looping route animation from the live simulation with Playwright and FFmpeg.
+- Advance the training cursor at the selected speed, skip rendering in Turbo and maintain a repeatable offline UI test across desktop and tablet sizes.

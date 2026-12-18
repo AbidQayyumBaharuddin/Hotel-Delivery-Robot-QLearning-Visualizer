@@ -1,1148 +1,3551 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Indoor Delivery Robot: Q-Learning Visualizer</title>
-<link rel="icon" href="data:,">
-<style>
-:root{color-scheme:dark;--back:#090f1c;--panel:#121c2e;--well:#0d1626;--line:#27364d;--text:#eef4ff;--dim:#a1b1ca;--accent:#55e3ca;--tint:#133438;--blue:#82b5ff;--violet:#b59cff;--bad:#ff8793;--gold:#ffca76;--row:#1a283d}
-body.light{color-scheme:light;--back:#eef3f9;--panel:#fff;--well:#f6f9fc;--line:#d6e0eb;--text:#142339;--dim:#506581;--accent:#006e62;--tint:#d8f6f0;--blue:#1c57ac;--violet:#6840a8;--bad:#b5213c;--gold:#935300;--row:#e9f0f8}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-body{margin:0;background:var(--back);color:var(--text);font:14px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
-main{max-width:1600px;margin:auto;padding:0 clamp(14px,2.25vw,42px) 40px}
-header,nav,.row,.heading,.bar,.tabs,.hud,.caption,.tools,.controls,.inline,.state,.actions{display:flex;align-items:center;gap:10px}
-header,nav,.heading,.controls{justify-content:space-between}
-header{padding:19px 0 15px}
-h1,h2,h3,p{margin:0}h1{font-size:clamp(17px,1.6vw,26px);letter-spacing:-.75px;font-weight:710}
-h2{font-size:17px;letter-spacing:-.35px}h3{font-size:14px}
-small,.muted,header p{color:var(--dim);font-size:12px}header p{margin-top:1px;letter-spacing:.25px}
-svg{width:17px;height:17px;vertical-align:middle;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.logo{background:#54e2c7;color:#0a2630;width:44px;height:44px;border-radius:13px;display:grid;place-items:center}.logo svg{width:30px;height:30px}
-button,select,input,summary{font:inherit;color:inherit}
-button,select,input[type=number]{border:1px solid var(--line);border-radius:8px;background:var(--row);font-size:13px;font-weight:590;padding:0 11px;height:35px;cursor:pointer}
-button,.inline{display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
-button:hover,select:hover{border-color:var(--accent);color:var(--accent)}
-button:disabled{opacity:.55;cursor:wait}
-button[aria-pressed=true],.active{color:var(--accent);background:var(--tint);border-color:var(--accent)}
-:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-input{accent-color:var(--accent)}input[type=number]{width:90px;cursor:text}input[type=range]{min-width:50px;cursor:pointer}
-label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--dim);white-space:nowrap}label input,label select{color:var(--text)}
-.icon{width:36px;padding:0}
-.primary,.primary:hover{background:#54e2c7;color:#09272d;border-color:#54e2c7;font-weight:740;min-width:90px}.primary:hover{background:#8fffe9}
-nav{border-bottom:1px solid var(--line);margin-bottom:16px;flex-wrap:wrap}.tabs{gap:19px}
-.tabs button{height:53px;font-size:14px;padding:0 3px;background:none;border:0;border-radius:0;border-bottom:3px solid transparent;color:var(--dim)}
-.tabs button[aria-pressed=true]{color:var(--accent);border-color:currentColor}
-.tools{gap:8px;flex-wrap:wrap}.tools select{background:var(--well)}
-.panel{border-radius:15px;background:var(--panel);border:1px solid var(--line);overflow:hidden}
-.layout{display:grid;grid-template-columns:minmax(0,1.57fr) minmax(420px,1fr);gap:16px;align-items:stretch}
-.hud{justify-content:space-around;gap:4px;padding:12px 6px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.hud>div{display:grid;gap:2px;justify-items:start}.hud b{font-size:14px;display:flex;align-items:center;gap:5px}
-.overline,.hud small,.stats small,th{font-size:10.5px;letter-spacing:1.1px;color:var(--dim);font-weight:680;text-transform:uppercase}
-.mint,.heading svg,.caption svg,.positive{color:var(--accent)}.negative{color:var(--bad)}.purple{color:var(--violet)}.gold{color:var(--gold)}
-.stage{position:relative;background:radial-gradient(ellipse at 56% 90%,#66445988,transparent 73%),linear-gradient(165deg,#111d33,#1b2c47 55%,#352438);isolation:isolate;flex:1;display:flex;align-items:center}
-.stage:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.16;background-image:radial-gradient(#8194af 1px,transparent 1px);background-size:22px 22px;mask-image:linear-gradient(black,transparent)}
-#world{display:block;width:100%;filter:drop-shadow(0 15px 14px #03091daf)}
-.level,.compass{position:absolute;top:16px;color:#c6d6ef;pointer-events:none}
-.level{left:16px;letter-spacing:1.6px;font-size:11px;font-weight:730;background:#0c1426ad;border:1px solid #ffffff30;padding:7px 10px;border-radius:7px}
-.compass{right:22px;font:bold 12px system-ui}.compass svg{width:36px;height:36px;transform:rotate(63deg)}
-.stageTools{position:absolute;bottom:12px;left:14px;right:14px;display:flex;gap:6px;justify-content:space-between;align-items:end}
-.stageTools button{background:#101a2ade;color:#c5d4ed;border-color:#475069;font-size:12px;height:31px;padding:0 9px;backdrop-filter:blur(7px)}
-.stageTools button[aria-pressed=true]{color:#77f7de;border-color:#54e2c7}
-.stageTools svg{width:15px}
-.caption{border-block:1px solid var(--line);padding:9px 16px;min-height:57px;font-size:13px;background:var(--well)}
-.caption svg{height:21px;width:21px}
-.sim,.trace{display:flex;flex-direction:column}
-.controls{padding:13px 16px;flex-wrap:wrap;gap:10px}
-.controls label{flex:1}.controls select{font-size:12px}
-#scrub{flex:1;width:100%}.progress{padding:16px;text-align:center}progress{display:block;width:100%;accent-color:var(--accent)}
-.heading{padding:14px 17px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.badge,.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;border-radius:6px;padding:4px 8px;background:var(--row)}
-.badge{color:var(--accent);background:var(--tint)}
-#phases{padding:8px 12px;flex:1;display:flex;flex-direction:column;gap:3px}
-.phase{border:1px solid transparent;border-radius:9px;padding:6px 9px;flex:auto;display:flex;flex-direction:column;justify-content:center}
-.phase.live{background:var(--tint);border-color:color-mix(in srgb,var(--accent) 52%,transparent)}
-.phaseTop{display:flex;align-items:center;gap:9px;line-height:21px;font-size:13px;font-weight:635}
-.phaseTop>span:last-child{margin-left:auto;font-size:12px;font-weight:500;color:var(--dim);white-space:nowrap}
-.num{display:grid;place-items:center;color:var(--dim);border-radius:6px;width:22px;height:22px;background:var(--row);font:600 12px monospace}
-.live .num{background:var(--accent);color:var(--panel)}.live .phaseTop,.done .num{color:var(--accent)}
-.state{flex-wrap:wrap;gap:5px;margin:7px 0 1px 30px}.state .chip{background:var(--well)}
-.qrow{display:grid;grid-template-columns:1.1fr 1.6fr 64px 53px;gap:10px;align-items:center;font:12px/1.6 ui-monospace,monospace;text-align:right}
-.qrow>span:first-child{text-align:left;font:12px system-ui;white-space:nowrap}
-.qhead,.invalid{color:var(--dim)}.invalid{opacity:.58}.invalid span:first-child{text-decoration:line-through}
-.track{height:7px;border-radius:5px;overflow:hidden;background:var(--line)}.track i{display:block;height:100%;background:var(--blue);border-radius:5px}
-.best{color:var(--accent)}.best i{background:var(--accent)}.qhead{margin:5px 0;font-size:11px}
-@keyframes flash{from{width:var(--old);filter:brightness(2)}}
-.flash i{animation:flash .57s ease-out}
-.explain{font-size:12px;margin:6px 0 1px 31px;line-height:1.6}
-.coin{margin:7px 0;position:relative;height:6px;background:var(--blue);border-radius:4px}.coin div{background:var(--gold);height:100%;border-radius:4px}.coin i{position:absolute;top:-4px;background:var(--text);width:3px;height:14px}
-.math{font:12px/1.6 ui-monospace,monospace}
-@keyframes appear{from{opacity:0;transform:translateY(4px)}}
-.math div{animation:appear .2s both;animation-delay:calc(var(--i)*.11s)}
-details{border-top:1px solid var(--line)}summary{cursor:pointer;padding:12px 16px;color:var(--dim);font-size:13px;font-weight:600}
-summary:hover{color:var(--text)}.scroll{overflow:auto;max-height:240px}
-table{width:100%;border-collapse:collapse;font-size:13px;text-align:right}td,th{padding:9px;border-bottom:1px solid var(--line);white-space:nowrap}
-th:first-child,td:first-child{text-align:left}
-.section{margin-top:16px}.padded{padding:18px}
-#summary{position:absolute;top:44%;left:50%;transform:translate(-50%,-50%);width:min(410px,88%);box-shadow:0 20px 60px #030714bb;text-align:center}
-#summary p{margin:12px 0}.route{max-height:88px;overflow:auto;font:12px/1.7 monospace;color:var(--dim);margin-bottom:14px}
-dialog{padding:22px;max-width:min(90vw,480px);color:var(--text)}dialog::backdrop{background:#020819aa}
-dt{color:var(--accent);font-weight:600;margin-top:9px}dd{margin:0}
-@media(max-width:1150px){.layout{grid-template-columns:minmax(0,1.4fr) minmax(385px,1fr)}.tabs{gap:10px}.tabs button{font-size:13px}.tools{gap:5px}.controls{padding:10px}.stageTools{bottom:9px}.stageTools button{padding:0 6px}.phase{padding:4px 6px}.qrow{gap:6px;grid-template-columns:104px 1fr 52px 40px}}
-@media(max-width:1000px){nav{padding-bottom:10px}.layout{grid-template-columns:1fr}.sim,.trace{min-width:0}.qrow{line-height:2}header{flex-wrap:wrap}.stageTools{bottom:7px}}
-@media(max-width:640px){main{padding:0 9px 24px}.logo{width:35px;height:35px}.tabs{gap:6px}.tabs button{font-size:11px}.tabs svg,.tools button:not(.primary) svg,.compass{display:none}.tools button,.tools select{padding:0 7px;font-size:12px}.primary{min-width:70px}.level{font-size:8px;top:5px;left:5px;padding:4px}.hud small{font-size:8px;letter-spacing:0}.hud b{font-size:11px}.hud svg{display:none}.stageTools{left:5px;right:5px}.stageTools button{font-size:10px;height:25px;padding:0 5px}.stageTools svg{display:none}.stage{padding-bottom:25px}.state{margin-left:0}.phaseTop{font-size:12px}.phaseTop>span:last-child{font-size:10px}.controls label{flex:auto}.math{font-size:11px}.row{flex-wrap:wrap}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.stats{display:grid;grid-template-columns:repeat(6,1fr);padding:14px 0;border-bottom:1px solid var(--line)}
-.stats div{padding:0 18px;border-right:1px solid var(--line)}
-.stats b{display:block;font-size:19px;font-weight:650;letter-spacing:-.45px;margin-top:4px}
-#charts{position:relative;padding:0 12px 10px}
-#curves{width:100%;height:308px;display:block;cursor:crosshair}
-#hover{pointer-events:none;position:absolute;top:46px;padding:10px;font-size:12px;box-shadow:0 6px 15px #0004}
-.split{display:grid;grid-template-columns:1.15fr 1fr;gap:16px}
-.split>section{min-width:0}.split .qrow{line-height:2}
-#slice{flex-wrap:wrap;gap:7px;margin-bottom:12px}
-#slice select{padding:0 6px}
-#legend{position:absolute;right:15px;bottom:57px;font-size:11px;background:#0b1223df;border-radius:7px;padding:6px;color:white}
-.scale{display:inline-block;width:74px;height:8px;border-radius:3px;background:linear-gradient(90deg,#e86269,#efd85b,#39dda0)}
-#guide{overflow-y:auto}.scroll::-webkit-scrollbar,#phases::-webkit-scrollbar{width:6px;height:6px}
-.scroll::-webkit-scrollbar-thumb,#phases::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px}
-@media(min-width:1001px){.trace{contain:size;min-height:665px}.sim{min-height:675px}#phases{overflow:auto;min-height:0}.trace:has(details[open]){contain:none}.trace:has(details[open]) #phases{min-height:630px}}
-@media(max-width:1100px){.split{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr);row-gap:12px}}
-@media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}.stats b{font-size:15px}.stats small{font-size:9px}}
-#example{max-width:960px;margin:3vh auto}
-#example .padded{padding:clamp(15px,3vw,36px)}
-.journey{display:flex;align-items:center;justify-content:space-around;gap:6px;margin:24px 0}
-.journey b{display:grid;place-content:center;text-align:center;background:var(--row);border:1px solid var(--line);border-radius:12px;flex:1;min-height:82px;font-size:18px}
-.journey b.lit{background:var(--tint);border-color:var(--accent);color:var(--accent)}
-#example td{font-size:15px;padding:13px}#example .math{min-height:58px;display:flex;align-items:center;color:var(--accent);font-size:14px}
-@keyframes roll{from{transform:rotate(-160deg)}to{transform:rotate(0)}}
-.die{display:inline-block;animation:roll .35s;font-size:18px}
-@media(min-width:1001px){#phases:has(.phase:nth-child(7).live) .phase{padding-block:3px}#phases:has(.phase:nth-child(7).live) .qrow{line-height:1.43}}
-@media(min-width:1001px) and (max-width:1170px){#phases:has(.phase:nth-child(7).live) .state{display:none}#phases .math{font-size:11px}}
-@media(max-width:470px){#example th{font-size:9px;letter-spacing:0;padding:4px}#example td{padding:6px}#example .padded{padding:10px}.phaseTop{gap:5px}.phaseTop>span:last-child{white-space:normal;text-align:right}.qrow{grid-template-columns:100px 1fr 46px 49px}.hud{padding-inline:4px}.tabs{flex-wrap:wrap}}
-</style>
-</head>
-<body>
-<script id="engine">
-"use strict";
-// Single source of truth for the hotel, training and evaluation.
-const CONFIG = {
-  gamma: .9, epsilonStart: 1, epsilonEnd: .05, anneal: 50000,
-  alphaMin: .02, exponent: .6, episodes: 100000, maxSteps: 200,
-  success: .8, drain: .25, stepCost: -1, waitExtra: -1, depletion: -20,
-  DELIVERY_REWARD: 9, window: 2000, tests: 20000, tolerance: 1e-10,
-  checkpoints: [1,100,1000,5000,10000,25000,50000,75000,100000],
-  exampleAlpha: .5, arrival: 9
-};
-const C = CONFIG;
-function mulberry32(seed) {
-  return () => {
-    let t = seed = (seed + 0x6D2B79F5) | 0;
-    t = Math.imul(t ^ t >>> 15, t | 1);
-    t ^= t + Math.imul(t ^ t >>> 7, t | 61);
-    return ((t ^ t >>> 14) >>> 0) / 4294967296;
-  };
-}
-
-// Environment. Only actual nodes receive an index. N/E/S/W use action IDs 0–3.
-const nodes = [], edges = [], ids = {}, actions = ['Move North','Move East','Move South','Move West','Pick up','Drop off','Charge','Wait'];
-const batteries = ['High','Medium','Low','Empty'], rooms = ['R204','R209'];
-for (let y=0;y<5;y++) for (let x=0;x<5;x++) {
-  if (x===2 && y===2) continue;
-  const name='ABCDE'[x]+(y+1), id=nodes.length;
-  ids[name]=id;
-  nodes.push({id,x,y,name,to:[]});
-}
-for (const n of nodes) for (const m of nodes) {
-  const a=m.x===n.x && m.y===n.y+1 ? 2 :
-    m.y===n.y && n.y%2 && m.x===n.x+1 ? 1 : -1;
-  if (a<0) continue;
-  n.to[a]=m.id;
-  m.to[(a+2)%4]=n.id;
-  edges.push([n,m]);
-}
-const indexOfState=(n,b,h,d)=>((n*3+b)*2+h)*2+d;
-const states=Array.from({length:nodes.length*12},(_,s)=>{
-  const node=nodes[Math.floor(s/12)], b=Math.floor(s/4)%3, h=(s>>1)&1, d=s&1;
-  const valid=actions.map((_,a)=>a).filter(a=>a<4 ? node.to[a]!=null :
-    a===4 ? !h && node.name==='B3' : a===5 ? h && node.name===['D1','E5'][d] : a===6 ? node.name==='A5' : true);
-  return {s,node,b,h,d,valid};
-});
-const pairs=states.reduce((sum,s)=>sum+s.valid.length,0);
-const start=d=>indexOfState(ids.A5,0,0,d);
-function transition(s,a,moveDraw=0,batteryDraw=1,p=C.drain,t=1) {
-  const {node,b,h,d,valid}=states[s];
-  if (!valid.includes(a)) throw Error('Invalid action');
-  const moved=a<4 && moveDraw<C.success, drain=moved && batteryDraw<p;
-  const n=nodes[moved?node.to[a]:node.id], level=a===6?0:b+Number(drain);
-  const held=a===4?1:a===5?0:h, empty=level===3, delivered=a===5;
-  const end=delivered?'Delivered':empty?'Battery empty':t>=C.maxSteps?'Timeout':'';
-  const r=C.stepCost+(a===7?C.waitExtra:0)+(empty?C.depletion:0)+(delivered?C.DELIVERY_REWARD:0);
-  return {next:end?-1:indexOfState(n.id,level,held,d),node:n,b:level,h:held,d,moved,drain,end,r};
-}
-
-// Q-learning. Training and interactive playback share selection and update rules.
-const epsilon=e=>Math.max(C.epsilonEnd,C.epsilonStart-(C.epsilonStart-C.epsilonEnd)*(e-1)/Math.max(1,C.anneal-1));
-const alpha=n=>Math.max(C.alphaMin,1/n**C.exponent);
-function best(q,s,u=0) {
-  let max=-Infinity, k=0;
-  const valid=states[s].valid;
-  for (const a of valid) {
-    const v=q[s*8+a];
-    if(v>max){max=v;k=1;} else if(v===max)k++;
-  }
-  let i=Math.floor(k*u);
-  for(const a of valid) if(q[s*8+a]===max && i--===0)return {a,max,k};
-}
-function decide(q,s,eps,rand) {
-  const greedy=best(q,s,rand()), u=rand(), explore=u<eps, valid=states[s].valid;
-  const a=explore?valid[Math.floor(rand()*valid.length)]:greedy.a;
-  return {a,u,explore,greedy};
-}
-function update(q,n,s,a,out,write=true) {
-  const j=s*8+a, count=n[j]+1, rate=alpha(count), old=q[j];
-  const future=out.end?0:best(q,out.next).max;
-  const target=out.r+C.gamma*future, error=target-old, value=old+rate*error;
-  if(write){q[j]=value;n[j]=count;}
-  return {j,count,rate,old,future,target,error,value};
-}
-function train(seed,progress=()=>{}) {
-  const rand=mulberry32(seed), q=new Float64Array(states.length*8), n=new Uint32Array(q.length);
-  const history=Array.from({length:4},()=>new Float64Array(C.episodes+1)), snapshots={};
-  // Compact update journal makes any episode addressable without retraining.
-  const journal=[], offsets=new Uint32Array(C.episodes+1);
-  let visited=0,at=0;
-  for(let e=1;e<=C.episodes;e++){
-    let s=start(+(rand()<.5)), total=0;
-    for(let t=1;t<=C.maxSteps;t++){
-      const {a}=decide(q,s,epsilon(e),rand);
-      const m=a<4?rand():1, b=m<C.success?rand():1;
-      const out=transition(s,a,m,b,C.drain,t);
-      if(!n[s*8+a])visited++;
-      const change=update(q,n,s,a,out);
-      if(!(at%65536))journal.push([new Uint16Array(65536),new Float64Array(65536)]);
-      const [idx,val]=journal[at>>>16];
-      idx[at&65535]=change.j;val[at&65535]=change.value;at++;
-      total+=out.r;
-      if(out.end){
-        history[0][e]=total;history[1][e]=+(a===5);history[2][e]=t;history[3][e]=visited;break;
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Indoor Delivery Robot: Q-Learning Visualizer</title>
+    <link rel="icon" href="data:," />
+    <style>
+      :root {
+        color-scheme: dark;
+        --back: #090f1c;
+        --panel: #121c2e;
+        --well: #0d1626;
+        --line: #27364d;
+        --text: #eef4ff;
+        --dim: #a1b1ca;
+        --accent: #55e3ca;
+        --tint: #133438;
+        --blue: #82b5ff;
+        --violet: #b59cff;
+        --bad: #ff8793;
+        --gold: #ffca76;
+        --row: #1a283d;
       }
-      s=out.next;
-    }
-    offsets[e]=at;
-    if(C.checkpoints.includes(e)||e===C.episodes)snapshots[e]={q:q.slice(),n:n.slice()};
-    if(e%2000===0)progress(e);
-  }
-  return {history,snapshots,offsets,journal};
-}
-
-// Value iteration uses the full outcome distribution instead of samples.
-function solve(p=C.drain){
-  const q=new Float64Array(states.length*8), v=new Float64Array(states.length);
-  const rows=states.map(({s,valid})=>valid.map(a=>{
-    const outcomes=a<4?[[1-C.success,1,1],[C.success*(1-p),0,1],[C.success*p,0,0]]:[[1,1,1]];
-    return outcomes.map(([w,m,b])=>[w,transition(s,a,m,b,p)]);
-  }));
-  for(let iter=1;iter<=10000;iter++){
-    let delta=0;
-    for(const {s,valid} of states){
-      for(let i=0;i<valid.length;i++){
-        let sum=0;
-        for(const [w,o] of rows[s][i])sum+=w*(o.r+(o.end?0:C.gamma*v[o.next]));
-        q[s*8+valid[i]]=sum;
+      body.light {
+        color-scheme: light;
+        --back: #eef3f9;
+        --panel: #fff;
+        --well: #f6f9fc;
+        --line: #d6e0eb;
+        --text: #142339;
+        --dim: #506581;
+        --accent: #006e62;
+        --tint: #d8f6f0;
+        --blue: #1c57ac;
+        --violet: #6840a8;
+        --bad: #b5213c;
+        --gold: #935300;
+        --row: #e9f0f8;
       }
-      delta=Math.max(delta,Math.abs(v[s]-best(q,s).max));
-    }
-    for(const {s} of states)v[s]=best(q,s).max;
-    if(delta<C.tolerance)return {q,v,iter,delta};
-  }
-  throw Error('Value iteration did not converge');
-}
-// Common random numbers indexed by episode and step keep paired policies comparable.
-function evaluate(q,opt,seed,p,progress=()=>{}){
-  const result=[];
-  for(let d=0;d<2;d++) for(const policy of [q,opt]){
-    const rand=mulberry32(seed+12345+d);
-    let wins=0,returns=0,steps=0;
-    for(let i=0;i<C.tests;i++){
-      const draw=mulberry32(rand()*4294967296);
-      let s=start(d),discount=1;
-      for(let t=1;t<=C.maxSteps;t++){
-        const a=best(policy,s,draw()).a;
-        const out=transition(s,a,draw(),draw(),p,t);
-        returns+=discount*out.r;steps++;discount*=C.gamma;
-        if(out.end){wins+=+(a===5);break;}
-        s=out.next;
+      * {
+        box-sizing: border-box;
       }
-      if(i%1000===0)progress(result.length*C.tests+i);
-    }
-    result.push([wins/C.tests,returns/C.tests,steps/C.tests]);
-  }
-  return result;
-}
-function junction(){
-  const v=[0,0,0,C.arrival], rows=[v.slice(0,3)];
-  for(let episode=1;episode<=3;episode++){
-    for(let i=0;i<3;i++)v[i]+=C.exampleAlpha*(C.stepCost+C.gamma*v[i+1]-v[i]);
-    rows.push(v.slice(0,3));
-  }
-  return rows;
-}
-</script>
-<main>
-<header>
-<div class="row"><div class="logo" data-icon="robot"></div><div><h1>Indoor Delivery Robot: Q-Learning Visualizer</h1><p>Reinforcement learning in a simulated hotel</p></div></div>
-<div class="row"><label>Seed <input type="number" id="seed" min="0" max="4294967295" value="2123" title="Changing the seed trains a new reproducible policy"></label>
-<button id="help" title="Glossary and keyboard shortcuts" data-icon="help">Guide</button><button id="theme" class="icon" aria-label="Toggle light and dark theme" data-icon="sun"></button></div>
-</header>
-<nav>
-<div class="tabs"><button id="replay" data-icon="replay" aria-pressed="true">Learning Replay</button><button id="demo" data-icon="route" aria-pressed="false">Greedy Policy Demo</button><button id="td" data-icon="book" aria-pressed="false">TD Example</button></div>
-<div class="tools" id="tools"><button id="play" class="primary" data-icon="play" title="Space">Play</button><button id="step" data-icon="step" title="Right arrow">Step</button><button id="phase" data-icon="phase" title="Shift + right arrow">Phase Step</button><button id="reset" data-icon="reset" title="R">Reset</button>
-<select id="speed" aria-label="Playback speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="100">Turbo</option></select></div>
-</nav>
-<div id="training" class="panel progress"><div id="status">Training</div><progress id="progress"></progress></div>
-<div id="app" hidden>
-<div class="layout">
-<section class="panel sim">
-<div class="hud" id="hud"></div>
-<div class="stage">
-<canvas id="world" width="1620" height="1050" aria-label="Level 2 hotel with a delivery robot and a central atrium"></canvas>
-<div class="level inline" data-icon="layers">LEVEL 2</div><div class="compass inline" data-icon="arrow">N</div>
-<div class="stageTools"><div class="tools"><button id="heat" data-icon="heat" aria-pressed="false">Value heatmap</button><button id="policy" data-icon="route" aria-pressed="false">Policy arrows</button><button id="visits" data-icon="eye" aria-pressed="false">Visit glow</button></div><button id="labels" data-icon="tag" aria-pressed="false" title="Show node labels">Labels</button></div>
-<div id="summary" class="panel padded" hidden></div>
-</div>
-<div class="caption"><span data-icon="robot"></span><span id="narrate" aria-live="polite"></span></div>
-<div id="modeControls"></div>
-</section>
-<section class="panel trace">
-<div class="heading"><h2 class="inline" data-icon="pulse">Decision panel</h2><span id="counter" class="badge"></span></div>
-<div id="phases"></div>
-<details id="log"><summary>Step log <span id="logcount"></span></summary><div class="scroll"><table><thead><tr><th>t</th><th>State</th><th>Action</th><th>Choice</th><th>r</th><th>Next</th><th>TD error</th></tr></thead><tbody id="rows"></tbody></table></div></details>
-</section>
-</div>
-<div id="analytics"></div>
-</div>
-<div id="example" hidden></div>
-<dialog id="guide" class="panel"><h2>How to read a decision</h2>
-<dl><dt>ε · Exploration rate</dt><dd>The chance of trying a random legal action.</dd>
-<dt>Greedy action</dt><dd>The action with the highest estimated return. A star marks the winner of a random tie.</dd>
-<dt>α · Learning rate</dt><dd>How much of the new evidence changes an estimate.</dd>
-<dt>γ · Discount factor</dt><dd>How much a reward one step later is worth today.</dd>
-<dt>TD error</dt><dd>The target minus the previous estimate. Positive means better than expected.</dd>
-<dt>Off-policy learning</dt><dd>The robot can explore and still learn from the best estimated next action.</dd></dl>
-<p>Space plays or pauses. → advances an action. Shift + → advances a phase. R resets. Keys 1–5 select speed.</p><br>
-<form method="dialog"><button class="primary">Close</button></form></dialog>
-</main>
-
-<script>
-"use strict";
-// Renderer. World coordinates use a 2:1 dimetric projection. Cache the lit floor.
-const $=id=>document.getElementById(id), canvas=$('world'), bg=canvas.cloneNode();
-let g=bg.getContext('2d');
-const P=(x,y,z=0)=>[540+(x-y)*94,145+(x+y)*47-z];
-const xy=n=>P(n.x,n.y);
-const colors=['#ffc65b','#c599ff'], rings=['#4cffa4','#ffc34c','#ff515f','#596875'];
-function ink(fill,stroke,w=1){
-  if(fill){g.fillStyle=fill;g.fill();}
-  if(stroke){g.lineWidth=w;g.strokeStyle=stroke;g.stroke();}
-}
-function path(points,fill,stroke,w){
-  g.beginPath();for(const [x,y] of points)g.lineTo(x,y);
-  if(fill)g.closePath();ink(fill,stroke,w);
-}
-function rect(x,y,w,h,c,r=0,line,lw){
-  g.beginPath();g.roundRect(x,y,w,h,r);ink(c,line,lw);
-}
-function oval(x,y,w,h,c,line,lw){
-  g.beginPath();g.ellipse(x,y,w,h,0,0,Math.PI*2);ink(c,line,lw);
-}
-function grad(x,y,X,Y,...cs){
-  const a=g.createLinearGradient(x,y,X,Y);
-  cs.forEach((c,i)=>a.addColorStop(i/(cs.length-1),c));return a;
-}
-function glow(x,y,r,c,aspect=1){
-  g.save();g.translate(x,y);g.scale(1,aspect);
-  const a=g.createRadialGradient(0,0,0,0,0,r);
-  a.addColorStop(0,c);a.addColorStop(1,c.slice(0,7)+'00');
-  oval(0,0,r,r,a);g.restore();
-}
-function label(str,x,y,c,size=14,weight=700){
-  g.font=weight+' '+size+'px system-ui,sans-serif';g.textBaseline='middle';g.textAlign='center';g.fillStyle=c;g.fillText(str,x,y);
-}
-function tag(str,x,y,c='#e7f6ff',size=16){
-  const w=str.length*size*.63+19;
-  g.save();g.shadowColor='#07092199';g.shadowBlur=9;g.shadowOffsetY=4;
-  rect(x-w/2,y-14,w,28,'#121928f7',8,c,1.4);g.restore();
-  label(str,x,y+1,c,size);
-}
-function tile(x,y,w,h,fill,z=0,line,lw){
-  path([P(x,y,z),P(x+w,y,z),P(x+w,y+h,z),P(x,y+h,z)],fill,line,lw);
-}
-function box(x,y,w,h,z,H,top,left,right){
-  const a=x+w,b=y+h,Z=z+H;
-  path([P(x,b,z),P(a,b,z),P(a,b,Z),P(x,b,Z)],left);
-  path([P(a,y,z),P(a,b,z),P(a,b,Z),P(a,y,Z)],right);
-  tile(x,y,w,h,top,Z);
-}
-function local(x,y,fn,skew=0){
-  g.save();g.transform(1,skew,0,1,x,y);fn();g.restore();
-}
-function plant(x,y,scale=1){
-  local(...P(x,y),()=>{
-    g.scale(scale,scale);glow(0,0,30,'#301224b0',.45);
-    const pot=grad(-13,0,13,0,'#6e4c43','#ffe2b9','#ae7652','#543133');
-    path([[-14,-19],[-10,0],[10,0],[14,-19]],pot);
-    oval(0,0,10,4,pot);oval(0,-19,14,6,'#443537','#ffc88a',2);
-    for(let i=0;i<13;i++){
-      g.save();g.translate(0,-18-i%4*4);g.rotate(Math.sin(i*4)*1.25);
-      const h=20+i%5*4;
-      g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(-15,-h*.67,0,-h);
-      g.quadraticCurveTo(13,-h*.55,0,0);ink(['#136451','#2a9470','#80bf77','#1a7758'][i%4]);
-      path([[0,0],[0,5-h]],null,'#d4f89977');g.restore();
-    }
-  });
-}
-function door(x,y,num,south=false,opened=0){
-  const target=num===204||num===209, c=colors[+(num===209)];
-  local(...P(x,y,south?-49:0),()=>{
-    if(south)g.scale(1,.66);
-    rect(-30,-72,60,73,'#503139',2,'#be8d5e',2);
-    rect(-25,-68,50,69,'#150f1f');
-    g.save();g.translate(-24,0);g.scale(1-.92*opened,1);
-    rect(0,-67,48,67,grad(0,0,48,0,'#653627','#ad623b','#733925'),1,'#e0a059');
-    for(let i=0;i<2;i++)rect(5,-61+32*i,38,24,'#481a1833',1,'#eeba7066',1.4);
-    oval(39,-24,3,3,'#ffd981');rect(32,-25,9,2,'#ffe398');
-    if(target)glow(24,-49,34,c+'b0');
-    rect(6,-58,36,17,target?c:'#58372a',3,'#deb178');
-    label(num,24,-49,target?'#281425':'#ffdb94',13);
-    g.restore();
-  },.5);
-}
-function atrium(){
-  const points=[P(1.39,1.39),P(2.61,1.39),P(2.61,2.61),P(1.39,2.61)];
-  g.save();path(points,'#0c162b','#805635',6);g.clip();
-  for(let i=0;i<8;i++)for(let j=0;j<8;j++)tile(1.2+i*.2,1.2+j*.2,.2,.2,(i+j)%2?'#53536b':'#777087',-21);
-  rect(410,265,260,140,grad(0,291,0,399,'#091226','#19233887','#080d2550'));
-  oval(540,352,40,19,'#152643','#c29063',4);oval(540,348,38,17,'#247c99','#b4cbbf',3);
-  for(let i=0;i<3;i++)oval(540,347,i*8+10,i*4+5,null,'#65e5ec',1.3);
-  for(let i=-2;i<=2;i++){
-    g.beginPath();g.moveTo(540,345);g.quadraticCurveTo(540+6*i,295+i*i*5,540+i*10,347);ink(null,'#acfaff',2);
-  }
-  plant(1.87,2.53,.67);glow(540,337,54,'#68f9ff55');
-  for(let i=-3;i<=3;i++)glow(540+i*21,303+Math.abs(i)*10,8,'#ffd890');
-  g.restore();
-  for(let i=0;i<4;i++){
-    const [x,y]=points[i],[X,Y]=points[(i+1)%4];
-    path([[x,y],[X,Y],[X,Y-20],[x,y-20]],'#36ccd75c','#aefaff');
-    for(let k=0;k<4;k++){
-      const a=x+(X-x)*k/4,b=y+(Y-y)*k/4;
-      path([[a,b],[a,b-21]],null,'#dbc890',2.3);
-    }
-    path([[x,y-21],[X,Y-21]],null,'#71442c',5);
-    path([[x,y-23],[X,Y-23]],null,'#ffdc89',3);
-  }
-}
-function buildFloor(){
-  g.setTransform(1.5,0,0,1.5,0,0);g.lineJoin='round';g.lineCap='round';
-  const m=-.63,M=4.63,L=M-m;
-  box(m,m,L,L,-55,55,'#cab08d','#4a4855','#34384b');
-  for(const z of [-55,-48,-7])boxRim(z);
-  function boxRim(z){
-    path([P(m,M,z),P(M,M,z),P(M,m,z)],null,z===-7?'#ffe09b':'#191f32',z===-7?3:5);
-  }
-  for(let a=0;a<16;a++)for(let b=0;b<16;b++){
-    const u=L/16;
-    tile(m+a*u,m+b*u,u,u,(a+b)%2?'#e2c6a2':'#ecd4b5',0,'#c8ae8e',.9);
-  }
-  for(const west of [true,false]){
-    const W=(a,b)=>west?P(b,a):P(a,b);
-    const wall=(z,h,fill)=>path([W(m,m).map((v,i)=>v-i*z),W(M,m).map((v,i)=>v-i*z),
-      W(M,m).map((v,i)=>v-i*(h+z)),W(m,m).map((v,i)=>v-i*(h+z))],fill);
-    wall(0,78,west?'#d7b48c':'#f0d1a6');wall(0,34,west?'#835438':'#976043');
-    for(const z of [2,29,34,73,78])wall(z,3,z===73?'#543435':'#f0bd75');
-    for(let i=0;i<5;i++){
-      local(...W(i,m),()=>{
-        rect(-40,-26,80,20,'#4e26281a',0,'#d39c65');
-        if(west && i===1){
-          rect(-32,-68,64,48,'#604131',1,'#ffca72',3);
-          rect(-26,-62,52,36,'#396371');oval(6,-52,7,7,'#ffc664');
-          path([[-26,-26],[-15,-44],[0,-30],[12,-42],[26,-26]],'#80ac92');
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        background: var(--back);
+        color: var(--text);
+        font:
+          14px/1.45 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      main {
+        max-width: 1600px;
+        margin: auto;
+        padding: 0 clamp(14px, 2.25vw, 42px) 40px;
+      }
+      header,
+      nav,
+      .row,
+      .heading,
+      .bar,
+      .tabs,
+      .hud,
+      .caption,
+      .tools,
+      .controls,
+      .inline,
+      .state,
+      .actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      header,
+      nav,
+      .heading,
+      .controls {
+        justify-content: space-between;
+      }
+      header {
+        padding: 19px 0 15px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(17px, 1.6vw, 26px);
+        letter-spacing: -0.75px;
+        font-weight: 710;
+      }
+      h2 {
+        font-size: 17px;
+        letter-spacing: -0.35px;
+      }
+      h3 {
+        font-size: 14px;
+      }
+      small,
+      .muted,
+      header p {
+        color: var(--dim);
+        font-size: 12px;
+      }
+      header p {
+        margin-top: 1px;
+        letter-spacing: 0.25px;
+      }
+      svg {
+        width: 17px;
+        height: 17px;
+        vertical-align: middle;
+        flex-shrink: 0;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .logo {
+        background: #54e2c7;
+        color: #0a2630;
+        width: 44px;
+        height: 44px;
+        border-radius: 13px;
+        display: grid;
+        place-items: center;
+      }
+      .logo svg {
+        width: 30px;
+        height: 30px;
+      }
+      button,
+      select,
+      input,
+      summary {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      select,
+      input[type='number'] {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--row);
+        font-size: 13px;
+        font-weight: 590;
+        padding: 0 11px;
+        height: 35px;
+        cursor: pointer;
+      }
+      button,
+      .inline {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        white-space: nowrap;
+      }
+      button:hover,
+      select:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: wait;
+      }
+      button[aria-pressed='true'],
+      .active {
+        color: var(--accent);
+        background: var(--tint);
+        border-color: var(--accent);
+      }
+      :focus-visible {
+        outline: 2px solid var(--blue);
+        outline-offset: 2px;
+      }
+      input {
+        accent-color: var(--accent);
+      }
+      input[type='number'] {
+        width: 90px;
+        cursor: text;
+      }
+      input[type='range'] {
+        min-width: 50px;
+        cursor: pointer;
+      }
+      label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        color: var(--dim);
+        white-space: nowrap;
+      }
+      label input,
+      label select {
+        color: var(--text);
+      }
+      .icon {
+        width: 36px;
+        padding: 0;
+      }
+      .primary,
+      .primary:hover {
+        background: #54e2c7;
+        color: #09272d;
+        border-color: #54e2c7;
+        font-weight: 740;
+        min-width: 90px;
+      }
+      .primary:hover {
+        background: #8fffe9;
+      }
+      nav {
+        border-bottom: 1px solid var(--line);
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+      }
+      .tabs {
+        gap: 19px;
+      }
+      .tabs button {
+        height: 53px;
+        font-size: 14px;
+        padding: 0 3px;
+        background: none;
+        border: 0;
+        border-radius: 0;
+        border-bottom: 3px solid transparent;
+        color: var(--dim);
+      }
+      .tabs button[aria-pressed='true'] {
+        color: var(--accent);
+        border-color: currentColor;
+      }
+      .tools {
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .tools select {
+        background: var(--well);
+      }
+      .panel {
+        border-radius: 15px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        overflow: hidden;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.57fr) minmax(420px, 1fr);
+        gap: 16px;
+        align-items: stretch;
+      }
+      .hud {
+        justify-content: space-around;
+        gap: 4px;
+        padding: 12px 6px;
+        border-bottom: 1px solid var(--line);
+        flex-wrap: wrap;
+      }
+      .hud > div {
+        display: grid;
+        gap: 2px;
+        justify-items: start;
+      }
+      .hud b {
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .overline,
+      .hud small,
+      .stats small,
+      th {
+        font-size: 10.5px;
+        letter-spacing: 1.1px;
+        color: var(--dim);
+        font-weight: 680;
+        text-transform: uppercase;
+      }
+      .mint,
+      .heading svg,
+      .caption svg,
+      .positive {
+        color: var(--accent);
+      }
+      .negative {
+        color: var(--bad);
+      }
+      .purple {
+        color: var(--violet);
+      }
+      .gold {
+        color: var(--gold);
+      }
+      .stage {
+        position: relative;
+        background:
+          radial-gradient(ellipse at 56% 90%, #66445988, transparent 73%),
+          linear-gradient(165deg, #111d33, #1b2c47 55%, #352438);
+        isolation: isolate;
+        flex: 1;
+        display: flex;
+        align-items: center;
+      }
+      .stage:before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        opacity: 0.16;
+        background-image: radial-gradient(#8194af 1px, transparent 1px);
+        background-size: 22px 22px;
+        mask-image: linear-gradient(black, transparent);
+      }
+      #world {
+        display: block;
+        width: 100%;
+        filter: drop-shadow(0 15px 14px #03091daf);
+      }
+      .level,
+      .compass {
+        position: absolute;
+        top: 16px;
+        color: #c6d6ef;
+        pointer-events: none;
+      }
+      .level {
+        left: 16px;
+        letter-spacing: 1.6px;
+        font-size: 11px;
+        font-weight: 730;
+        background: #0c1426ad;
+        border: 1px solid #ffffff30;
+        padding: 7px 10px;
+        border-radius: 7px;
+      }
+      .compass {
+        right: 22px;
+        font: bold 12px system-ui;
+      }
+      .compass svg {
+        width: 36px;
+        height: 36px;
+        transform: rotate(63deg);
+      }
+      .stageTools {
+        position: absolute;
+        bottom: 12px;
+        left: 14px;
+        right: 14px;
+        display: flex;
+        gap: 6px;
+        justify-content: space-between;
+        align-items: end;
+      }
+      .stageTools button {
+        background: #101a2ade;
+        color: #c5d4ed;
+        border-color: #475069;
+        font-size: 12px;
+        height: 31px;
+        padding: 0 9px;
+        backdrop-filter: blur(7px);
+      }
+      .stageTools button[aria-pressed='true'] {
+        color: #77f7de;
+        border-color: #54e2c7;
+      }
+      .stageTools svg {
+        width: 15px;
+      }
+      .caption {
+        border-block: 1px solid var(--line);
+        padding: 9px 16px;
+        min-height: 57px;
+        font-size: 13px;
+        background: var(--well);
+      }
+      .caption svg {
+        height: 21px;
+        width: 21px;
+      }
+      .sim,
+      .trace {
+        display: flex;
+        flex-direction: column;
+      }
+      .controls {
+        padding: 13px 16px;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .controls label {
+        flex: 1;
+      }
+      .controls select {
+        font-size: 12px;
+      }
+      #scrub {
+        flex: 1;
+        width: 100%;
+      }
+      .progress {
+        padding: 16px;
+        text-align: center;
+      }
+      progress {
+        display: block;
+        width: 100%;
+        accent-color: var(--accent);
+      }
+      .heading {
+        padding: 14px 17px;
+        border-bottom: 1px solid var(--line);
+        flex-wrap: wrap;
+      }
+      .badge,
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 12px;
+        font-weight: 600;
+        border-radius: 6px;
+        padding: 4px 8px;
+        background: var(--row);
+      }
+      .badge {
+        color: var(--accent);
+        background: var(--tint);
+      }
+      #phases {
+        padding: 8px 12px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+      .phase {
+        border: 1px solid transparent;
+        border-radius: 9px;
+        padding: 6px 9px;
+        flex: auto;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .phase.live {
+        background: var(--tint);
+        border-color: color-mix(in srgb, var(--accent) 52%, transparent);
+      }
+      .phaseTop {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        line-height: 21px;
+        font-size: 13px;
+        font-weight: 635;
+      }
+      .phaseTop > span:last-child {
+        margin-left: auto;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--dim);
+        white-space: nowrap;
+      }
+      .num {
+        display: grid;
+        place-items: center;
+        color: var(--dim);
+        border-radius: 6px;
+        width: 22px;
+        height: 22px;
+        background: var(--row);
+        font: 600 12px monospace;
+      }
+      .live .num {
+        background: var(--accent);
+        color: var(--panel);
+      }
+      .live .phaseTop,
+      .done .num {
+        color: var(--accent);
+      }
+      .state {
+        flex-wrap: wrap;
+        gap: 5px;
+        margin: 7px 0 1px 30px;
+      }
+      .state .chip {
+        background: var(--well);
+      }
+      .qrow {
+        display: grid;
+        grid-template-columns: 1.1fr 1.6fr 64px 53px;
+        gap: 10px;
+        align-items: center;
+        font:
+          12px/1.6 ui-monospace,
+          monospace;
+        text-align: right;
+      }
+      .qrow > span:first-child {
+        text-align: left;
+        font: 12px system-ui;
+        white-space: nowrap;
+      }
+      .qhead,
+      .invalid {
+        color: var(--dim);
+      }
+      .invalid {
+        opacity: 0.58;
+      }
+      .invalid span:first-child {
+        text-decoration: line-through;
+      }
+      .track {
+        height: 7px;
+        border-radius: 5px;
+        overflow: hidden;
+        background: var(--line);
+      }
+      .track i {
+        display: block;
+        height: 100%;
+        background: var(--blue);
+        border-radius: 5px;
+      }
+      .best {
+        color: var(--accent);
+      }
+      .best i {
+        background: var(--accent);
+      }
+      .qhead {
+        margin: 5px 0;
+        font-size: 11px;
+      }
+      @keyframes flash {
+        from {
+          width: var(--old);
+          filter: brightness(2);
         }
-      },west?-.5:.5);
-    }
-    for(let i=-.5;i<=4.5;i++){
-      const [x,y]=W(i,m);
-      glow(x,y-42,58,'#ffb52fd6');glow(x,y,52,'#ffb33778',.6);
-      rect(x-4,y-61,8,26,'#754024',3);
-      rect(x-6,y-57,12,17,'#fffaad',4,'#d08b34',2);glow(x,y-49,18,'#fffcab');
-    }
-  }
-  for(let i=0;i<5;i++){
-    if(i!==3)door(i,m,201+i);
-    if(i!==4)door(i,M,i?205+i:210,true);
-  }
-  for(const [a,b] of edges){
-    const [x,y]=xy(a),[X,Y]=xy(b);
-    for(const [w,c] of [[50,'#7a432e'],[47,'#ffc371'],[44,'#681431'],[37,'#e19654'],[35,'#912343']])
-      path([[x,y],[X,Y]],null,c,w);
-    for(let i=1;i<8;i++){
-      const u=x+(X-x)*i/8,v=y+(Y-y)*i/8;
-      path([[u-6,v],[u,v-3],[u+6,v],[u,v+3]],'#bb4052','#ef9c6366');
-    }
-  }
-  for(const {x,y} of nodes)local(...P(x,y),()=>{
-    g.scale(1,.5);g.rotate(Math.PI/4);
-    rect(-41,-41,82,82,grad(-40,0,39,0,'#791839','#aa3049','#781634'),18,'#ffcb78',3);
-    rect(-36,-36,72,72,null,14,'#dfa159',1.3);
-    oval(0,0,24,24,'#63172d','#db965d',2);
-    for(let i=0;i<8;i++){
-      g.rotate(Math.PI/4);path([[-5,0],[0,i%2?21:13],[5,0]],i%2?'#ffcf7c':'#bd7746');
-    }
-    oval(0,0,5,5,'#8e2841');
-  });
-  tile(2.72,-.49,.56,.24,'#754835',1,'#ecbc70',2);
-  tile(3.72,4.24,.56,.27,'#653985',1,'#d9a2fc',2);
-  tile(.27,1.69,.42,.64,'#7b293a',1,'#ffcf85',3);
-  atrium();
-  box(m,M-.05,L,.05,0,9,'#ffdda2','#885236','#593622');
-  box(M-.05,m,.05,L,0,9,'#ffe9b7','#885236','#593622');
-  // Parcel shelving and a low counter, set into the space beside B3.
-  local(...P(.48,2),()=>{
-    glow(0,0,64,'#43233099',.43);
-    rect(-35,-68,70,68,'#5a4940',1,'#e4c593',3);
-    for(let y of [-3,-25,-47]){
-      rect(-34,y,68,4,'#cac5bd');
-      for(let j=0;j<3;j++){
-        const x=-32+j*22,h=12+(j+3-y)%7;
-        rect(x,y-h,20,h,['#e0a262','#ae6332','#fece8f'][j],1,'#7b493a');
-        rect(x+8,y-h,4,h,'#ffda84');
       }
-    }
-  },-.5);
-  box(.55,1.68,.14,.64,0,18,'#ffda96','#9f6343','#844537');
-  // Upholstered bench, reading lamp, wall charger and greenery.
-  box(3.38,2.33,.26,.38,0,13,'#754932','#52312a','#4d2a28');
-  box(3.36,2.31,.3,.42,13,7,'#28838a','#15505d','#153e47');
-  box(-.54,3.16,.26,.48,0,25,'#bd8251','#734531','#593127');
-  local(...P(-.41,3.4,25),()=>{
-    oval(0,0,10,5,'#b2773b');rect(-2,-27,4,27,'#71432c');
-    path([[-13,-17],[-8,-34],[8,-34],[13,-17]],'#fff2a0');
-    glow(0,-21,43,'#ffba46bf');
-  });
-  local(...P(-.6,4),()=>{
-    rect(-17,-51,34,48,'#213752',4,'#a6e7ff',3);label('ϟ',0,-32,'#71fffb',27);
-    for(let i=0;i<6;i++)oval(12+i*4,-12+i*2,6,10,null,'#172336',2);
-  },-.5);
-  for(const [x,y,s] of [[-.37,-.28,1.18],[4.42,-.33,1.25],[4.4,3.53,1],[.49,4.29,.9],[1.51,.35,.9],[2.49,4.32,1.02],[-.37,2.53,.86],[4.4,1.8,1],[.48,1.42,.7]])plant(x,y,s);
-  g=canvas.getContext('2d');g.setTransform(1.5,0,0,1.5,0,0);g.lineCap=g.lineJoin='round';
-}
-buildFloor();
-g.drawImage(bg,0,0,1080,700);
-// Robot and transient objects. Animation never consumes simulation randomness.
-const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-const mix=(a,b,u)=>a+(b-a)*u, clamp=x=>Math.max(0,Math.min(1,x));
-const smooth=u=>reduce.matches?+(u>=.5):u*u*(3-2*u);
-function parcel(x,y,d){
-  local(x,y,()=>{
-    path([[-15,-8],[0,-16],[15,-8],[0,0]],colors[d],'#fff0ce');
-    path([[-15,-8],[0,0],[0,14],[-15,6]],d?'#9460d2':'#e19335');
-    path([[15,-8],[0,0],[0,14],[15,6]],d?'#613898':'#ad5d28');
-    path([[-8,-12],[8,-4],[8,9]],null,'#fff0b7',4);
-  });
-}
-function bot(x,y,b,h,d,dir,time,ghost=false,power=1,stop=0){
-  local(x,y,()=>{
-    if(ghost)g.globalAlpha=.6;
-    const c=ghost?'#c9adff':stop?'#ff405c':rings[b];
-    glow(0,1,47,'#170f22e0',.47);
-    g.globalAlpha*=b===2?.78+Math.sin(time/140)*.21:1;
-    oval(0,0,32,16,null,c,4);glow(0,0,40,c+'80',.6);
-    g.globalAlpha=ghost?.6:1;
-    for(const i of [-1,1])rect(i*15-6,-11,12,14,'#111724',4,'#465065',2);
-    const shell=grad(-24,0,24,0,'#8d9caf','#edf4f9','#ffffff','#b9cce1','#8191a5');
-    oval(0,-9,25,12,'#152137');rect(-25,-43,50,33,shell,9);
-    oval(0,-15,25,12,shell);
-    oval(0,-32,25,13,'#162031');rect(-25,-45,50,15,'#152136',5);
-    oval(0,-45,25,12,'#20304a');
-    g.globalAlpha*=power;
-    const dx=Math.cos(dir)*15,dy=Math.sin(dir)*5;
-    glow(dx,-34+dy,21,ghost?'#ad78ff':'#31eeff93',.56);
-    rect(dx-9,-37+dy,18,6,ghost?'#ecdfff':'#56ffff',3);
-    g.globalAlpha=ghost?.6:1;
-    oval(0,-47,26,13,shell);oval(0,-51,26,13,'#f6fcff','#8fa6bc',1.8);
-    oval(0,-52,21,10,'#3b4b61');
-    oval(0,-55,11,6,'#111c31');oval(0,-59,11,5,'#768da5');
-    oval(8*Math.cos(time/200),-58+3*Math.sin(time/200),2,2,'#54f9ff');
-    if(h)parcel(0,-67,d);
-    if(ghost)label('VI',0,-12,'#5e29a9',12);
-  });
-}
-function obstacle(x,y,kind,u){
-  local(x,y,()=>{
-    g.globalAlpha=clamp(5*(1-u));
-    glow(0,0,29,'#230f20c9',.5);
-    if(kind===3){
-      path([[-17,0],[0,-36],[17,0]],'#ffcf32','#996300',2);label('!',0,-12,'#452716',18);
-    }else if(kind===2){
-      g.translate(15*(u-.5),0);oval(0,-47,9,10,'#31263a');
-      rect(-10,-38,20,26,'#29324c',7);
-      for(const k of [-1,1])path([[k*4,-16],[k*(6+Math.sin(u*10)*5),0]],null,'#21263c',7);
-    }else{
-      for(const k of [-1,1])oval(k*13,0,5,5,'#181423');
-      rect(-19,-36,38,31,null,8,'#e7b569',4);rect(-21,-8,42,6,'#503746');
-      if(kind)rect(-15,-27,30,21,'#bc6537',4,'#ffb25c');
-      else for(let i=0;i<3;i++)rect(-17,-15-8*i,34,8,'#def1ff',3,'#8999ac');
-    }
-    oval(0,-69,14,14,'#fa3655','#fff',2);label('!',0,-68,'white',20);
-  });
-}
-function scenery(time,lift,drop,charge){
-  door(3,-.63,204,false,drop[0]);door(4,4.63,209,true,drop[1]);
-  local(...P(3.52,1.81),()=>{
-    const steel=grad(-37,0,37,0,'#535968','#e2edf3','#7c909e','#f6ffff','#687584');
-    rect(-40,-79,80,79,steel,3,'#384459',2);
-    rect(-32,-63,64,63,'#141c2b');
-    for(const k of [-1,1])rect(k<0?-31:1+29*lift,-62,30-29*lift,62,steel);
-    rect(-18,-77,36,13,'#1c3040',2);label('▴ 2 ▾',0,-70,'#dbffff',12);
-    rect(-21,-98,42,16,'#16604e',2,'#bbffe2');label('EXIT',0,-90,'#e2ffea',11);
-    glow(0,-62,35,'#d0faff8a',.45);
-  },-.5);
-  const [x,y]=P(0,4), c=charge?'#43ffa2':'#49cdff';
-  glow(x,y,75,c+'a8',.52);oval(x,y,49,24,'#162c41',c,4);
-  oval(x,y,41,20,null,c,2);label('ϟ',x,y,c,29);
-  for(let i=0;i<3;i++)oval(540,347,14+((i*7+time/120)%21),7+((i*7+time/120)%21)/2,null,'#acfcff65');
-  glow(540,388,65,'#54fffd'+Math.round(35+15*Math.sin(time/380)).toString(16),.33);
-}
-function signage(){
-  tag('Room 204',846,139,colors[0],17);tag('Room 209',621,619,colors[1],17);
-  tag('D / DOCK',109,376,'#79dcff');tag('STORE',372,165,'#ffdb92');
-  tag('LIFT',760,329,'#e1f4ff',14);
-}
-function pose(from,ev,u,heading,time,ghost=false){
-  const {node,b,h,d}=from;
-  const a=ev?.a,o=ev?.out,goal=o?.node||node;
-  const [X,Y]=xy(node),[tx,ty]=xy(goal);
-  const v=smooth(clamp((u-.2)/.8)), stop=a<4&&!o.moved&&u>.2&&u<1;
-  const x=mix(X,tx,v)+(stop&&!reduce.matches?Math.sin(u*33)*3:0), y=mix(Y,ty,v);
-  const end=a<4?(a-.5)*Math.PI/2:heading;
-  const angle=heading+Math.atan2(Math.sin(end-heading),Math.cos(end-heading))*smooth(clamp(u*5));
-  bot(x,y,v>=.95?(o?.b??b):b,a===5&&u>0?0:a===4&&v===1?1:h,d,angle,time,ghost,o?.b===3?1-v:1,stop);
-  if(!ghost && a===4 && v<1)parcel(mix(400,x,v),mix(210,y-67,v)-Math.sin(v*Math.PI)*54,d);
-  if(!ghost && a===5 && v>0&&v<1)parcel(x,mix(y-67,y+(d?38:-87),v),d);
-  if(stop&&!ghost){
-    const [xx,yy]=xy(nodes[node.to[a]]);
-    obstacle((X+xx)/2,(Y+yy)/2,ev.kind,u);
-  }
-  return [x,y];
-}
-// UI. Inline icons and formatting shared by playback, charts and the inspector.
-const icons={
-  robot:'M12 2v4 M10 2h4 M6 6h12q3 0 3 3v8q0 3-3 3H6q-3 0-3-3V9q0-3 3-3 M1 11v4m22-4v4 M8 11v2m8-2v2m-6 3h4',
-  help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 4 3q-1 0-1 2m0 3h.1',
-  sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
-  replay:'M4 10a8 8 0 1 1 1 7 M4 4v6h6m1 0 4 3-4 2z',route:'M5 20a2 2 0 1 0 0-4 2 2 0 1 0 0 4M19 8a2 2 0 1 0 0-4 2 2 0 1 0 0 4M7 18h10a3 3 0 0 0 0-6H7a3 3 0 0 1 0-6h10',
-  book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',play:'M6 4l13 8-13 8z',pause:'M8 5v14m8-14v14',
-  step:'M5 5l10 7-10 7zM19 5v14',phase:'M4 6l6 6-6 6m9-12 6 6-6 6',reset:'M4 10a8.5 8.5 0 1 1 1 7 M4 4v6h6',
-  pulse:'M2 12h5l3-9 4 18 3-9h5',layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
-  arrow:'M12 2L4 21l8-5 8 5zM12 2v14',heat:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
-  eye:'M2 12q10-15 20 0-10 15-20 0M15 12a3 3 0 1 0-6 0 3 3 0 1 0 6 0',
-  tag:'M3 3h9l10 10-9 9L3 12zM8 8h.1',battery:'M2 6h17v12H2zM22 10v4M6 10v4m4-4v4m4-4v4',
-  box:'M2 7l10-5 10 5v10l-10 5-10-5zM2 7l10 5 10-5M12 12v10M7 5l10 5',chart:'M3 3v18h18M6 15l5-6 4 3 6-8'
-};
-const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[k]+'" '+(k==='play'?'style="fill:currentColor"':'')+'></path></svg>';
-document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)));
-const fmt=n=>n.toLocaleString('en-US'), f=(n,k=3)=>n.toFixed(k), pct=n=>f(n*100,1)+'%';
-const tip=(value,title)=>'<span title="'+title+'">'+value+'</span>';
-const tuple=o=>[o.node.name,batteries[o.b],o.h?'Carrying':'Empty tray',rooms[o.d]];
-const chips=o=>'<div class="state">'+tuple(o).map(x=>'<span class="chip">'+x+'</span>').join('')+'</div>';
-const short=o=>o.node.name+' · '+batteries[o.b]+' · '+(o.h?'Parcel':'Empty');
-const via=e=>e.explore?'Explore':'Exploit';
-const titles=['Observe state','Evaluate Q(s, a)','Epsilon-greedy decision','Act','Environment dice','Reward','Q-learning update','Next state'];
-const durations=[450,520,850,800,720,550,1150,450];
-const isOn=id=>$(id)?.getAttribute('aria-pressed')==='true';
-const press=(id,v)=>$(id).setAttribute('aria-pressed',v);
-let data,seed,ep=C.episodes,mode='replay',q,n,optimal,rand,traffic,state,ev,phase=0,elapsed=0;
-let pausedAt=null;
-let playing=false,single=false,finished=false,stepNo=0,total,discounted,trail,heading,trial=0;
-let compare=false,clean=false,goal='random',pDrain=C.drain,ghost,ghostEv,ghostHeading,ghostDone;
-let overlay=()=>{},refreshStats=()=>{},extra=()=>{},updateSlice=()=>{};
-const demo=()=>mode==='demo',speed=()=>+$('speed').value;
-function bars(s,mark,change){
-  const valid=states[s].valid, width=Math.max(1,...valid.map(a=>Math.abs(q[s*8+a])),Math.abs(change?.old||0));
-  const W=x=>Math.abs(x)/width*100+'%';
-  return '<div class="qrow qhead"><span>Action</span><span>Magnitude |Q|</span><span>Q-value</span><span>Visits</span></div>'+
-    actions.map((name,a)=>{
-      const j=s*8+a,v=q[j],ok=valid.includes(a),hit=j===change?.j;
-      return '<div class="qrow '+(!ok?'invalid':a===mark?'best':'')+(hit?' flash':'')+'" title="'+
-        (ok?'Q('+s+', '+name+') = '+v+' · N = '+n[j]:'Unavailable in this state')+'"><span>'+name+(a===mark?' ★':'')+'</span>'+
-        '<span class="track"><i style="width:'+(ok?W(v):0)+';--old:'+W(change?.old||0)+'"></i></span><span>'+(ok?f(v):'—')+'</span><span>'+(ok?fmt(n[j]):'—')+'</span></div>';
-    }).join('');
-}
-function hud(o){
-  const pairs=[['Episode',fmt(demo()?trial+1:ep),'Training checkpoint or demo number'],['Step',stepNo+1,'Action number in this delivery'],
-    ['Destination','<span class="'+(o.d?'purple':'gold')+'">'+rooms[o.d]+'</span>','Delivery room'],
-    ['Battery','<span class="'+['mint','gold','negative','muted'][o.b]+'">'+icon('battery')+' '+batteries[o.b]+'</span>','Battery level after successful moves'],
-    ['Parcel',icon('box')+(o.h?'On tray':'Empty'),'Carrying status'],['Epsilon',f(ev.eps,3),'Random action probability at this episode']];
-  $('hud').innerHTML=pairs.map(([k,v,t])=>'<div title="'+t+'"><small>'+k+'</small><b>'+v+'</b></div>').join('');
-}
-function dice(e){
-  if(e.a>=4)return 'No movement draws for '+actions[e.a]+'.';
-  if(clean&&demo())return 'Deterministic route · traffic and drain disabled';
-  return 'Move '+tip(f(e.m,5),e.m)+(e.out.moved?' &lt; ':' ≥ ')+C.success+(e.out.moved?' · clear':' · blocked, safety stop')+
-    (e.out.moved?'<br>Battery '+tip(f(e.b,5),e.b)+(e.out.drain?' &lt; ':' ≥ ')+pDrain+(e.out.drain?' · drained':' · unchanged'):'');
-}
-function arithmetic(e){
-  if(demo())return 'Q frozen · no visits or estimates change during testing.';
-  const {count,rate,old,future,target,error,value}=e.uq;
-  const lines=['N '+(count-1)+' → '+count+' · α = max('+C.alphaMin+', 1/'+count+'^'+C.exponent+') = '+f(rate,5),
-    'max Q(s′, a′) = '+f(future,5)+(e.out.end?' (terminal)':''),
-    'Target = '+e.out.r+' + '+C.gamma+' × '+f(future,5)+' = '+f(target,5),
-    '<span class="'+(error<0?'negative':'positive')+'">TD error = '+f(target,5)+' − ('+f(old,5)+') = '+f(error,5)+'</span>',
-    'Q new = '+f(old,5)+' + '+f(rate,5)+' × ('+f(error,5)+') = '+f(value,5)];
-  return '<div class="math">'+lines.map((x,i)=>'<div style="--i:'+i+'" title="Full precision '+[rate,future,target,error,value][i]+'">'+x+'</div>').join('')+'</div>';
-}
-function panel(){
-  const {a,u,eps,explore,greedy,out:o,uq}=ev, s=state.s;
-  hud(phase>=4?o:state);
-  const flip=tip(f(u,5),u)+(explore?' &lt; ':' ≥ ')+tip(f(eps,5),eps);
-  const choice=via(ev)+' · '+actions[a];
-  const reward='Step '+C.stepCost+(a===7?' · Wait '+C.waitExtra:'')+(o.b===3?' · Depletion '+C.depletion:'')+(a===5?' · Delivery +'+C.DELIVERY_REWARD:'')+' = '+o.r;
-  const result=a>=4?'No dice':o.moved?o.drain?'Moved · drain':'Moved · steady':'Blocked';
-  const brief=['State '+s+' / 287','★ '+actions[greedy.a],choice,actions[a],result,'r = '+o.r,demo()?'Q frozen':'ΔQ '+f(uq.value-uq.old),o.end||'Continue · '+o.next];
-  const detail=[chips(state),bars(s,phase>=6?best(q,s).a:greedy.a,phase===6&&!demo()?uq:null),
-    'u = '+flip+' · '+(explore?'<span class="die">⚄</span> Random action':'Best known action')+(greedy.k>1?' · '+greedy.k+' tied, random tie-break':'')+
-    '<div class="coin" title="Gold explores, blue exploits. Marker shows the draw."><div style="width:'+eps*100+'%"></div><i style="left:'+u*100+'%"></i></div>'+
-    (explore&&a!==greedy.a?(q[s*8+a]<greedy.max?'Exploration: not the best-known move':'Exploration chose another tied action'):''),
-    state.node.name+' → '+(a<4?nodes[state.node.to[a]].name:actions[a]),dice(ev),reward,arithmetic(ev),chips(o)];
-  $('counter').textContent='Phase '+(phase+1)+' / 8';
-  $('phases').innerHTML=titles.map((t,i)=>'<div class="phase '+(phase===i?'live':phase>i?'done':'')+'"><div class="phaseTop"><span class="num">'+(i+1)+'</span>'+t+'<span title="'+(i===0?'((node × 3 + battery) × 2 + carrying) × 2 + room':t)+'">'+(i<=phase||i===1?brief[i]:'—')+'</span></div>'+
-    (i===1||i===phase||i===0?'<div class="'+(i>=2?'explain':'')+'">'+detail[i]+'</div>':'')+'</div>').join('');
-  const context='At '+state.node.name+' with '+batteries[state.b].toLowerCase()+' battery, '+(state.h?'carrying a parcel for ':'collecting a parcel for ')+rooms[state.d]+'. ';
-  const captions=[context+'The robot checks its options.',context+actions[greedy.a]+' has the best Q ('+f(greedy.max,2)+').',
-    'Draw '+flip+'. '+choice+'.',choice+' from '+state.node.name+'.',dice(ev).replace('<br>','. '),reward+'.',
-    demo()?'Q frozen. The robot follows its trained policy.':'The target is '+f(uq.target)+'. '+actions[a]+' changes from '+f(uq.old)+' to '+f(uq.value)+'.',
-    state.node.name+' → '+o.node.name+' · '+choice+' · '+result+' · Reward '+o.r+'. '+(o.end||'Continue to the next decision.')];
-  $('narrate').innerHTML=captions[phase];
-  const phases=$('phases'),active=phases.querySelector('.live');
-  phases.scrollTop=phase<3?0:Math.max(0,active.getBoundingClientRect().bottom-phases.getBoundingClientRect().bottom+phases.scrollTop+8);
-  updateSlice();extra();
-}
-function prepare(){
-  const eps=demo()?0:epsilon(ep),tie=traffic(),m=traffic(),b=traffic();
-  const opt=demo()?{greedy:best(q,state.s,tie),u:rand(),explore:false}:decide(q,state.s,eps,rand);
-  const a=demo()?opt.greedy.a:opt.a;
-  const outcome=(s,a)=>transition(s,a,clean&&demo()?0:m,clean&&demo()?1:b,pDrain,stepNo+1);
-  const out=outcome(state.s,a);
-  ev={...opt,a,eps,out,m,b,kind:Math.floor(mulberry32(seed+stepNo*97+trial)()*4),uq:update(q,n,state.s,a,out,false)};
-  ghostEv=null;
-  if(compare&&!ghostDone){
-    const ga=best(optimal.q,ghost.s,tie).a;
-    ghostEv={a:ga,out:outcome(ghost.s,ga)};
-  }
-  phase=elapsed=0;pausedAt=null;panel();
-}
-function playback(on,once=false){
-  if(!on&&playing)pausedAt=clamp(elapsed/durations[phase]);
-  if(on)pausedAt=null;
-  playing=on;single=once;
-  $('play').innerHTML=icon(on?'pause':'play')+(on?'Pause':'Play');
-}
-function reset(newTrial=false){
-  if(!data)return;
-  playback(false);if(newTrial)trial++;
-  const base=demo()?C.episodes:+Object.keys(data.snapshots).filter(x=>+x<=ep).pop();
-  const snap=data.snapshots[base];
-  q=snap.q.slice();n=snap.n.slice();
-  if(!demo())for(let i=data.offsets[base];i<data.offsets[ep];i++){
-    const [idx,val]=data.journal[i>>>16],j=idx[i&65535];
-    q[j]=val[i&65535];n[j]++;
-  }
-  const key=seed+(demo()?C.episodes:ep)*7591+trial*17713;
-  rand=mulberry32(key);traffic=mulberry32(key^0x537dae);
-  const d=demo()&&goal!=='random'?+goal:+(rand()<.5);
-  state=states[start(d)];ghost=state;ghostDone=false;heading=ghostHeading=.6;
-  stepNo=total=discounted=0;trail=[state];finished=false;
-  $('summary').hidden=true;$('rows').innerHTML='';$('logcount').textContent='(0)';
-  prepare();refreshStats();
-}
-function finish(){
-  finished=true;playback(false);
-  $('summary').hidden=false;
-  $('summary').innerHTML='<h2 class="'+(ev.a===5?'mint':'negative')+'">'+ev.out.end+'</h2><p>'+tip(stepNo+1+' steps','Number of logged actions')+' · '+tip(total+' reward','Sum of rewards')+' · '+tip(f(discounted,2)+' return','Sum of γ^(t−1) × reward')+'</p><div class="route">'+trail.map(o=>o.node.name).join(' → ')+'</div><div class="tools" style="justify-content:center"><button id="inspectEnd">Inspect result</button><button id="again" class="primary">Next episode</button></div>';
-  $('inspectEnd').onclick=()=>$('summary').hidden=true;
-  $('again').onclick=()=>{reset(true);playback(true);};
-}
-function advance(skip=false){
-  if(finished){reset(true);return;}
-  elapsed=0;
-  if(phase===7){
-    if(ev.a<4)heading=(ev.a-.5)*Math.PI/2;
-    state=states[ev.out.next];stepNo++;
-    if(ghostEv){
-      ghostDone=!!ghostEv.out.end;
-      ghost=ghostDone?ghostEv.out:states[ghostEv.out.next];
-      if(ghostEv.a<4)ghostHeading=(ghostEv.a-.5)*Math.PI/2;
-    }
-    prepare();return;
-  }
-  phase++;pausedAt=null;
-  const o=ev.out;
-  if(phase===6&&!demo())update(q,n,state.s,ev.a,o);
-  if(phase===7){
-    total+=o.r;discounted+=o.r*C.gamma**stepNo;trail.push(o);
-    $('rows').insertAdjacentHTML('afterbegin','<tr>'+[stepNo+1,tuple(state).join(' / '),actions[ev.a],via(ev),o.r,tuple(o).join(' / '),demo()?'Frozen':f(ev.uq.error)].map(v=>'<td>'+v+'</td>').join('')+'</tr>');
-    $('logcount').textContent='('+(stepNo+1)+')';
-    if(o.end)finish();else if(single)playback(false);
-  }
-  if(!skip||finished||!playing)panel();
-}
-function run(once=false){
-  if(finished)reset(true);
-  if(phase===7)advance();
-  playback(true,once);
-}
-$('play').onclick=()=>playing?playback(false):run();
-$('step').onclick=()=>run(true);
-$('phase').onclick=()=>{playback(false);advance();};
-$('reset').onclick=()=>reset();
-$('theme').onclick=()=>{document.body.classList.toggle('light');refreshStats();};
-$('help').onclick=()=>$('guide').showModal();
-document.addEventListener('keydown',e=>{
-  if(e.ctrlKey||e.altKey||e.metaKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||$('guide').open||!data||mode==='td')return;
-  if(e.code==='Space'||e.key==='ArrowRight'||e.key.toLowerCase()==='r'){
-    e.preventDefault();$(e.code==='Space'?'play':e.key==='ArrowRight'?e.shiftKey?'phase':'step':'reset').click();
-  }else if(/^[1-5]$/.test(e.key))$('speed').selectedIndex=+e.key-1;
-});
-function paint(time,u){
-  g.clearRect(0,0,1080,700);g.drawImage(bg,0,0,1080,700);
-  const o=ev.out,a=ev.a, motion=phase<3?0:phase===3?u:1;
-  const blocked=a<4&&!o.moved;
-  const actionTime=blocked&&phase===3?u*.65:blocked&&phase===4?.65+.35*u:motion;
-  const open=state.node.name==='D3'||o.node.name==='D3';
-  scenery(time,open?Math.sin(motion*Math.PI):0,[0,1].map(d=>a===5&&d===o.d?motion:0),a===6&&phase===3);
-  if(a===6&&phase===3)oval(...P(0,4),46+5*Math.sin(time/80),23,null,'#77ffb5',4);
-  overlay();
-  for(const [i,t] of trail.slice(-7).entries()){
-    const [x,y]=xy(t.node);g.globalAlpha=(i+1)/10;oval(x,y,9,5,rings[t.b]);g.globalAlpha=1;
-  }
-  signage();
-  if(compare){g.save();g.translate(33,12);pose(ghost,ghostEv,motion,ghostHeading,time,true);g.restore();}
-  const [x,y]=pose(state,ev,actionTime,heading,time);
-  if(phase===2||(phase===3&&!blocked))tag(ev.explore?'Exploring · random':'Exploiting · best Q',Math.max(112,Math.min(968,x)),y-102,'#a2ffec',15);
-  if(phase>=4&&phase<=6&&o.end&&o.end!=='Timeout'){
-    g.save();if(phase===6)g.globalAlpha=1-u;
-    const won=a===5;
-    tag(won?'Ding! +'+C.DELIVERY_REWARD:'Battery empty '+C.depletion,Math.max(122,Math.min(958,x)),y-87-10*(phase-4+u),won?'#77ffbe':'#ff8892');g.restore();
-  }
-}
-let last=0;
-function frame(now){
-  const dt=Math.min(90,now-last);last=now;
-  if(data&&mode!=='td'){
-    const turbo=speed()===100;
-    if(playing){
-      elapsed+=dt*speed();
-      if(turbo){for(let i=0;i<8&&playing;i++)advance(true);}
-      else if(elapsed>=durations[phase])advance();
-    }
-    if(!turbo||!playing)paint(reduce.matches?0:now,playing?clamp(elapsed/durations[phase]):pausedAt??1);
-  }
-  requestAnimationFrame(frame);
-}
-// The local blob worker needs no server or external dependencies.
-function worker(task,args,onProgress,onDone){
-  const url=URL.createObjectURL(new Blob([$('engine').textContent,
-    'onmessage=e=>{const result='+task+'(...e.data,v=>postMessage({v}));postMessage({result})}'],{type:'text/javascript'}));
-  const job=new Worker(url);URL.revokeObjectURL(url);
-  job.onmessage=({data:m})=>{if('v' in m)onProgress(m.v);else{job.terminate();onDone(m.result);}};
-  job.onerror=()=>{$('status').textContent='Worker unavailable. Allow local blob workers to train the model.';};
-  job.postMessage(args);return job;
-}
-let trainer,testing;
-function load(){
-  const input=Number($('seed').value)>>>0;
-  $('seed').value=input;if(input===seed)return;
-  seed=input;results=null;trainer?.terminate();testing?.terminate();data=null;playback(false);
-  $('app').hidden=true;$('training').hidden=false;$('progress').max=C.episodes;
-  const progress=v=>{$('status').textContent='Training '+fmt(v)+' / '+fmt(C.episodes);$('progress').value=v;};
-  progress(0);
-  trainer=worker('train',[seed],progress,result=>{
-    data=result;optimal=solve(pDrain);$('training').hidden=true;$('app').hidden=mode==='td';
-    if(mode!=='td')setup();
-  });
-}
-$('seed').onchange=load;
-
-
-// Replay analytics. Prefix sums provide exact trailing windows, including early partial ones.
-let sums,hoverAt=0,heatRows=[],currentRange;
-const references=[[1,10000,-52.7,1.9,25.7],[20001,30000,-35.5,35.6,22.6],[45001,55000,-10.6,78.1,13.8],[90001,100000,-10.4,79.1,13.9]];
-const mean=(k,e,from=Math.max(1,e-C.window+1))=>(sums[k][e]-sums[k][from-1])/(e-from+1);
-function report(){
-  return '<section class="panel"><div class="heading"><h2>Training windows</h2><small>Live / grey reference</small></div><div class="scroll"><table><thead><tr><th>Episodes</th><th>Reward</th><th>Success</th><th>Steps</th></tr></thead><tbody>'+
-    references.filter(r=>r[1]<=C.episodes).map(([a,b,...ref])=>'<tr><td>'+fmt(a)+'–'+fmt(b)+'</td>'+ref.map((x,i)=>'<td title="Mean across '+fmt(b-a+1)+' episodes">'+(i===1?pct(mean(i,b,a)):f(mean(i,b,a),1))+' <small>/ '+x+(i===1?'%':'')+'</small></td>').join('')+'</tr>').join('')+
-    '</tbody></table></div><p class="padded muted">The grey figures come from a separate run. The simulation charges one step for every action, including delivery.</p></section>';
-}
-function selector(id,items,name){
-  return '<select aria-label="'+name+'" id="'+id+'">'+items.map((x,i)=>'<option value="'+i+'">'+x+'</option>').join('')+'</select>';
-}
-function inspector(){
-  return '<section id="inspector" class="panel"><div class="heading"><h2>Q-table inspector</h2><button id="follow" aria-pressed="true">Follow robot</button></div><div class="padded"><div id="slice" class="row">'+
-    selector('node',nodes.map(n=>n.name),'Node')+selector('level',batteries.slice(0,3),'Battery')+selector('held',['Empty tray','Carrying'],'Parcel')+selector('room',rooms,'Room')+
-    '</div><div id="values"></div><p class="muted">Click any pad to inspect it. Battery, parcel and room also control the floor overlays.</p></div></section>';
-}
-function inspect(){
-  if(!data||!$('node'))return;
-  if(isOn('follow')){
-    const o=phase===7&&ev.out.next!==-1?ev.out:state;
-    $('node').value=o.node.id;$('level').value=o.b;$('held').value=o.h;$('room').value=o.d;
-  }
-  const args=[+$('level').value,+$('held').value,+$('room').value];
-  const s=indexOfState(+$('node').value,...args);
-  $('values').innerHTML='<div class="overline">State '+s+'</div>'+bars(s,best(q,s).a);
-  heatRows=nodes.map(node=>{
-    const st=indexOfState(node.id,...args),{a,max}=best(q,st);
-    const count=states[st].valid.reduce((sum,i)=>sum+n[st*8+i],0);
-    const k=best(optimal.q,st).a;
-    return {node,a,max,count,k};
-  });
-  const vals=heatRows.map(r=>r.max),lo=Math.min(...vals),hi=Math.max(...vals);
-  currentRange=[lo,hi,Math.max(1,...heatRows.map(r=>r.count))];
-  $('legend').hidden=!['heat','policy','visits'].some(isOn)&&!compare;
-  $('legend').innerHTML=batteries[args[0]]+' · '+(args[1]?'Parcel':'Empty')+' · '+rooms[args[2]]+
-    (isOn('heat')?'<br>'+f(lo,2)+' <span class="scale"></span> '+f(hi,2):'')+
-    (isOn('visits')?'<br>Halo · 0 to '+fmt(currentRange[2])+' visits':'')+
-    (compare?'<br>Pink outline · policies differ':'');
-}
-function overlays(){
-  const [lo,hi,mx]=currentRange;
-  for(const {node,a,max,count,k} of heatRows){
-    const [x,y]=xy(node);
-    if(isOn('visits'))glow(x,y,63,'#49dfff'+Math.round(245*Math.log1p(count)/Math.log1p(mx)).toString(16).padStart(2,'0'),.58);
-    if(isOn('heat')){
-      const t=(max-lo)/(hi-lo||1);
-      oval(x,y,46,23,'hsla('+t*155+',80%,55%,.8)','#fff9');
-    }
-    if(compare&&k!==a)oval(x,y,49,25,null,'#ff75c6',4);
-    if(isOn('policy')){
-      if(a<4)local(x,y,()=>{
-        g.rotate(Math.atan2(a===0||a===3?-1:1,a<2?2:-2));
-        g.shadowColor='#0af';g.shadowBlur=8;
-        for(const [c,w] of [['#0e2949',9],['#e1ffff',4]])path([[-15,0],[16,0],[6,-9],[16,0],[6,9]],null,c,w);
-      });else tag(['Pick','Drop','Charge','Wait'][a-4],x,y,'#a5fff2',13);
-    }
-    if(isOn('labels')){
-      rect(x-13,y+12,26,17,'#21182bb8',4);label(node.name,x,y+21,'#fffeefdf',13);
-    }
-  }
-}
-function hit(e){
-  const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*1080/r.width-540,y=(e.clientY-r.top)*700/r.height-145;
-  const a=Math.round((y/47+x/94)/2),b=Math.round((y/47-x/94)/2);
-  return a>=0&&a<=4&&b>=0&&b<=4?'ABCDE'[a]+(b+1):'';
-}
-canvas.onmousemove=e=>{
-  const id=hit(e),r=heatRows[ids[id]];
-  canvas.title=id==='C3'?'Atrium (void, not traversable)':r?id+' · '+actions[r.a]+' · max Q = '+f(r.max,5)+' · '+fmt(r.count)+' visits'+(compare?' · Optimal '+actions[r.k]:''):'';
-  canvas.style.cursor=r?'pointer':'default';
-};
-canvas.onclick=e=>{const id=ids[hit(e)];if(id!=null){press('follow',false);$('node').value=id;inspect();$('inspector').scrollIntoView({block:'nearest'});}};
-canvas.insertAdjacentHTML('afterend','<div id="legend" hidden></div>');
-for(const id of ['heat','policy','visits','labels'])$(id).onclick=()=>{press(id,!isOn(id));inspect();};
-function plot(){
-  const c=$('curves');if(!c||!c.clientWidth)return;
-  const W=c.clientWidth,H=308,L=50,R=W-51,w=R-L;
-  c.width=W*2;c.height=H*2;
-  const ctx=c.getContext('2d'),style=getComputedStyle(document.body),color=k=>style.getPropertyValue('--'+k).trim();
-  ctx.scale(2,2);ctx.font='11px system-ui';ctx.textBaseline='middle';
-  const X=e=>L+(e-1)*w/(C.episodes-1);
-  function line(pts,c,lw=1,dash=[]){
-    ctx.beginPath();ctx.strokeStyle=c;ctx.lineWidth=lw;ctx.setLineDash(dash);
-    for(const [x,y] of pts)ctx.lineTo(x,y);ctx.stroke();ctx.setLineDash([]);
-  }
-  function txt(v,x,y,c='dim',align='center'){ctx.textAlign=align;ctx.fillStyle=color(c);ctx.fillText(v,x,y);}
-  const end=C.episodes;
-  for(let k=0;k<2;k++){
-    const top=29+k*143,base=top+102,accent=color(k?'violet':'accent');
-    const Y=v=>base-102*(k?v:(v+80)/80);
-    txt(k?'Delivery success':'Total reward',L,top-15,'text','left');
-    for(let i=0;i<=4;i++){
-      const y=base-i*25.5;
-      line([[L,y],[R,y]],color('line'));
-      txt(k?i*25+'%':(i-4)*20,L-9,y,'dim','right');
-      if(i%2===0)txt(f(i/4,1),R+9,y,'gold','left');
-    }
-    const pts=[];
-    for(let x=0;x<=w;x++){
-      const e=1+Math.round((end-1)*x/w);
-      pts.push([L+x,Y(mean(k,e))]);
-    }
-    const fade=ctx.createLinearGradient(0,top,0,base);fade.addColorStop(0,accent+'49');fade.addColorStop(1,accent+'03');
-    ctx.save();ctx.beginPath();ctx.rect(L,top,w,102);ctx.clip();
-    line(pts,accent,2);ctx.lineTo(R,base);ctx.lineTo(L,base);ctx.fillStyle=fade;ctx.fill();ctx.restore();
-    const ref=Y(k?.79:-10.4);
-    line([[L,ref],[R,ref]],color('dim'),1.3,[3,4]);
-    line([[L,base-102*epsilon(1)],[X(Math.min(C.anneal,end)),base-102*epsilon(Math.min(C.anneal,end))],[R,base-102*epsilon(end)]],color('gold'),1.4,[6,5]);
-    for(const e of C.checkpoints)if(e<=end)line([[X(e),base],[X(e),base+6]],color('dim'));
-    for(const e of [ep,hoverAt])if(e){
-      line([[X(e),top],[X(e),base]],color('text'),1.3,e===ep?[]:[3,2]);
-      ctx.beginPath();ctx.arc(X(e),Y(mean(k,e)),4,0,Math.PI*2);ctx.fillStyle=accent;ctx.fill();
-    }
-  }
-  for(let i=0;i<=4;i++)txt(fmt(end*i/4),L+i*w/4,296);
-  if(w>460)txt('ε reaches '+C.epsilonEnd+' at episode '+fmt(C.anneal),X(C.anneal),14,'gold');
-}
-function stats(){
-  if(!$('stats')||!data||!sums)return;
-  const span='Over the last '+fmt(Math.min(ep,C.window))+' training episodes';
-  $('stats').innerHTML=[['Episode',fmt(ep),'Completed training episodes'],['Epsilon',f(epsilon(ep),4),'Linear exploration schedule'],['Success',pct(mean(1,ep)),span],['Mean reward',f(mean(0,ep),2),span],['Mean steps',f(mean(2,ep),2),span],['Pairs visited',fmt(data.history[3][ep])+' / '+pairs,'Count of legal pairs with N greater than zero']].map(([k,v,t])=>'<div title="'+t+'"><small>'+k+'</small><b>'+v+'</b></div>').join('');
-  plot();
-}
-function replayUI(){
-  sums=data.history.slice(0,3).map(h=>{const sum=h.slice();for(let i=1;i<h.length;i++)sum[i]+=sum[i-1];return sum;});
-  $('modeControls').innerHTML='<div class="controls"><label>Checkpoint <select id="checkpoint">'+Object.keys(data.snapshots).map(e=>'<option value="'+e+'">'+fmt(+e)+'</option>').join('')+'</select></label><label title="Fast-forward training">Fast-forward <input type="range" min="1" max="'+C.episodes+'" id="scrub"></label><button id="watch">'+icon('play')+' Watch one episode here</button></div>';
-  $('analytics').innerHTML='<section class="panel section" id="trainingCharts"><div class="heading"><h2 class="inline">'+icon('chart')+' Training curves</h2><small>'+fmt(C.window)+'-episode moving average　 <span class="gold">┄ ε</span>　┄ Report −10.4 / 79%</small></div><div class="stats" id="stats"></div><div id="charts"><canvas id="curves" aria-label="Reward and success rate by episode"></canvas><div id="hover" class="panel" hidden></div></div></section><div class="split section">'+report()+inspector()+'</div>';
-  $('scrub').value=ep;$('checkpoint').value=ep;
-  function seek(v){
-    ep=+v;trial=0;$('scrub').value=ep;
-    $('checkpoint').querySelector('[data-custom]')?.remove();
-    if(!data.snapshots[ep])$('checkpoint').insertAdjacentHTML('beforeend','<option data-custom value="'+ep+'">'+fmt(ep)+'</option>');
-    $('checkpoint').value=ep;
-    reset();
-  }
-  $('scrub').oninput=e=>seek(e.target.value);$('checkpoint').onchange=e=>seek(e.target.value);
-  $('watch').onclick=()=>{reset();run();};
-  $('curves').onpointermove=e=>{
-    const W=$('curves').clientWidth;
-    hoverAt=Math.round(clamp((e.offsetX-50)/(W-101))*(C.episodes-1))+1;
-    const h=$('hover');h.hidden=false;h.style.left=Math.max(0,Math.min(W-185,e.offsetX+23))+'px';
-    h.innerHTML='Episode '+fmt(hoverAt)+'<br>Reward '+f(mean(0,hoverAt),5)+'<br>Success '+f(100*mean(1,hoverAt),4)+'%<br>ε '+f(epsilon(hoverAt),7);
-    plot();
-  };
-  $('curves').onpointerleave=()=>{hoverAt=0;$('hover').hidden=true;plot();};
-  $('curves').onclick=()=>{if(hoverAt)seek(hoverAt);};
-}
-function setup(){
-  if(demo())demoUI();else replayUI();
-  updateSlice=inspect;overlay=overlays;refreshStats=stats;
-  $('slice').onchange=()=>{press('follow',false);inspect();};
-  $('follow').onclick=()=>{press('follow',!isOn('follow'));inspect();};
-  trial=0;reset();
-}
-window.addEventListener('resize',plot);
-// Greedy demonstration and paired stochastic tests.
-let paired=[],results=null;
-const benchRefs=[[82.9,-5.65,11.7],[82.9,-5.65,11.7],[76.1,-6.85,12.6],[83,-6.80,15.4]];
-function benchmarkTable(){
-  $('bench').innerHTML='<table><thead><tr><th>Room / policy</th><th>Success</th><th>Return</th><th>Steps</th></tr></thead><tbody>'+
-    benchRefs.map((r,i)=>'<tr><td>'+rooms[i>>1]+' · '+(i%2?'Optimal':'Q-learning')+'</td>'+
-      r.map((v,j)=>'<td title="'+['Delivered ÷ episodes','Mean sum of discounted rewards','Actions ÷ episodes'][j]+'">'+
-        (results?(j===0?f(100*results[i][j],2)+'%':f(results[i][j],2)):'—')+' <small>/ '+v+(j?'':'%')+'</small></td>').join('')+'</tr>').join('')+'</tbody></table>';
-  $('finding').textContent=results?'Optimal success across both rooms is '+pct((results[1][0]+results[3][0])/2)+' with drain '+f(pDrain,2)+'. Compare 0.25 and 0.10 to see how battery design limits delivery.':'Each policy faces the same draws. Tests include traffic and drain even when the route preview is deterministic.';
-}
-function testPolicies(){
-  testing?.terminate();results=null;benchmarkTable();
-  $('evaluate').disabled=true;$('testProgress').hidden=false;$('testProgress').value=0;
-  testing=worker('evaluate',[data.snapshots[C.episodes].q,optimal.q,seed,pDrain],
-    v=>$('testProgress').value=v/(4*C.tests),
-    v=>{results=v;$('testProgress').hidden=true;$('evaluate').disabled=false;benchmarkTable();});
-}
-// Complete both routes with the same per-step tape, even if one terminates first.
-function pairedRoutes(){
-  const d=state.d;
-  paired=[q,optimal.q].map(policy=>{
-    const tape=mulberry32((seed+C.episodes*7591+trial*17713)^0x537dae);
-    let s=start(d),score=0,route=[];
-    for(let t=1;t<=C.maxSteps;t++){
-      const a=best(policy,s,tape()).a,m=tape(),b=tape(),out=transition(s,a,clean?0:m,clean?1:b,pDrain,t);
-      route.push(states[s].node.name+(a===4?'↑':a===5?'✓':a===6?'ϟ':a===7?'·':out.moved?'':'×'));
-      score+=out.r*C.gamma**(t-1);s=out.next;
-      if(out.end)return {score,route,end:out.end};
-    }
-  });
-}
-function comparison(){
-  if(!compare)return;
-  if(stepNo===0&&phase===0)pairedRoutes();
-  $('pair').innerHTML='<div class="heading"><h2>Paired routes</h2><small>Violet ghost · Value Iteration</small></div><div class="padded">'+
-    paired.map(({score,route,end},i)=>'<h3 class="'+(i?'purple':'mint')+'">'+(i?'Value Iteration':'Q-learning')+' · '+end+' · '+route.length+' steps · '+f(score,2)+' return</h3><div class="route">'+route.map((x,j)=>j===stepNo?'<strong class="gold">'+x+'</strong>':x).join(' → ')+'</div>').join('')+
-    '<p class="muted">↑ Pick up　✓ Deliver　× Blocked　ϟ Charge<br>Full routes share the same draws. Animation stops with the learned policy. Outlines show disagreements in this slice.</p></div>';
-}
-function demoUI(){
-  $('modeControls').innerHTML='<div class="controls"><label>Destination <select id="destination"><option value="random">Random</option><option value="0">R204</option><option value="1">R209</option></select></label><label title="No blocking or battery drain"><input type="checkbox" id="clean">Deterministic route</label><label><input type="checkbox" id="compare">Compare with optimal</label></div>';
-  $('analytics').innerHTML='<section class="panel section"><div class="heading"><h2 class="inline">'+icon('chart')+' Greedy policy tests</h2><button class="primary" id="evaluate">Run '+fmt(C.tests)+' test episodes per destination</button></div>'+
-    '<div class="controls"><label>Battery drain <input id="drain" type="range" min="0" max=".5" step=".01" value="'+pDrain+'"><b id="prob">'+f(pDrain,2)+'</b></label><button id="lowDrain">0.10</button><button id="normalDrain">Restore '+C.drain+'</button><small id="iteration"></small></div>'+
-    '<progress id="testProgress" max="1" hidden></progress><div class="scroll" id="bench"></div><div class="padded muted">Live / grey report reference at 0.25 drain. <span id="finding"></span></div></section>'+
-    '<div class="section split"><section class="panel" id="pair"></section>'+inspector()+'</div>';
-  $('pair').innerHTML='<div class="heading"><h2>Clean delivery routes</h2></div><div class="padded" id="routes"></div>';
-  $('destination').value=goal;$('clean').checked=clean;$('compare').checked=compare;
-  $('destination').onchange=e=>{goal=e.target.value;trial=0;reset();};
-  $('clean').onchange=e=>{clean=e.target.checked;reset();};
-  $('compare').onchange=e=>{compare=e.target.checked;testing?.terminate();setup();};
-  $('evaluate').onclick=testPolicies;
-  const iteration=()=>$('iteration').textContent='Value Iteration · '+optimal.iter+' sweeps · residual '+optimal.delta.toExponential(1);
-  iteration();
-  function drain(p){
-    pDrain=p;$('prob').textContent=f(p,2);$('drain').value=p;
-    optimal=solve(p);iteration();reset();testPolicies();
-  }
-  $('drain').oninput=e=>$('prob').textContent=f(+e.target.value,2);
-  $('drain').onchange=e=>drain(+e.target.value);
-  $('lowDrain').onclick=()=>drain(.1);$('normalDrain').onclick=()=>drain(C.drain);
-  extra=comparison;
-  if(!compare){
-    const paths=rooms.map((r,d)=>{
-      const route=[];let s=start(d);
-      for(let i=0;i<C.maxSteps&&s>=0;i++){
-        const a=best(data.snapshots[C.episodes].q,s).a;
-        route.push(states[s].node.name+(a===4?' (pick up)':a===5?' (drop off)':''));
-        s=transition(s,a).next;
+      .flash i {
+        animation: flash 0.57s ease-out;
       }
-      return route;
-    });
-    $('routes').innerHTML=paths.map((path,i)=>'<h3>'+rooms[i]+'</h3><div class="route">'+path.join(' → ')+'</div>').join('')+
-      '<p class="muted">Deterministic playback disables blockage and drain. '+(paths.flat().includes('D3')?'This policy visits the lift.':'Neither route passes the lift.')+'</p>';
-  }
-  benchmarkTable();
-}
-function switchMode(next){
-  if(next===mode)return;clearInterval(exampleTimer);exampleTimer=null;
-  playback(false);testing?.terminate();results=null;
-  mode=next;extra=()=>{};compare=false;pDrain=C.drain;optimal=solve();
-  for(const id of ['demo','replay','td'])press(id,id===next);
-  $('app').hidden=!data||next==='td';$('example').hidden=next!=='td';$('tools').hidden=next==='td';
-  if(next==='td')worked();else if(data)setup();
-}
-for(const id of ['demo','replay','td'])$(id).onclick=()=>switchMode(id);
-// Separate fixed-alpha example. Each cell uses the previous episode's downstream value.
-let exampleTimer;
-function worked(){
-  const rows=junction(),notation=['Q₃','Q₂','Q₁','Arrival'];
-  const round=x=>(x<0?'−':'')+(Math.round(Math.abs(x)*100+1e-10)/100).toFixed(2);
-  let at=0;
-  $('example').innerHTML='<section class="panel"><div class="heading"><h2>TD Example · Junction J</h2><span class="badge">α = '+C.exampleAlpha+'　γ = '+C.gamma+'</span></div><div class="padded"><p>Three moves separate Junction J from a room worth '+C.arrival+'. In this example every move succeeds. Watch the arrival value travel back one move per episode.</p><div class="journey" id="journey"></div><table><thead><tr><th>Episode</th><th>Q₃ · Junction J</th><th>Q₂</th><th>Q₁</th></tr></thead><tbody id="workedRows"></tbody></table><div class="math" id="equation"></div><div class="tools"><button class="primary" id="animate">Play example</button><button id="nextCell">Next move</button><button id="restart">Reset</button></div></div></section>';
-  function render(){
-    const e=Math.ceil(at/3),a=(at+2)%3;
-    const vals=rows[e].map((x,i)=>e&&i>a?rows[e-1][i]:x);
-    $('journey').innerHTML=[...vals,C.arrival].map((v,i)=>'<b class="'+(at&&i===a?'lit':'')+'"><small>'+notation[i]+'</small>'+round(v)+'</b>').join(' → ');
-    $('workedRows').innerHTML=rows.map((row,k)=>'<tr><td>'+(k||'Start')+'</td>'+row.map((v,i)=>'<td class="'+(k===e&&i===a&&at?'badgeCell mint':'')+'" title="Unrounded value '+v+'">'+(!k||3*(k-1)+i<at?round(v):'—')+'</td>').join('')+'</tr>').join('');
-    const old=rows[e-1]?.[a],future=rows[e-1]?.[a+1]??C.arrival;
-    $('equation').textContent=at?notation[a]+' ← '+f(old,5)+' + '+C.exampleAlpha+' × ('+C.stepCost+' + '+C.gamma+' × '+f(future,5)+' − '+f(old,5)+') ≈ '+round(vals[a]):'All estimates start at zero. First update Q₃, then Q₂ and finally Q₁.';
-    if(at===9)stopExample();
-  }
-  function stopExample(){clearInterval(exampleTimer);exampleTimer=null;$('animate').textContent='Play example';}
-  $('animate').onclick=()=>{
-    if(exampleTimer){stopExample();return;}
-    if(at===9)at=0;
-    $('animate').textContent='Pause';exampleTimer=setInterval(()=>{at++;render();},1050);
-  };
-  $('restart').onclick=()=>{stopExample();at=0;render();};
-  $('nextCell').onclick=()=>{stopExample();at=at%9+1;render();};
-  render();
-}
-requestAnimationFrame(frame);
-load();
-</script>
-</body>
+      .explain {
+        font-size: 12px;
+        margin: 6px 0 1px 31px;
+        line-height: 1.6;
+      }
+      .coin {
+        margin: 7px 0;
+        position: relative;
+        height: 6px;
+        background: var(--blue);
+        border-radius: 4px;
+      }
+      .coin div {
+        background: var(--gold);
+        height: 100%;
+        border-radius: 4px;
+      }
+      .coin i {
+        position: absolute;
+        top: -4px;
+        background: var(--text);
+        width: 3px;
+        height: 14px;
+      }
+      .math {
+        font:
+          12px/1.6 ui-monospace,
+          monospace;
+      }
+      @keyframes appear {
+        from {
+          opacity: 0;
+          transform: translateY(4px);
+        }
+      }
+      .math div {
+        animation: appear 0.2s both;
+        animation-delay: calc(var(--i) * 0.11s);
+      }
+      details {
+        border-top: 1px solid var(--line);
+      }
+      summary {
+        cursor: pointer;
+        padding: 12px 16px;
+        color: var(--dim);
+        font-size: 13px;
+        font-weight: 600;
+      }
+      summary:hover {
+        color: var(--text);
+      }
+      .scroll {
+        overflow: auto;
+        max-height: 240px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        text-align: right;
+      }
+      td,
+      th {
+        padding: 9px;
+        border-bottom: 1px solid var(--line);
+        white-space: nowrap;
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+      .section {
+        margin-top: 16px;
+      }
+      .padded {
+        padding: 18px;
+      }
+      #summary {
+        position: absolute;
+        top: 44%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: min(410px, 88%);
+        box-shadow: 0 20px 60px #030714bb;
+        text-align: center;
+      }
+      #summary p {
+        margin: 12px 0;
+      }
+      .route {
+        max-height: 88px;
+        overflow: auto;
+        font: 12px/1.7 monospace;
+        color: var(--dim);
+        margin-bottom: 14px;
+      }
+      dialog {
+        padding: 22px;
+        max-width: min(90vw, 480px);
+        color: var(--text);
+      }
+      dialog::backdrop {
+        background: #020819aa;
+      }
+      dt {
+        color: var(--accent);
+        font-weight: 600;
+        margin-top: 9px;
+      }
+      dd {
+        margin: 0;
+      }
+      @media (max-width: 1150px) {
+        .layout {
+          grid-template-columns: minmax(0, 1.4fr) minmax(385px, 1fr);
+        }
+        .tabs {
+          gap: 10px;
+        }
+        .tabs button {
+          font-size: 13px;
+        }
+        .tools {
+          gap: 5px;
+        }
+        .controls {
+          padding: 10px;
+        }
+        .stageTools {
+          bottom: 9px;
+        }
+        .stageTools button {
+          padding: 0 6px;
+        }
+        .phase {
+          padding: 4px 6px;
+        }
+        .qrow {
+          gap: 6px;
+          grid-template-columns: 104px 1fr 52px 40px;
+        }
+      }
+      @media (max-width: 1000px) {
+        nav {
+          padding-bottom: 10px;
+        }
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        .sim,
+        .trace {
+          min-width: 0;
+        }
+        .qrow {
+          line-height: 2;
+        }
+        header {
+          flex-wrap: wrap;
+        }
+        .stageTools {
+          bottom: 7px;
+        }
+      }
+      @media (max-width: 640px) {
+        main {
+          padding: 0 9px 24px;
+        }
+        .logo {
+          width: 35px;
+          height: 35px;
+        }
+        .tabs {
+          gap: 6px;
+        }
+        .tabs button {
+          font-size: 11px;
+        }
+        .tabs svg,
+        .tools button:not(.primary) svg,
+        .compass {
+          display: none;
+        }
+        .tools button,
+        .tools select {
+          padding: 0 7px;
+          font-size: 12px;
+        }
+        .primary {
+          min-width: 70px;
+        }
+        .level {
+          font-size: 8px;
+          top: 5px;
+          left: 5px;
+          padding: 4px;
+        }
+        .hud small {
+          font-size: 8px;
+          letter-spacing: 0;
+        }
+        .hud b {
+          font-size: 11px;
+        }
+        .hud svg {
+          display: none;
+        }
+        .stageTools {
+          left: 5px;
+          right: 5px;
+        }
+        .stageTools button {
+          font-size: 10px;
+          height: 25px;
+          padding: 0 5px;
+        }
+        .stageTools svg {
+          display: none;
+        }
+        .stage {
+          padding-bottom: 25px;
+        }
+        .state {
+          margin-left: 0;
+        }
+        .phaseTop {
+          font-size: 12px;
+        }
+        .phaseTop > span:last-child {
+          font-size: 10px;
+        }
+        .controls label {
+          flex: auto;
+        }
+        .math {
+          font-size: 11px;
+        }
+        .row {
+          flex-wrap: wrap;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        padding: 14px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .stats div {
+        padding: 0 18px;
+        border-right: 1px solid var(--line);
+      }
+      .stats b {
+        display: block;
+        font-size: 19px;
+        font-weight: 650;
+        letter-spacing: -0.45px;
+        margin-top: 4px;
+      }
+      #charts {
+        position: relative;
+        padding: 0 12px 10px;
+      }
+      #curves {
+        width: 100%;
+        height: 308px;
+        display: block;
+        cursor: crosshair;
+      }
+      #hover {
+        pointer-events: none;
+        position: absolute;
+        top: 46px;
+        padding: 10px;
+        font-size: 12px;
+        box-shadow: 0 6px 15px #0004;
+      }
+      .split {
+        display: grid;
+        grid-template-columns: 1.15fr 1fr;
+        gap: 16px;
+      }
+      .split > section {
+        min-width: 0;
+      }
+      .split .qrow {
+        line-height: 2;
+      }
+      #slice {
+        flex-wrap: wrap;
+        gap: 7px;
+        margin-bottom: 12px;
+      }
+      #slice select {
+        padding: 0 6px;
+      }
+      #legend {
+        position: absolute;
+        right: 15px;
+        bottom: 57px;
+        font-size: 11px;
+        background: #0b1223df;
+        border-radius: 7px;
+        padding: 6px;
+        color: white;
+      }
+      .scale {
+        display: inline-block;
+        width: 74px;
+        height: 8px;
+        border-radius: 3px;
+        background: linear-gradient(90deg, #e86269, #efd85b, #39dda0);
+      }
+      #guide {
+        overflow-y: auto;
+      }
+      .scroll::-webkit-scrollbar,
+      #phases::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      .scroll::-webkit-scrollbar-thumb,
+      #phases::-webkit-scrollbar-thumb {
+        background: var(--line);
+        border-radius: 6px;
+      }
+      @media (min-width: 1001px) {
+        .trace {
+          contain: size;
+          min-height: 665px;
+        }
+        .sim {
+          min-height: 675px;
+        }
+        #phases {
+          overflow: auto;
+          min-height: 0;
+        }
+        .trace:has(details[open]) {
+          contain: none;
+        }
+        .trace:has(details[open]) #phases {
+          min-height: 630px;
+        }
+      }
+      @media (max-width: 1100px) {
+        .split {
+          grid-template-columns: 1fr;
+        }
+        .stats {
+          grid-template-columns: repeat(3, 1fr);
+          row-gap: 12px;
+        }
+      }
+      @media (max-width: 640px) {
+        .stats {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .stats b {
+          font-size: 15px;
+        }
+        .stats small {
+          font-size: 9px;
+        }
+      }
+      #example {
+        max-width: 960px;
+        margin: 3vh auto;
+      }
+      #example .padded {
+        padding: clamp(15px, 3vw, 36px);
+      }
+      .journey {
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+        gap: 6px;
+        margin: 24px 0;
+      }
+      .journey b {
+        display: grid;
+        place-content: center;
+        text-align: center;
+        background: var(--row);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        flex: 1;
+        min-height: 82px;
+        font-size: 18px;
+      }
+      .journey b.lit {
+        background: var(--tint);
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      #example td {
+        font-size: 15px;
+        padding: 13px;
+      }
+      #example .math {
+        min-height: 58px;
+        display: flex;
+        align-items: center;
+        color: var(--accent);
+        font-size: 14px;
+      }
+      @keyframes roll {
+        from {
+          transform: rotate(-160deg);
+        }
+        to {
+          transform: rotate(0);
+        }
+      }
+      .die {
+        display: inline-block;
+        animation: roll 0.35s;
+        font-size: 18px;
+      }
+      @media (min-width: 1001px) {
+        #phases:has(.phase:nth-child(7).live) .phase {
+          padding-block: 3px;
+        }
+        #phases:has(.phase:nth-child(7).live) .qrow {
+          line-height: 1.43;
+        }
+      }
+      @media (min-width: 1001px) and (max-width: 1170px) {
+        #phases:has(.phase:nth-child(7).live) .state {
+          display: none;
+        }
+        #phases .math {
+          font-size: 11px;
+        }
+      }
+      @media (max-width: 470px) {
+        #example th {
+          font-size: 9px;
+          letter-spacing: 0;
+          padding: 4px;
+        }
+        #example td {
+          padding: 6px;
+        }
+        #example .padded {
+          padding: 10px;
+        }
+        .phaseTop {
+          gap: 5px;
+        }
+        .phaseTop > span:last-child {
+          white-space: normal;
+          text-align: right;
+        }
+        .qrow {
+          grid-template-columns: 100px 1fr 46px 49px;
+        }
+        .hud {
+          padding-inline: 4px;
+        }
+        .tabs {
+          flex-wrap: wrap;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <script id="engine">
+      'use strict';
+      // Single source of truth for the hotel, training and evaluation.
+      const CONFIG = {
+        gamma: 0.9,
+        epsilonStart: 1,
+        epsilonEnd: 0.05,
+        anneal: 50000,
+        alphaMin: 0.02,
+        exponent: 0.6,
+        episodes: 100000,
+        maxSteps: 200,
+        success: 0.8,
+        drain: 0.25,
+        stepCost: -1,
+        waitExtra: -1,
+        depletion: -20,
+        DELIVERY_REWARD: 9,
+        window: 2000,
+        tests: 20000,
+        tolerance: 1e-10,
+        checkpoints: [1, 100, 1000, 5000, 10000, 25000, 50000, 75000, 100000],
+        exampleAlpha: 0.5,
+        arrival: 9,
+      };
+      const C = CONFIG;
+      function mulberry32(seed) {
+        return () => {
+          let t = (seed = (seed + 0x6d2b79f5) | 0);
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      // Environment. Only actual nodes receive an index. N/E/S/W use action IDs 0–3.
+      const nodes = [],
+        edges = [],
+        ids = {},
+        actions = [
+          'Move North',
+          'Move East',
+          'Move South',
+          'Move West',
+          'Pick up',
+          'Drop off',
+          'Charge',
+          'Wait',
+        ];
+      const batteries = ['High', 'Medium', 'Low', 'Empty'],
+        rooms = ['R204', 'R209'];
+      for (let y = 0; y < 5; y++)
+        for (let x = 0; x < 5; x++) {
+          if (x === 2 && y === 2) continue;
+          const name = 'ABCDE'[x] + (y + 1),
+            id = nodes.length;
+          ids[name] = id;
+          nodes.push({ id, x, y, name, to: [] });
+        }
+      for (const n of nodes)
+        for (const m of nodes) {
+          const a =
+            m.x === n.x && m.y === n.y + 1 ? 2 : m.y === n.y && n.y % 2 && m.x === n.x + 1 ? 1 : -1;
+          if (a < 0) continue;
+          n.to[a] = m.id;
+          m.to[(a + 2) % 4] = n.id;
+          edges.push([n, m]);
+        }
+      const indexOfState = (n, b, h, d) => ((n * 3 + b) * 2 + h) * 2 + d;
+      const states = Array.from({ length: nodes.length * 12 }, (_, s) => {
+        const node = nodes[Math.floor(s / 12)],
+          b = Math.floor(s / 4) % 3,
+          h = (s >> 1) & 1,
+          d = s & 1;
+        const valid = actions
+          .map((_, a) => a)
+          .filter((a) =>
+            a < 4
+              ? node.to[a] != null
+              : a === 4
+                ? !h && node.name === 'B3'
+                : a === 5
+                  ? h && node.name === ['D1', 'E5'][d]
+                  : a === 6
+                    ? node.name === 'A5'
+                    : true,
+          );
+        return { s, node, b, h, d, valid };
+      });
+      const pairs = states.reduce((sum, s) => sum + s.valid.length, 0);
+      const start = (d) => indexOfState(ids.A5, 0, 0, d);
+      function transition(s, a, moveDraw = 0, batteryDraw = 1, p = C.drain, t = 1) {
+        const { node, b, h, d, valid } = states[s];
+        if (!valid.includes(a)) throw Error('Invalid action');
+        const moved = a < 4 && moveDraw < C.success,
+          drain = moved && batteryDraw < p;
+        const n = nodes[moved ? node.to[a] : node.id],
+          level = a === 6 ? 0 : b + Number(drain);
+        const held = a === 4 ? 1 : a === 5 ? 0 : h,
+          empty = level === 3,
+          delivered = a === 5;
+        const end = delivered ? 'Delivered' : empty ? 'Battery empty' : t >= C.maxSteps ? 'Timeout' : '';
+        const r =
+          C.stepCost +
+          (a === 7 ? C.waitExtra : 0) +
+          (empty ? C.depletion : 0) +
+          (delivered ? C.DELIVERY_REWARD : 0);
+        return {
+          next: end ? -1 : indexOfState(n.id, level, held, d),
+          node: n,
+          b: level,
+          h: held,
+          d,
+          moved,
+          drain,
+          end,
+          r,
+        };
+      }
+
+      // Q-learning. Training and interactive playback share selection and update rules.
+      const epsilon = (e) =>
+        e >= C.anneal
+          ? C.epsilonEnd
+          : Math.max(
+              C.epsilonEnd,
+              C.epsilonStart - ((C.epsilonStart - C.epsilonEnd) * (e - 1)) / Math.max(1, C.anneal - 1),
+            );
+      const alpha = (n) => Math.max(C.alphaMin, 1 / n ** C.exponent);
+      function best(q, s, u = 0) {
+        let max = -Infinity,
+          k = 0;
+        const valid = states[s].valid;
+        for (const a of valid) {
+          const v = q[s * 8 + a];
+          if (v > max) {
+            max = v;
+            k = 1;
+          } else if (v === max) k++;
+        }
+        let i = Math.floor(k * u);
+        for (const a of valid) if (q[s * 8 + a] === max && i-- === 0) return { a, max, k };
+      }
+      function decide(q, s, eps, rand) {
+        const greedy = best(q, s, rand()),
+          u = rand(),
+          explore = u < eps,
+          valid = states[s].valid;
+        const a = explore ? valid[Math.floor(rand() * valid.length)] : greedy.a;
+        return { a, u, explore, greedy };
+      }
+      function update(q, n, s, a, out, write = true) {
+        const j = s * 8 + a,
+          count = n[j] + 1,
+          rate = alpha(count),
+          old = q[j];
+        const future = out.end ? 0 : best(q, out.next).max;
+        const target = out.r + C.gamma * future,
+          error = target - old,
+          value = old + rate * error;
+        if (write) {
+          q[j] = value;
+          n[j] = count;
+        }
+        return { j, count, rate, old, future, target, error, value };
+      }
+      function train(seed, progress = () => {}) {
+        const rand = mulberry32(seed),
+          q = new Float64Array(states.length * 8),
+          n = new Uint32Array(q.length);
+        const history = Array.from({ length: 4 }, () => new Float64Array(C.episodes + 1)),
+          snapshots = {};
+        // Compact update journal makes any episode addressable without retraining.
+        const journal = [],
+          offsets = new Uint32Array(C.episodes + 1);
+        let visited = 0,
+          at = 0;
+        for (let e = 1; e <= C.episodes; e++) {
+          let s = start(+(rand() < 0.5)),
+            total = 0;
+          for (let t = 1; t <= C.maxSteps; t++) {
+            const { a } = decide(q, s, epsilon(e), rand);
+            const m = a < 4 ? rand() : 1,
+              b = m < C.success ? rand() : 1;
+            const out = transition(s, a, m, b, C.drain, t);
+            if (!n[s * 8 + a]) visited++;
+            const change = update(q, n, s, a, out);
+            if (!(at % 65536)) journal.push([new Uint16Array(65536), new Float64Array(65536)]);
+            const [idx, val] = journal[at >>> 16];
+            idx[at & 65535] = change.j;
+            val[at & 65535] = change.value;
+            at++;
+            total += out.r;
+            if (out.end) {
+              history[0][e] = total;
+              history[1][e] = +(a === 5);
+              history[2][e] = t;
+              history[3][e] = visited;
+              break;
+            }
+            s = out.next;
+          }
+          offsets[e] = at;
+          if (C.checkpoints.includes(e) || e === C.episodes)
+            snapshots[e] = { q: q.slice(), n: n.slice() };
+          if (e % 2000 === 0) progress(e);
+        }
+        return { history, snapshots, offsets, journal };
+      }
+
+      // Value iteration uses the full outcome distribution instead of samples.
+      function solve(p = C.drain) {
+        const q = new Float64Array(states.length * 8),
+          v = new Float64Array(states.length);
+        const rows = states.map(({ s, valid }) =>
+          valid.map((a) => {
+            const outcomes =
+              a < 4
+                ? [
+                    [1 - C.success, 1, 1],
+                    [C.success * (1 - p), 0, 1],
+                    [C.success * p, 0, 0],
+                  ]
+                : [[1, 1, 1]];
+            return outcomes.map(([w, m, b]) => [w, transition(s, a, m, b, p)]);
+          }),
+        );
+        for (let iter = 1; iter <= 10000; iter++) {
+          let delta = 0;
+          for (const { s, valid } of states) {
+            for (let i = 0; i < valid.length; i++) {
+              let sum = 0;
+              for (const [w, o] of rows[s][i]) sum += w * (o.r + (o.end ? 0 : C.gamma * v[o.next]));
+              q[s * 8 + valid[i]] = sum;
+            }
+            delta = Math.max(delta, Math.abs(v[s] - best(q, s).max));
+          }
+          for (const { s } of states) v[s] = best(q, s).max;
+          if (delta < C.tolerance) return { q, v, iter, delta };
+        }
+        throw Error('Value iteration did not converge');
+      }
+      // Common random numbers indexed by episode and step keep paired policies comparable.
+      function evaluate(q, opt, seed, p, progress = () => {}) {
+        const result = [];
+        for (let d = 0; d < 2; d++)
+          for (const policy of [q, opt]) {
+            const rand = mulberry32(seed + 12345 + d);
+            let wins = 0,
+              returns = 0,
+              steps = 0;
+            for (let i = 0; i < C.tests; i++) {
+              const draw = mulberry32(rand() * 4294967296);
+              let s = start(d),
+                discount = 1;
+              for (let t = 1; t <= C.maxSteps; t++) {
+                const a = best(policy, s, draw()).a;
+                const out = transition(s, a, draw(), draw(), p, t);
+                returns += discount * out.r;
+                steps++;
+                discount *= C.gamma;
+                if (out.end) {
+                  wins += +(a === 5);
+                  break;
+                }
+                s = out.next;
+              }
+              if (i % 1000 === 0) progress(result.length * C.tests + i);
+            }
+            result.push([wins / C.tests, returns / C.tests, steps / C.tests]);
+          }
+        return result;
+      }
+      function junction() {
+        const v = [0, 0, 0, C.arrival],
+          rows = [v.slice(0, 3)];
+        for (let episode = 1; episode <= 3; episode++) {
+          for (let i = 0; i < 3; i++) v[i] += C.exampleAlpha * (C.stepCost + C.gamma * v[i + 1] - v[i]);
+          rows.push(v.slice(0, 3));
+        }
+        return rows;
+      }
+    </script>
+    <main>
+      <header>
+        <div class="row">
+          <div class="logo" data-icon="robot"></div>
+          <div>
+            <h1>Indoor Delivery Robot: Q-Learning Visualizer</h1>
+            <p>Reinforcement learning in a simulated hotel</p>
+          </div>
+        </div>
+        <div class="row">
+          <label
+            >Seed
+            <input
+              type="number"
+              id="seed"
+              min="0"
+              max="4294967295"
+              value="2123"
+              title="Changing the seed trains a new reproducible policy"
+          /></label>
+          <button id="help" title="Glossary and keyboard shortcuts" data-icon="help">Guide</button
+          ><button
+            id="theme"
+            class="icon"
+            aria-label="Toggle light and dark theme"
+            data-icon="sun"
+          ></button>
+        </div>
+      </header>
+      <nav>
+        <div class="tabs">
+          <button id="replay" data-icon="replay" aria-pressed="true">Learning Replay</button
+          ><button id="demo" data-icon="route" aria-pressed="false">Greedy Policy Demo</button
+          ><button id="td" data-icon="book" aria-pressed="false">TD Example</button>
+        </div>
+        <div class="tools" id="tools">
+          <button id="play" class="primary" data-icon="play" title="Space">Play</button
+          ><button id="step" data-icon="step" title="Right arrow">Step</button
+          ><button id="phase" data-icon="phase" title="Shift + right arrow">Phase Step</button
+          ><button id="reset" data-icon="reset" title="R">Reset</button>
+          <select id="speed" aria-label="Playback speed">
+            <option value=".5">0.5×</option>
+            <option value="1" selected>1×</option>
+            <option value="2">2×</option>
+            <option value="4">4×</option>
+            <option value="100">Turbo</option>
+          </select>
+        </div>
+      </nav>
+      <div id="training" class="panel progress">
+        <div id="status">Training</div>
+        <progress id="progress"></progress>
+      </div>
+      <div id="app" hidden>
+        <div class="layout">
+          <section class="panel sim">
+            <div class="hud" id="hud"></div>
+            <div class="stage">
+              <canvas
+                id="world"
+                width="1620"
+                height="1050"
+                aria-label="Level 2 hotel with a delivery robot and a central atrium"
+              ></canvas>
+              <div class="level inline" data-icon="layers">LEVEL 2</div>
+              <div class="compass inline" data-icon="arrow">N</div>
+              <div class="stageTools">
+                <div class="tools">
+                  <button id="heat" data-icon="heat" aria-pressed="false">Value heatmap</button
+                  ><button id="policy" data-icon="route" aria-pressed="false">Policy arrows</button
+                  ><button id="visits" data-icon="eye" aria-pressed="false">Visit glow</button>
+                </div>
+                <button id="labels" data-icon="tag" aria-pressed="false" title="Show node labels">
+                  Labels
+                </button>
+              </div>
+              <div id="summary" class="panel padded" hidden></div>
+            </div>
+            <div class="caption">
+              <span data-icon="robot"></span><span id="narrate" aria-live="polite"></span>
+            </div>
+            <div id="modeControls"></div>
+          </section>
+          <section class="panel trace">
+            <div class="heading">
+              <h2 class="inline" data-icon="pulse">Decision panel</h2>
+              <span id="counter" class="badge"></span>
+            </div>
+            <div id="phases"></div>
+            <details id="log">
+              <summary>Step log <span id="logcount"></span></summary>
+              <div class="scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>t</th>
+                      <th>State</th>
+                      <th>Action</th>
+                      <th>Choice</th>
+                      <th>r</th>
+                      <th>Next</th>
+                      <th>TD error</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rows"></tbody>
+                </table>
+              </div>
+            </details>
+          </section>
+        </div>
+        <div id="analytics"></div>
+      </div>
+      <div id="example" hidden></div>
+      <dialog id="guide" class="panel">
+        <h2>How to read a decision</h2>
+        <dl>
+          <dt>ε · Exploration rate</dt>
+          <dd>The chance of trying a random legal action.</dd>
+          <dt>Greedy action</dt>
+          <dd>The action with the highest estimated return. A star marks the winner of a random tie.</dd>
+          <dt>α · Learning rate</dt>
+          <dd>How much of the new evidence changes an estimate.</dd>
+          <dt>γ · Discount factor</dt>
+          <dd>How much a reward one step later is worth today.</dd>
+          <dt>TD error</dt>
+          <dd>The target minus the previous estimate. Positive means better than expected.</dd>
+          <dt>Off-policy learning</dt>
+          <dd>The robot can explore and still learn from the best estimated next action.</dd>
+        </dl>
+        <p>
+          Space plays or pauses. → advances an action. Shift + → advances a phase. R resets. Keys 1–5
+          select speed.
+        </p>
+        <br />
+        <form method="dialog"><button class="primary">Close</button></form>
+      </dialog>
+    </main>
+
+    <script>
+      'use strict';
+      // Renderer. World coordinates use a 2:1 dimetric projection. Cache the lit floor.
+      const $ = (id) => document.getElementById(id),
+        canvas = $('world'),
+        bg = canvas.cloneNode();
+      let g = bg.getContext('2d');
+      const P = (x, y, z = 0) => [540 + (x - y) * 94, 145 + (x + y) * 47 - z];
+      const xy = (n) => P(n.x, n.y);
+      const colors = ['#ffc65b', '#c599ff'],
+        rings = ['#4cffa4', '#ffc34c', '#ff515f', '#596875'];
+      function ink(fill, stroke, w = 1) {
+        if (fill) {
+          g.fillStyle = fill;
+          g.fill();
+        }
+        if (stroke) {
+          g.lineWidth = w;
+          g.strokeStyle = stroke;
+          g.stroke();
+        }
+      }
+      function path(points, fill, stroke, w) {
+        g.beginPath();
+        for (const [x, y] of points) g.lineTo(x, y);
+        if (fill) g.closePath();
+        ink(fill, stroke, w);
+      }
+      function rect(x, y, w, h, c, r = 0, line, lw) {
+        g.beginPath();
+        g.roundRect(x, y, w, h, r);
+        ink(c, line, lw);
+      }
+      function oval(x, y, w, h, c, line, lw) {
+        g.beginPath();
+        g.ellipse(x, y, w, h, 0, 0, Math.PI * 2);
+        ink(c, line, lw);
+      }
+      function grad(x, y, X, Y, ...cs) {
+        const a = g.createLinearGradient(x, y, X, Y);
+        cs.forEach((c, i) => a.addColorStop(i / (cs.length - 1), c));
+        return a;
+      }
+      function glow(x, y, r, c, aspect = 1) {
+        g.save();
+        g.translate(x, y);
+        g.scale(1, aspect);
+        const a = g.createRadialGradient(0, 0, 0, 0, 0, r);
+        a.addColorStop(0, c);
+        a.addColorStop(1, c.slice(0, 7) + '00');
+        oval(0, 0, r, r, a);
+        g.restore();
+      }
+      function label(str, x, y, c, size = 14, weight = 700) {
+        g.font = weight + ' ' + size + 'px system-ui,sans-serif';
+        g.textBaseline = 'middle';
+        g.textAlign = 'center';
+        g.fillStyle = c;
+        g.fillText(str, x, y);
+      }
+      function tag(str, x, y, c = '#e7f6ff', size = 16) {
+        const w = str.length * size * 0.63 + 19;
+        g.save();
+        g.shadowColor = '#07092199';
+        g.shadowBlur = 9;
+        g.shadowOffsetY = 4;
+        rect(x - w / 2, y - 14, w, 28, '#121928f7', 8, c, 1.4);
+        g.restore();
+        label(str, x, y + 1, c, size);
+      }
+      function tile(x, y, w, h, fill, z = 0, line, lw) {
+        path([P(x, y, z), P(x + w, y, z), P(x + w, y + h, z), P(x, y + h, z)], fill, line, lw);
+      }
+      function box(x, y, w, h, z, H, top, left, right) {
+        const a = x + w,
+          b = y + h,
+          Z = z + H;
+        path([P(x, b, z), P(a, b, z), P(a, b, Z), P(x, b, Z)], left);
+        path([P(a, y, z), P(a, b, z), P(a, b, Z), P(a, y, Z)], right);
+        tile(x, y, w, h, top, Z);
+      }
+      function local(x, y, fn, skew = 0) {
+        g.save();
+        g.transform(1, skew, 0, 1, x, y);
+        fn();
+        g.restore();
+      }
+      function plant(x, y, scale = 1) {
+        local(...P(x, y), () => {
+          g.scale(scale, scale);
+          glow(0, 0, 30, '#301224b0', 0.45);
+          const pot = grad(-13, 0, 13, 0, '#6e4c43', '#ffe2b9', '#ae7652', '#543133');
+          path(
+            [
+              [-14, -19],
+              [-10, 0],
+              [10, 0],
+              [14, -19],
+            ],
+            pot,
+          );
+          oval(0, 0, 10, 4, pot);
+          oval(0, -19, 14, 6, '#443537', '#ffc88a', 2);
+          for (let i = 0; i < 13; i++) {
+            g.save();
+            g.translate(0, -18 - (i % 4) * 4);
+            g.rotate(Math.sin(i * 4) * 1.25);
+            const h = 20 + (i % 5) * 4;
+            g.beginPath();
+            g.moveTo(0, 0);
+            g.quadraticCurveTo(-15, -h * 0.67, 0, -h);
+            g.quadraticCurveTo(13, -h * 0.55, 0, 0);
+            ink(['#136451', '#2a9470', '#80bf77', '#1a7758'][i % 4]);
+            path(
+              [
+                [0, 0],
+                [0, 5 - h],
+              ],
+              null,
+              '#d4f89977',
+            );
+            g.restore();
+          }
+        });
+      }
+      function door(x, y, num, south = false, opened = 0) {
+        const target = num === 204 || num === 209,
+          c = colors[+(num === 209)];
+        local(
+          ...P(x, y, south ? -49 : 0),
+          () => {
+            if (south) g.scale(1, 0.66);
+            rect(-30, -72, 60, 73, '#503139', 2, '#be8d5e', 2);
+            rect(-25, -68, 50, 69, '#150f1f');
+            g.save();
+            g.translate(-24, 0);
+            g.scale(1 - 0.92 * opened, 1);
+            rect(0, -67, 48, 67, grad(0, 0, 48, 0, '#653627', '#ad623b', '#733925'), 1, '#e0a059');
+            for (let i = 0; i < 2; i++) rect(5, -61 + 32 * i, 38, 24, '#481a1833', 1, '#eeba7066', 1.4);
+            oval(39, -24, 3, 3, '#ffd981');
+            rect(32, -25, 9, 2, '#ffe398');
+            if (target) glow(24, -49, 34, c + 'b0');
+            rect(6, -58, 36, 17, target ? c : '#58372a', 3, '#deb178');
+            label(num, 24, -49, target ? '#281425' : '#ffdb94', 13);
+            g.restore();
+          },
+          0.5,
+        );
+      }
+      function atrium() {
+        const points = [P(1.39, 1.39), P(2.61, 1.39), P(2.61, 2.61), P(1.39, 2.61)];
+        g.save();
+        path(points, '#0c162b', '#805635', 6);
+        g.clip();
+        for (let i = 0; i < 8; i++)
+          for (let j = 0; j < 8; j++)
+            tile(1.2 + i * 0.2, 1.2 + j * 0.2, 0.2, 0.2, (i + j) % 2 ? '#53536b' : '#777087', -21);
+        rect(410, 265, 260, 140, grad(0, 291, 0, 399, '#091226', '#19233887', '#080d2550'));
+        oval(540, 352, 40, 19, '#152643', '#c29063', 4);
+        oval(540, 348, 38, 17, '#247c99', '#b4cbbf', 3);
+        for (let i = 0; i < 3; i++) oval(540, 347, i * 8 + 10, i * 4 + 5, null, '#65e5ec', 1.3);
+        for (let i = -2; i <= 2; i++) {
+          g.beginPath();
+          g.moveTo(540, 345);
+          g.quadraticCurveTo(540 + 6 * i, 295 + i * i * 5, 540 + i * 10, 347);
+          ink(null, '#acfaff', 2);
+        }
+        plant(1.87, 2.53, 0.67);
+        glow(540, 337, 54, '#68f9ff55');
+        for (let i = -3; i <= 3; i++) glow(540 + i * 21, 303 + Math.abs(i) * 10, 8, '#ffd890');
+        g.restore();
+        for (let i = 0; i < 4; i++) {
+          const [x, y] = points[i],
+            [X, Y] = points[(i + 1) % 4];
+          path(
+            [
+              [x, y],
+              [X, Y],
+              [X, Y - 20],
+              [x, y - 20],
+            ],
+            '#36ccd75c',
+            '#aefaff',
+          );
+          for (let k = 0; k < 4; k++) {
+            const a = x + ((X - x) * k) / 4,
+              b = y + ((Y - y) * k) / 4;
+            path(
+              [
+                [a, b],
+                [a, b - 21],
+              ],
+              null,
+              '#dbc890',
+              2.3,
+            );
+          }
+          path(
+            [
+              [x, y - 21],
+              [X, Y - 21],
+            ],
+            null,
+            '#71442c',
+            5,
+          );
+          path(
+            [
+              [x, y - 23],
+              [X, Y - 23],
+            ],
+            null,
+            '#ffdc89',
+            3,
+          );
+        }
+      }
+      function buildFloor() {
+        g.setTransform(1.5, 0, 0, 1.5, 0, 0);
+        g.lineJoin = 'round';
+        g.lineCap = 'round';
+        const m = -0.63,
+          M = 4.63,
+          L = M - m;
+        box(m, m, L, L, -55, 55, '#cab08d', '#4a4855', '#34384b');
+        for (const z of [-55, -48, -7]) boxRim(z);
+        function boxRim(z) {
+          path(
+            [P(m, M, z), P(M, M, z), P(M, m, z)],
+            null,
+            z === -7 ? '#ffe09b' : '#191f32',
+            z === -7 ? 3 : 5,
+          );
+        }
+        for (let a = 0; a < 16; a++)
+          for (let b = 0; b < 16; b++) {
+            const u = L / 16;
+            tile(m + a * u, m + b * u, u, u, (a + b) % 2 ? '#e2c6a2' : '#ecd4b5', 0, '#c8ae8e', 0.9);
+          }
+        for (const west of [true, false]) {
+          const W = (a, b) => (west ? P(b, a) : P(a, b));
+          const wall = (z, h, fill) =>
+            path(
+              [
+                W(m, m).map((v, i) => v - i * z),
+                W(M, m).map((v, i) => v - i * z),
+                W(M, m).map((v, i) => v - i * (h + z)),
+                W(m, m).map((v, i) => v - i * (h + z)),
+              ],
+              fill,
+            );
+          wall(0, 78, west ? '#d7b48c' : '#f0d1a6');
+          wall(0, 34, west ? '#835438' : '#976043');
+          for (const z of [2, 29, 34, 73, 78]) wall(z, 3, z === 73 ? '#543435' : '#f0bd75');
+          for (let i = 0; i < 5; i++) {
+            local(
+              ...W(i, m),
+              () => {
+                rect(-40, -26, 80, 20, '#4e26281a', 0, '#d39c65');
+                if (west && i === 1) {
+                  rect(-32, -68, 64, 48, '#604131', 1, '#ffca72', 3);
+                  rect(-26, -62, 52, 36, '#396371');
+                  oval(6, -52, 7, 7, '#ffc664');
+                  path(
+                    [
+                      [-26, -26],
+                      [-15, -44],
+                      [0, -30],
+                      [12, -42],
+                      [26, -26],
+                    ],
+                    '#80ac92',
+                  );
+                }
+              },
+              west ? -0.5 : 0.5,
+            );
+          }
+          for (let i = -0.5; i <= 4.5; i++) {
+            const [x, y] = W(i, m);
+            glow(x, y - 42, 58, '#ffb52fd6');
+            glow(x, y, 52, '#ffb33778', 0.6);
+            rect(x - 4, y - 61, 8, 26, '#754024', 3);
+            rect(x - 6, y - 57, 12, 17, '#fffaad', 4, '#d08b34', 2);
+            glow(x, y - 49, 18, '#fffcab');
+          }
+        }
+        for (let i = 0; i < 5; i++) {
+          if (i !== 3) door(i, m, 201 + i);
+          if (i !== 4) door(i, M, i ? 205 + i : 210, true);
+        }
+        for (const [a, b] of edges) {
+          const [x, y] = xy(a),
+            [X, Y] = xy(b);
+          for (const [w, c] of [
+            [50, '#7a432e'],
+            [47, '#ffc371'],
+            [44, '#681431'],
+            [37, '#e19654'],
+            [35, '#912343'],
+          ])
+            path(
+              [
+                [x, y],
+                [X, Y],
+              ],
+              null,
+              c,
+              w,
+            );
+          for (let i = 1; i < 8; i++) {
+            const u = x + ((X - x) * i) / 8,
+              v = y + ((Y - y) * i) / 8;
+            path(
+              [
+                [u - 6, v],
+                [u, v - 3],
+                [u + 6, v],
+                [u, v + 3],
+              ],
+              '#bb4052',
+              '#ef9c6366',
+            );
+          }
+        }
+        for (const { x, y } of nodes)
+          local(...P(x, y), () => {
+            g.scale(1, 0.5);
+            g.rotate(Math.PI / 4);
+            rect(
+              -41,
+              -41,
+              82,
+              82,
+              grad(-40, 0, 39, 0, '#791839', '#aa3049', '#781634'),
+              18,
+              '#ffcb78',
+              3,
+            );
+            rect(-36, -36, 72, 72, null, 14, '#dfa159', 1.3);
+            oval(0, 0, 24, 24, '#63172d', '#db965d', 2);
+            for (let i = 0; i < 8; i++) {
+              g.rotate(Math.PI / 4);
+              path(
+                [
+                  [-5, 0],
+                  [0, i % 2 ? 21 : 13],
+                  [5, 0],
+                ],
+                i % 2 ? '#ffcf7c' : '#bd7746',
+              );
+            }
+            oval(0, 0, 5, 5, '#8e2841');
+          });
+        tile(2.72, -0.49, 0.56, 0.24, '#754835', 1, '#ecbc70', 2);
+        tile(3.72, 4.24, 0.56, 0.27, '#653985', 1, '#d9a2fc', 2);
+        tile(0.27, 1.69, 0.42, 0.64, '#7b293a', 1, '#ffcf85', 3);
+        atrium();
+        box(m, M - 0.05, L, 0.05, 0, 9, '#ffdda2', '#885236', '#593622');
+        box(M - 0.05, m, 0.05, L, 0, 9, '#ffe9b7', '#885236', '#593622');
+        // Parcel shelving and a low counter, set into the space beside B3.
+        local(
+          ...P(0.48, 2),
+          () => {
+            glow(0, 0, 64, '#43233099', 0.43);
+            rect(-35, -68, 70, 68, '#5a4940', 1, '#e4c593', 3);
+            for (let y of [-3, -25, -47]) {
+              rect(-34, y, 68, 4, '#cac5bd');
+              for (let j = 0; j < 3; j++) {
+                const x = -32 + j * 22,
+                  h = 12 + ((j + 3 - y) % 7);
+                rect(x, y - h, 20, h, ['#e0a262', '#ae6332', '#fece8f'][j], 1, '#7b493a');
+                rect(x + 8, y - h, 4, h, '#ffda84');
+              }
+            }
+          },
+          -0.5,
+        );
+        box(0.55, 1.68, 0.14, 0.64, 0, 18, '#ffda96', '#9f6343', '#844537');
+        // Upholstered bench, reading lamp, wall charger and greenery.
+        box(3.38, 2.33, 0.26, 0.38, 0, 13, '#754932', '#52312a', '#4d2a28');
+        box(3.36, 2.31, 0.3, 0.42, 13, 7, '#28838a', '#15505d', '#153e47');
+        box(-0.54, 3.16, 0.26, 0.48, 0, 25, '#bd8251', '#734531', '#593127');
+        local(...P(-0.41, 3.4, 25), () => {
+          oval(0, 0, 10, 5, '#b2773b');
+          rect(-2, -27, 4, 27, '#71432c');
+          path(
+            [
+              [-13, -17],
+              [-8, -34],
+              [8, -34],
+              [13, -17],
+            ],
+            '#fff2a0',
+          );
+          glow(0, -21, 43, '#ffba46bf');
+        });
+        local(
+          ...P(-0.6, 4),
+          () => {
+            rect(-17, -51, 34, 48, '#213752', 4, '#a6e7ff', 3);
+            label('ϟ', 0, -32, '#71fffb', 27);
+            for (let i = 0; i < 6; i++) oval(12 + i * 4, -12 + i * 2, 6, 10, null, '#172336', 2);
+          },
+          -0.5,
+        );
+        for (const [x, y, s] of [
+          [-0.37, -0.28, 1.18],
+          [4.42, -0.33, 1.25],
+          [4.4, 3.53, 1],
+          [0.49, 4.29, 0.9],
+          [1.51, 0.35, 0.9],
+          [2.49, 4.32, 1.02],
+          [-0.37, 2.53, 0.86],
+          [4.4, 1.8, 1],
+          [0.48, 1.42, 0.7],
+        ])
+          plant(x, y, s);
+        g = canvas.getContext('2d');
+        g.setTransform(1.5, 0, 0, 1.5, 0, 0);
+        g.lineCap = g.lineJoin = 'round';
+      }
+      buildFloor();
+      g.drawImage(bg, 0, 0, 1080, 700);
+      // Robot and transient objects. Animation never consumes simulation randomness.
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+      const mix = (a, b, u) => a + (b - a) * u,
+        clamp = (x) => Math.max(0, Math.min(1, x));
+      const smooth = (u) => (reduce.matches ? +(u >= 0.5) : u * u * (3 - 2 * u));
+      function parcel(x, y, d) {
+        local(x, y, () => {
+          path(
+            [
+              [-15, -8],
+              [0, -16],
+              [15, -8],
+              [0, 0],
+            ],
+            colors[d],
+            '#fff0ce',
+          );
+          path(
+            [
+              [-15, -8],
+              [0, 0],
+              [0, 14],
+              [-15, 6],
+            ],
+            d ? '#9460d2' : '#e19335',
+          );
+          path(
+            [
+              [15, -8],
+              [0, 0],
+              [0, 14],
+              [15, 6],
+            ],
+            d ? '#613898' : '#ad5d28',
+          );
+          path(
+            [
+              [-8, -12],
+              [8, -4],
+              [8, 9],
+            ],
+            null,
+            '#fff0b7',
+            4,
+          );
+        });
+      }
+      function bot(x, y, b, h, d, dir, time, ghost = false, power = 1, stop = 0) {
+        local(x, y, () => {
+          if (ghost) g.globalAlpha = 0.6;
+          const c = ghost ? '#c9adff' : stop ? '#ff405c' : rings[b];
+          glow(0, 1, 47, '#170f22e0', 0.47);
+          g.globalAlpha *= b === 2 ? 0.78 + Math.sin(time / 140) * 0.21 : 1;
+          oval(0, 0, 32, 16, null, c, 4);
+          glow(0, 0, 40, c + '80', 0.6);
+          g.globalAlpha = ghost ? 0.6 : 1;
+          for (const i of [-1, 1]) rect(i * 15 - 6, -11, 12, 14, '#111724', 4, '#465065', 2);
+          const shell = grad(-24, 0, 24, 0, '#8d9caf', '#edf4f9', '#ffffff', '#b9cce1', '#8191a5');
+          oval(0, -9, 25, 12, '#152137');
+          rect(-25, -43, 50, 33, shell, 9);
+          oval(0, -15, 25, 12, shell);
+          oval(0, -32, 25, 13, '#162031');
+          rect(-25, -45, 50, 15, '#152136', 5);
+          oval(0, -45, 25, 12, '#20304a');
+          g.globalAlpha *= power;
+          const dx = Math.cos(dir) * 15,
+            dy = Math.sin(dir) * 5;
+          glow(dx, -34 + dy, 21, ghost ? '#ad78ff' : '#31eeff93', 0.56);
+          rect(dx - 9, -37 + dy, 18, 6, ghost ? '#ecdfff' : '#56ffff', 3);
+          g.globalAlpha = ghost ? 0.6 : 1;
+          oval(0, -47, 26, 13, shell);
+          oval(0, -51, 26, 13, '#f6fcff', '#8fa6bc', 1.8);
+          oval(0, -52, 21, 10, '#3b4b61');
+          oval(0, -55, 11, 6, '#111c31');
+          oval(0, -59, 11, 5, '#768da5');
+          oval(8 * Math.cos(time / 200), -58 + 3 * Math.sin(time / 200), 2, 2, '#54f9ff');
+          if (h) parcel(0, -67, d);
+          if (ghost) label('VI', 0, -12, '#5e29a9', 12);
+        });
+      }
+      function obstacle(x, y, kind, u) {
+        local(x, y, () => {
+          g.globalAlpha = clamp(5 * (1 - u));
+          glow(0, 0, 29, '#230f20c9', 0.5);
+          if (kind === 3) {
+            path(
+              [
+                [-17, 0],
+                [0, -36],
+                [17, 0],
+              ],
+              '#ffcf32',
+              '#996300',
+              2,
+            );
+            label('!', 0, -12, '#452716', 18);
+          } else if (kind === 2) {
+            g.translate(15 * (u - 0.5), 0);
+            oval(0, -47, 9, 10, '#31263a');
+            rect(-10, -38, 20, 26, '#29324c', 7);
+            for (const k of [-1, 1])
+              path(
+                [
+                  [k * 4, -16],
+                  [k * (6 + Math.sin(u * 10) * 5), 0],
+                ],
+                null,
+                '#21263c',
+                7,
+              );
+          } else {
+            for (const k of [-1, 1]) oval(k * 13, 0, 5, 5, '#181423');
+            rect(-19, -36, 38, 31, null, 8, '#e7b569', 4);
+            rect(-21, -8, 42, 6, '#503746');
+            if (kind) rect(-15, -27, 30, 21, '#bc6537', 4, '#ffb25c');
+            else for (let i = 0; i < 3; i++) rect(-17, -15 - 8 * i, 34, 8, '#def1ff', 3, '#8999ac');
+          }
+          oval(0, -69, 14, 14, '#fa3655', '#fff', 2);
+          label('!', 0, -68, 'white', 20);
+        });
+      }
+      function scenery(time, lift, drop, charge) {
+        door(3, -0.63, 204, false, drop[0]);
+        door(4, 4.63, 209, true, drop[1]);
+        local(
+          ...P(3.52, 1.81),
+          () => {
+            const steel = grad(-37, 0, 37, 0, '#535968', '#e2edf3', '#7c909e', '#f6ffff', '#687584');
+            rect(-40, -79, 80, 79, steel, 3, '#384459', 2);
+            rect(-32, -63, 64, 63, '#141c2b');
+            for (const k of [-1, 1]) rect(k < 0 ? -31 : 1 + 29 * lift, -62, 30 - 29 * lift, 62, steel);
+            rect(-18, -77, 36, 13, '#1c3040', 2);
+            label('▴ 2 ▾', 0, -70, '#dbffff', 12);
+            rect(-21, -98, 42, 16, '#16604e', 2, '#bbffe2');
+            label('EXIT', 0, -90, '#e2ffea', 11);
+            glow(0, -62, 35, '#d0faff8a', 0.45);
+          },
+          -0.5,
+        );
+        const [x, y] = P(0, 4),
+          c = charge ? '#43ffa2' : '#49cdff';
+        glow(x, y, 75, c + 'a8', 0.52);
+        oval(x, y, 49, 24, '#162c41', c, 4);
+        oval(x, y, 41, 20, null, c, 2);
+        label('ϟ', x, y, c, 29);
+        for (let i = 0; i < 3; i++)
+          oval(
+            540,
+            347,
+            14 + ((i * 7 + time / 120) % 21),
+            7 + ((i * 7 + time / 120) % 21) / 2,
+            null,
+            '#acfcff65',
+          );
+        glow(540, 388, 65, '#54fffd' + Math.round(35 + 15 * Math.sin(time / 380)).toString(16), 0.33);
+      }
+      function signage() {
+        tag('Room 204', 846, 139, colors[0], 17);
+        tag('Room 209', 621, 619, colors[1], 17);
+        tag('D / DOCK', 109, 376, '#79dcff');
+        tag('STORE', 372, 165, '#ffdb92');
+        tag('LIFT', 760, 329, '#e1f4ff', 14);
+      }
+      function pose(from, ev, u, heading, time, ghost = false) {
+        const { node, b, h, d } = from;
+        const a = ev?.a,
+          o = ev?.out,
+          goal = o?.node || node;
+        const [X, Y] = xy(node),
+          [tx, ty] = xy(goal);
+        const v = smooth(clamp((u - 0.2) / 0.8)),
+          stop = a < 4 && !o.moved && u > 0.2 && u < 1;
+        const x = mix(X, tx, v) + (stop && !reduce.matches ? Math.sin(u * 33) * 3 : 0),
+          y = mix(Y, ty, v);
+        const end = a < 4 ? ((a - 0.5) * Math.PI) / 2 : heading;
+        const angle =
+          heading + Math.atan2(Math.sin(end - heading), Math.cos(end - heading)) * smooth(clamp(u * 5));
+        bot(
+          x,
+          y,
+          v >= 0.95 ? (o?.b ?? b) : b,
+          a === 5 && u > 0 ? 0 : a === 4 && v === 1 ? 1 : h,
+          d,
+          angle,
+          time,
+          ghost,
+          o?.b === 3 ? 1 - v : 1,
+          stop,
+        );
+        if (!ghost && a === 4 && v < 1)
+          parcel(mix(400, x, v), mix(210, y - 67, v) - Math.sin(v * Math.PI) * 54, d);
+        if (!ghost && a === 5 && v > 0 && v < 1) parcel(x, mix(y - 67, y + (d ? 38 : -87), v), d);
+        if (stop && !ghost) {
+          const [xx, yy] = xy(nodes[node.to[a]]);
+          obstacle((X + xx) / 2, (Y + yy) / 2, ev.kind, u);
+        }
+        return [x, y];
+      }
+      // UI. Inline icons and formatting shared by playback, charts and the inspector.
+      const icons = {
+        robot:
+          'M12 2v4 M10 2h4 M6 6h12q3 0 3 3v8q0 3-3 3H6q-3 0-3-3V9q0-3 3-3 M1 11v4m22-4v4 M8 11v2m8-2v2m-6 3h4',
+        help: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 4 3q-1 0-1 2m0 3h.1',
+        sun: 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
+        replay: 'M4 10a8 8 0 1 1 1 7 M4 4v6h6m1 0 4 3-4 2z',
+        route:
+          'M5 20a2 2 0 1 0 0-4 2 2 0 1 0 0 4M19 8a2 2 0 1 0 0-4 2 2 0 1 0 0 4M7 18h10a3 3 0 0 0 0-6H7a3 3 0 0 1 0-6h10',
+        book: 'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
+        play: 'M6 4l13 8-13 8z',
+        pause: 'M8 5v14m8-14v14',
+        step: 'M5 5l10 7-10 7zM19 5v14',
+        phase: 'M4 6l6 6-6 6m9-12 6 6-6 6',
+        reset: 'M4 10a8.5 8.5 0 1 1 1 7 M4 4v6h6',
+        pulse: 'M2 12h5l3-9 4 18 3-9h5',
+        layers: 'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+        arrow: 'M12 2L4 21l8-5 8 5zM12 2v14',
+        heat: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+        eye: 'M2 12q10-15 20 0-10 15-20 0M15 12a3 3 0 1 0-6 0 3 3 0 1 0 6 0',
+        tag: 'M3 3h9l10 10-9 9L3 12zM8 8h.1',
+        battery: 'M2 6h17v12H2zM22 10v4M6 10v4m4-4v4m4-4v4',
+        box: 'M2 7l10-5 10 5v10l-10 5-10-5zM2 7l10 5 10-5M12 12v10M7 5l10 5',
+        chart: 'M3 3v18h18M6 15l5-6 4 3 6-8',
+      };
+      const icon = (k) =>
+        '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' +
+        icons[k] +
+        '" ' +
+        (k === 'play' ? 'style="fill:currentColor"' : '') +
+        '></path></svg>';
+      document
+        .querySelectorAll('[data-icon]')
+        .forEach((el) => el.insertAdjacentHTML('afterbegin', icon(el.dataset.icon)));
+      const fmt = (n) => n.toLocaleString('en-US'),
+        f = (n, k = 3) => n.toFixed(k),
+        pct = (n) => f(n * 100, 1) + '%';
+      const tip = (value, title) => '<span title="' + title + '">' + value + '</span>';
+      const tuple = (o) => [o.node.name, batteries[o.b], o.h ? 'Carrying' : 'Empty tray', rooms[o.d]];
+      const chips = (o) =>
+        '<div class="state">' +
+        tuple(o)
+          .map((x) => '<span class="chip">' + x + '</span>')
+          .join('') +
+        '</div>';
+      const short = (o) => o.node.name + ' · ' + batteries[o.b] + ' · ' + (o.h ? 'Parcel' : 'Empty');
+      const via = (e) => (e.explore ? 'Explore' : 'Exploit');
+      const titles = [
+        'Observe state',
+        'Evaluate Q(s, a)',
+        'Epsilon-greedy decision',
+        'Act',
+        'Environment dice',
+        'Reward',
+        'Q-learning update',
+        'Next state',
+      ];
+      const durations = [450, 520, 850, 800, 720, 550, 1150, 450];
+      const isOn = (id) => $(id)?.getAttribute('aria-pressed') === 'true';
+      const press = (id, v) => $(id).setAttribute('aria-pressed', v);
+      let data,
+        seed,
+        ep = C.episodes,
+        mode = 'replay',
+        q,
+        n,
+        optimal,
+        rand,
+        traffic,
+        state,
+        ev,
+        phase = 0,
+        elapsed = 0;
+      let pausedAt = null;
+      let playing = false,
+        single = false,
+        finished = false,
+        stepNo = 0,
+        total,
+        discounted,
+        trail,
+        heading,
+        trial = 0;
+      let compare = false,
+        clean = false,
+        goal = 'random',
+        pDrain = C.drain,
+        ghost,
+        ghostEv,
+        ghostHeading,
+        ghostDone;
+      let overlay = () => {},
+        refreshStats = () => {},
+        extra = () => {},
+        updateSlice = () => {};
+      const demo = () => mode === 'demo',
+        speed = () => +$('speed').value;
+      function bars(s, mark, change) {
+        const valid = states[s].valid,
+          width = Math.max(1, ...valid.map((a) => Math.abs(q[s * 8 + a])), Math.abs(change?.old || 0));
+        const W = (x) => (Math.abs(x) / width) * 100 + '%';
+        return (
+          '<div class="qrow qhead"><span>Action</span><span>Magnitude |Q|</span><span>Q-value</span><span>Visits</span></div>' +
+          actions
+            .map((name, a) => {
+              const j = s * 8 + a,
+                v = q[j],
+                ok = valid.includes(a),
+                hit = j === change?.j;
+              return (
+                '<div class="qrow ' +
+                (!ok ? 'invalid' : a === mark ? 'best' : '') +
+                (hit ? ' flash' : '') +
+                '" title="' +
+                (ok
+                  ? 'Q(' + s + ', ' + name + ') = ' + v + ' · N = ' + n[j]
+                  : 'Unavailable in this state') +
+                '"><span>' +
+                name +
+                (a === mark ? ' ★' : '') +
+                '</span>' +
+                '<span class="track"><i style="width:' +
+                (ok ? W(v) : 0) +
+                ';--old:' +
+                W(change?.old || 0) +
+                '"></i></span><span>' +
+                (ok ? f(v) : '—') +
+                '</span><span>' +
+                (ok ? fmt(n[j]) : '—') +
+                '</span></div>'
+              );
+            })
+            .join('')
+        );
+      }
+      function hud(o) {
+        const pairs = [
+          ['Episode', fmt(demo() ? trial + 1 : ep), 'Training checkpoint or demo number'],
+          ['Step', stepNo + 1, 'Action number in this delivery'],
+          [
+            'Destination',
+            '<span class="' + (o.d ? 'purple' : 'gold') + '">' + rooms[o.d] + '</span>',
+            'Delivery room',
+          ],
+          [
+            'Battery',
+            '<span class="' +
+              ['mint', 'gold', 'negative', 'muted'][o.b] +
+              '">' +
+              icon('battery') +
+              ' ' +
+              batteries[o.b] +
+              '</span>',
+            'Battery level after successful moves',
+          ],
+          ['Parcel', icon('box') + (o.h ? 'On tray' : 'Empty'), 'Carrying status'],
+          ['Epsilon', f(ev.eps, 3), 'Random action probability at this episode'],
+        ];
+        $('hud').innerHTML = pairs
+          .map(([k, v, t]) => '<div title="' + t + '"><small>' + k + '</small><b>' + v + '</b></div>')
+          .join('');
+      }
+      function dice(e) {
+        if (e.a >= 4) return 'No movement draws for ' + actions[e.a] + '.';
+        if (clean && demo()) return 'Deterministic route · traffic and drain disabled';
+        return (
+          'Move ' +
+          tip(f(e.m, 5), e.m) +
+          (e.out.moved ? ' &lt; ' : ' ≥ ') +
+          C.success +
+          (e.out.moved ? ' · clear' : ' · blocked, safety stop') +
+          (e.out.moved
+            ? '<br>Battery ' +
+              tip(f(e.b, 5), e.b) +
+              (e.out.drain ? ' &lt; ' : ' ≥ ') +
+              pDrain +
+              (e.out.drain ? ' · drained' : ' · unchanged')
+            : '')
+        );
+      }
+      function arithmetic(e) {
+        if (demo()) return 'Q frozen · no visits or estimates change during testing.';
+        const { count, rate, old, future, target, error, value } = e.uq;
+        const lines = [
+          'N ' +
+            (count - 1) +
+            ' → ' +
+            count +
+            ' · α = max(' +
+            C.alphaMin +
+            ', 1/' +
+            count +
+            '^' +
+            C.exponent +
+            ') = ' +
+            f(rate, 5),
+          'max Q(s′, a′) = ' + f(future, 5) + (e.out.end ? ' (terminal)' : ''),
+          'Target = ' + e.out.r + ' + ' + C.gamma + ' × ' + f(future, 5) + ' = ' + f(target, 5),
+          '<span class="' +
+            (error < 0 ? 'negative' : 'positive') +
+            '">TD error = ' +
+            f(target, 5) +
+            ' − (' +
+            f(old, 5) +
+            ') = ' +
+            f(error, 5) +
+            '</span>',
+          'Q new = ' + f(old, 5) + ' + ' + f(rate, 5) + ' × (' + f(error, 5) + ') = ' + f(value, 5),
+        ];
+        return (
+          '<div class="math">' +
+          lines
+            .map(
+              (x, i) =>
+                '<div style="--i:' +
+                i +
+                '" title="Full precision ' +
+                [rate, future, target, error, value][i] +
+                '">' +
+                x +
+                '</div>',
+            )
+            .join('') +
+          '</div>'
+        );
+      }
+      function panel() {
+        const { a, u, eps, explore, greedy, out: o, uq } = ev,
+          s = state.s;
+        const marked = phase >= 6 && !demo() ? best(q, s).a : greedy.a;
+        hud(phase >= 4 ? o : state);
+        const flip = tip(f(u, 5), u) + (explore ? ' &lt; ' : ' ≥ ') + tip(f(eps, 5), eps);
+        const choice = via(ev) + ' · ' + actions[a];
+        const reward =
+          'Step ' +
+          C.stepCost +
+          (a === 7 ? ' · Wait ' + C.waitExtra : '') +
+          (o.b === 3 ? ' · Depletion ' + C.depletion : '') +
+          (a === 5 ? ' · Delivery +' + C.DELIVERY_REWARD : '') +
+          ' = ' +
+          o.r;
+        const result =
+          a >= 4 ? 'No dice' : o.moved ? (o.drain ? 'Moved · drain' : 'Moved · steady') : 'Blocked';
+        const brief = [
+          'State ' + s + ' / 287',
+          '★ ' + actions[marked],
+          choice,
+          actions[a],
+          result,
+          'r = ' + o.r,
+          demo() ? 'Q frozen' : 'ΔQ ' + f(uq.value - uq.old),
+          o.end || 'Continue · ' + o.next,
+        ];
+        const detail = [
+          chips(state),
+          bars(s, marked, phase === 6 && !demo() ? uq : null),
+          'ε = ' +
+            f(eps, 5) +
+            ' · u = ' +
+            flip +
+            ' · ' +
+            (explore ? '<span class="die">⚄</span> Random action' : 'Best known action') +
+            (greedy.k > 1 ? ' · ' + greedy.k + ' tied, random tie-break' : '') +
+            '<div class="coin" title="Gold explores, blue exploits. Marker shows the draw."><div style="width:' +
+            eps * 100 +
+            '%"></div><i style="left:' +
+            u * 100 +
+            '%"></i></div>' +
+            (explore && a !== greedy.a
+              ? q[s * 8 + a] < greedy.max
+                ? 'Exploration: not the best-known move'
+                : 'Exploration chose another tied action'
+              : ''),
+          state.node.name + ' → ' + (a < 4 ? nodes[state.node.to[a]].name : actions[a]),
+          dice(ev),
+          reward,
+          arithmetic(ev),
+          chips(o),
+        ];
+        $('counter').textContent = 'Phase ' + (phase + 1) + ' / 8';
+        $('phases').innerHTML = titles
+          .map(
+            (t, i) =>
+              '<div class="phase ' +
+              (phase === i ? 'live' : phase > i ? 'done' : '') +
+              '"><div class="phaseTop"><span class="num">' +
+              (i + 1) +
+              '</span>' +
+              t +
+              '<span title="' +
+              (i === 0 ? '((node × 3 + battery) × 2 + carrying) × 2 + room' : t) +
+              '">' +
+              (i <= phase || i === 1 ? brief[i] : '—') +
+              '</span></div>' +
+              (i === 1 || i === phase || i === 0
+                ? '<div class="' + (i >= 2 ? 'explain' : '') + '">' + detail[i] + '</div>'
+                : '') +
+              '</div>',
+          )
+          .join('');
+        const context =
+          'At ' +
+          state.node.name +
+          ' with ' +
+          batteries[state.b].toLowerCase() +
+          ' battery, ' +
+          (state.h ? 'carrying a parcel for ' : 'collecting a parcel for ') +
+          rooms[state.d] +
+          '. ';
+        const captions = [
+          context + 'The robot checks its options.',
+          context + actions[greedy.a] + ' has the best Q (' + f(greedy.max, 2) + ').',
+          'Draw ' + flip + '. ' + choice + '.',
+          choice + ' from ' + state.node.name + '.',
+          dice(ev).replace('<br>', '. '),
+          reward + '.',
+          demo()
+            ? 'Q frozen. The robot follows its trained policy.'
+            : 'The target is ' +
+              f(uq.target) +
+              '. ' +
+              actions[a] +
+              ' changes from ' +
+              f(uq.old) +
+              ' to ' +
+              f(uq.value) +
+              '.',
+          state.node.name +
+            ' → ' +
+            o.node.name +
+            ' · ' +
+            choice +
+            ' · ' +
+            result +
+            ' · Reward ' +
+            o.r +
+            '. ' +
+            (o.end || 'Continue to the next decision.'),
+        ];
+        $('narrate').innerHTML = captions[phase];
+        $('narrate').title =
+          phase >= 2
+            ? context +
+              'Best Q was ' +
+              actions[greedy.a] +
+              ' (' +
+              f(greedy.max, 4) +
+              '). Draw ' +
+              u +
+              ' with ε = ' +
+              eps +
+              '. ' +
+              choice
+            : context;
+        const phases = $('phases'),
+          active = phases.querySelector('.live');
+        phases.scrollTop =
+          phase < 3
+            ? 0
+            : Math.max(
+                0,
+                active.getBoundingClientRect().bottom -
+                  phases.getBoundingClientRect().bottom +
+                  phases.scrollTop +
+                  8,
+              );
+        updateSlice();
+        extra();
+      }
+      function prepare() {
+        const eps = demo() ? 0 : epsilon(ep),
+          tie = traffic(),
+          m = traffic(),
+          b = traffic();
+        const opt = demo()
+          ? { greedy: best(q, state.s, tie), u: rand(), explore: false }
+          : decide(q, state.s, eps, rand);
+        const a = demo() ? opt.greedy.a : opt.a;
+        const outcome = (s, a) =>
+          transition(s, a, clean && demo() ? 0 : m, clean && demo() ? 1 : b, pDrain, stepNo + 1);
+        const out = outcome(state.s, a);
+        ev = {
+          ...opt,
+          a,
+          eps,
+          out,
+          m,
+          b,
+          kind: Math.floor(mulberry32(seed + stepNo * 97 + trial)() * 4),
+          uq: update(q, n, state.s, a, out, false),
+        };
+        ghostEv = null;
+        if (compare && !ghostDone) {
+          const ga = best(optimal.q, ghost.s, tie).a;
+          ghostEv = { a: ga, out: outcome(ghost.s, ga) };
+        }
+        phase = elapsed = 0;
+        pausedAt = null;
+        panel();
+      }
+      function playback(on, once = false) {
+        stopSeek();
+        if (!on && playing) pausedAt = clamp(elapsed / durations[phase]);
+        if (on) pausedAt = null;
+        playing = on;
+        single = once;
+        $('play').innerHTML = icon(on ? 'pause' : 'play') + (on ? 'Pause' : 'Play');
+      }
+      function reset(newTrial = false) {
+        if (!data) return;
+        playback(false);
+        if (newTrial) trial++;
+        const base = demo()
+          ? C.episodes
+          : +Object.keys(data.snapshots)
+              .filter((x) => +x <= ep)
+              .pop();
+        const snap = data.snapshots[base];
+        q = snap.q.slice();
+        n = snap.n.slice();
+        if (!demo())
+          for (let i = data.offsets[base]; i < data.offsets[ep]; i++) {
+            const [idx, val] = data.journal[i >>> 16],
+              j = idx[i & 65535];
+            q[j] = val[i & 65535];
+            n[j]++;
+          }
+        const key = seed + (demo() ? C.episodes : ep) * 7591 + trial * 17713;
+        rand = mulberry32(key);
+        traffic = mulberry32(key ^ 0x537dae);
+        const d = demo() && goal !== 'random' ? +goal : +(rand() < 0.5);
+        state = states[start(d)];
+        ghost = state;
+        ghostDone = false;
+        heading = ghostHeading = 0.6;
+        stepNo = total = discounted = 0;
+        trail = [state];
+        finished = false;
+        $('summary').hidden = true;
+        $('rows').innerHTML = '';
+        $('logcount').textContent = '(0)';
+        prepare();
+        refreshStats();
+      }
+      function finish() {
+        finished = true;
+        playback(false);
+        $('summary').hidden = false;
+        $('summary').innerHTML =
+          '<h2 class="' +
+          (ev.a === 5 ? 'mint' : 'negative') +
+          '">' +
+          ev.out.end +
+          '</h2><p>' +
+          tip(stepNo + 1 + ' steps', 'Number of logged actions') +
+          ' · ' +
+          tip(total + ' reward', 'Sum of rewards') +
+          ' · ' +
+          tip(f(discounted, 2) + ' return', 'Sum of γ^(t−1) × reward') +
+          '</p><div class="route">' +
+          trail.map((o) => o.node.name).join(' → ') +
+          '</div><div class="tools" style="justify-content:center"><button id="inspectEnd">Inspect result</button><button id="again" class="primary">Next episode</button></div>';
+        $('inspectEnd').onclick = () => ($('summary').hidden = true);
+        $('again').onclick = () => {
+          reset(true);
+          playback(true);
+        };
+      }
+      function advance(skip = false) {
+        if (finished) {
+          reset(true);
+          return;
+        }
+        elapsed = 0;
+        if (phase === 7) {
+          if (ev.a < 4) heading = ((ev.a - 0.5) * Math.PI) / 2;
+          state = states[ev.out.next];
+          stepNo++;
+          if (ghostEv) {
+            ghostDone = !!ghostEv.out.end;
+            ghost = ghostDone ? ghostEv.out : states[ghostEv.out.next];
+            if (ghostEv.a < 4) ghostHeading = ((ghostEv.a - 0.5) * Math.PI) / 2;
+          }
+          prepare();
+          return;
+        }
+        phase++;
+        pausedAt = null;
+        const o = ev.out;
+        if (phase === 6 && !demo()) update(q, n, state.s, ev.a, o);
+        if (phase === 7) {
+          total += o.r;
+          discounted += o.r * C.gamma ** stepNo;
+          trail.push(o);
+          $('rows').insertAdjacentHTML(
+            'afterbegin',
+            '<tr>' +
+              [
+                stepNo + 1,
+                tuple(state).join(' / '),
+                actions[ev.a],
+                via(ev),
+                o.r,
+                tuple(o).join(' / '),
+                demo() ? 'Frozen' : f(ev.uq.error),
+              ]
+                .map((v) => '<td>' + v + '</td>')
+                .join('') +
+              '</tr>',
+          );
+          $('logcount').textContent = '(' + (stepNo + 1) + ')';
+          if (o.end) finish();
+          else if (single) playback(false);
+        }
+        if (!skip || finished || !playing) panel();
+      }
+      function run(once = false) {
+        if (finished) reset(true);
+        if (phase === 7) advance();
+        playback(true, once);
+      }
+      $('play').onclick = () => (playing ? playback(false) : run());
+      $('step').onclick = () => run(true);
+      $('phase').onclick = () => {
+        playback(false);
+        advance();
+      };
+      $('reset').onclick = () => reset();
+      $('theme').onclick = () => {
+        document.body.classList.toggle('light');
+        refreshStats();
+      };
+      $('help').onclick = () => $('guide').showModal();
+      document.addEventListener('keydown', (e) => {
+        if (
+          e.ctrlKey ||
+          e.altKey ||
+          e.metaKey ||
+          /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) ||
+          $('guide').open ||
+          !data ||
+          mode === 'td'
+        )
+          return;
+        if (e.code === 'Space' || e.key === 'ArrowRight' || e.key.toLowerCase() === 'r') {
+          e.preventDefault();
+          $(
+            e.code === 'Space'
+              ? 'play'
+              : e.key === 'ArrowRight'
+                ? e.shiftKey
+                  ? 'phase'
+                  : 'step'
+                : 'reset',
+          ).click();
+        } else if (/^[1-5]$/.test(e.key)) $('speed').selectedIndex = +e.key - 1;
+      });
+      function paint(time, u) {
+        g.clearRect(0, 0, 1080, 700);
+        g.drawImage(bg, 0, 0, 1080, 700);
+        const o = ev.out,
+          a = ev.a,
+          motion = phase < 3 ? 0 : phase === 3 ? u : 1;
+        const blocked = a < 4 && !o.moved;
+        const actionTime =
+          blocked && phase === 3 ? u * 0.65 : blocked && phase === 4 ? 0.65 + 0.35 * u : motion;
+        const open = state.node.name === 'D3' || o.node.name === 'D3';
+        scenery(
+          time,
+          open ? Math.sin(motion * Math.PI) : 0,
+          [0, 1].map((d) => (a === 5 && d === o.d ? motion : 0)),
+          a === 6 && phase === 3,
+        );
+        if (a === 6 && phase === 3)
+          oval(...P(0, 4), 46 + 5 * Math.sin(time / 80), 23, null, '#77ffb5', 4);
+        overlay();
+        for (const [i, t] of trail.slice(-7).entries()) {
+          const [x, y] = xy(t.node);
+          g.globalAlpha = (i + 1) / 10;
+          oval(x, y, 9, 5, rings[t.b]);
+          g.globalAlpha = 1;
+        }
+        signage();
+        if (compare) {
+          g.save();
+          g.translate(33, 12);
+          pose(ghost, ghostEv, motion, ghostHeading, time, true);
+          g.restore();
+        }
+        const [x, y] = pose(state, ev, actionTime, heading, time);
+        if (phase === 2 || (phase === 3 && !blocked))
+          tag(
+            ev.explore ? 'Exploring · random' : 'Exploiting · best Q',
+            Math.max(112, Math.min(968, x)),
+            y - 102,
+            '#a2ffec',
+            15,
+          );
+        if (phase >= 4 && phase <= 6 && o.end && o.end !== 'Timeout') {
+          g.save();
+          if (phase === 6) g.globalAlpha = 1 - u;
+          const won = a === 5;
+          tag(
+            won ? 'Ding! +' + C.DELIVERY_REWARD : 'Battery empty ' + C.depletion,
+            Math.max(122, Math.min(958, x)),
+            y - 87 - 10 * (phase - 4 + u),
+            won ? '#77ffbe' : '#ff8892',
+          );
+          g.restore();
+        }
+      }
+      let last = 0,
+        forward = false,
+        seekTime = 0;
+      function stopSeek() {
+        forward = false;
+        if ($('ff')) $('ff').innerHTML = icon('phase');
+      }
+      function frame(now) {
+        const dt = Math.min(90, now - last);
+        last = now;
+        if (data && forward && !demo() && mode !== 'td' && now - seekTime >= 50) {
+          const next = Math.min(
+            C.episodes,
+            ep + Math.max(1, Math.round(C.episodes * (speed() === 100 ? 0.025 : speed() * 0.0025))),
+          );
+          $('scrub').value = next;
+          $('scrub').dispatchEvent(new Event('input'));
+          forward = next < C.episodes;
+          if (!forward) stopSeek();
+          else $('ff').innerHTML = icon('pause');
+          seekTime = now;
+        }
+        if (data && mode !== 'td') {
+          const turbo = speed() === 100;
+          if (playing) {
+            elapsed += dt * speed();
+            if (turbo) {
+              for (let i = 0; i < 8 && playing; i++) advance(true);
+            } else if (elapsed >= durations[phase]) advance();
+          }
+          if (!turbo || (!playing && !forward))
+            paint(
+              reduce.matches ? 0 : now,
+              playing ? clamp(elapsed / durations[phase]) : (pausedAt ?? 1),
+            );
+        }
+        requestAnimationFrame(frame);
+      }
+      // The local blob worker needs no server or external dependencies.
+      function worker(task, args, onProgress, onDone) {
+        const url = URL.createObjectURL(
+          new Blob(
+            [
+              $('engine').textContent,
+              'onmessage=e=>{const result=' +
+                task +
+                '(...e.data,v=>postMessage({v}));postMessage({result})}',
+            ],
+            { type: 'text/javascript' },
+          ),
+        );
+        const job = new Worker(url);
+        URL.revokeObjectURL(url);
+        job.onmessage = ({ data: m }) => {
+          if ('v' in m) onProgress(m.v);
+          else {
+            job.terminate();
+            onDone(m.result);
+          }
+        };
+        job.onerror = () => {
+          $('status').textContent = 'Worker unavailable. Allow local blob workers to train the model.';
+        };
+        job.postMessage(args);
+        return job;
+      }
+      let trainer, testing;
+      function load() {
+        const input = Number($('seed').value) >>> 0;
+        $('seed').value = input;
+        if (input === seed) return;
+        seed = input;
+        results = null;
+        trainer?.terminate();
+        testing?.terminate();
+        data = null;
+        playback(false);
+        $('app').hidden = true;
+        $('training').hidden = false;
+        $('progress').max = C.episodes;
+        const progress = (v) => {
+          $('status').textContent = 'Training ' + fmt(v) + ' / ' + fmt(C.episodes);
+          $('progress').value = v;
+        };
+        progress(0);
+        trainer = worker('train', [seed], progress, (result) => {
+          data = result;
+          optimal = solve(pDrain);
+          $('training').hidden = true;
+          $('app').hidden = mode === 'td';
+          if (mode !== 'td') setup();
+        });
+      }
+      $('seed').onchange = load;
+
+      // Replay analytics. Prefix sums provide exact trailing windows, including early partial ones.
+      let sums,
+        hoverAt = 0,
+        heatRows = [],
+        currentRange;
+      const references = [
+        [1, 10000, -52.7, 1.9, 25.7],
+        [20001, 30000, -35.5, 35.6, 22.6],
+        [45001, 55000, -10.6, 78.1, 13.8],
+        [90001, 100000, -10.4, 79.1, 13.9],
+      ];
+      const mean = (k, e, from = Math.max(1, e - C.window + 1)) =>
+        (sums[k][e] - sums[k][from - 1]) / (e - from + 1);
+      function report() {
+        return (
+          '<section class="panel"><div class="heading"><h2>Training windows</h2><small>Live / grey reference</small></div><div class="scroll"><table><thead><tr><th>Episodes</th><th>Reward</th><th>Success</th><th>Steps</th></tr></thead><tbody>' +
+          references
+            .filter((r) => r[1] <= C.episodes)
+            .map(
+              ([a, b, ...ref]) =>
+                '<tr><td>' +
+                fmt(a) +
+                '–' +
+                fmt(b) +
+                '</td>' +
+                ref
+                  .map(
+                    (x, i) =>
+                      '<td title="Mean across ' +
+                      fmt(b - a + 1) +
+                      ' episodes">' +
+                      (i === 1 ? pct(mean(i, b, a)) : f(mean(i, b, a), 1)) +
+                      ' <small>/ ' +
+                      x +
+                      (i === 1 ? '%' : '') +
+                      '</small></td>',
+                  )
+                  .join('') +
+                '</tr>',
+            )
+            .join('') +
+          '</tbody></table></div><p class="padded muted">The grey figures come from a separate run. The simulation charges one step for every action, including delivery.</p></section>'
+        );
+      }
+      function selector(id, items, name) {
+        return (
+          '<select aria-label="' +
+          name +
+          '" id="' +
+          id +
+          '">' +
+          items.map((x, i) => '<option value="' + i + '">' + x + '</option>').join('') +
+          '</select>'
+        );
+      }
+      function inspector() {
+        return (
+          '<section id="inspector" class="panel"><div class="heading"><h2>Q-table inspector</h2><button id="follow" aria-pressed="true">Follow robot</button></div><div class="padded"><div id="slice" class="row">' +
+          selector(
+            'node',
+            nodes.map((n) => n.name),
+            'Node',
+          ) +
+          selector('level', batteries.slice(0, 3), 'Battery') +
+          selector('held', ['Empty tray', 'Carrying'], 'Parcel') +
+          selector('room', rooms, 'Room') +
+          '</div><div id="values"></div><p class="muted">Click any pad to inspect it. Battery, parcel and room also control the floor overlays.</p></div></section>'
+        );
+      }
+      function inspect() {
+        if (!data || !$('node')) return;
+        if (isOn('follow')) {
+          const o = phase === 7 && ev.out.next !== -1 ? ev.out : state;
+          $('node').value = o.node.id;
+          $('level').value = o.b;
+          $('held').value = o.h;
+          $('room').value = o.d;
+        }
+        const args = [+$('level').value, +$('held').value, +$('room').value];
+        const s = indexOfState(+$('node').value, ...args);
+        $('values').innerHTML = '<div class="overline">State ' + s + '</div>' + bars(s, best(q, s).a);
+        heatRows = nodes.map((node) => {
+          const st = indexOfState(node.id, ...args),
+            { a, max } = best(q, st);
+          const count = states[st].valid.reduce((sum, i) => sum + n[st * 8 + i], 0);
+          const k = best(optimal.q, st).a;
+          return { node, a, max, count, k };
+        });
+        const vals = heatRows.map((r) => r.max),
+          lo = Math.min(...vals),
+          hi = Math.max(...vals);
+        currentRange = [lo, hi, Math.max(1, ...heatRows.map((r) => r.count))];
+        $('legend').hidden = !['heat', 'policy', 'visits'].some(isOn) && !compare;
+        $('legend').innerHTML =
+          batteries[args[0]] +
+          ' · ' +
+          (args[1] ? 'Parcel' : 'Empty') +
+          ' · ' +
+          rooms[args[2]] +
+          (isOn('heat') ? '<br>' + f(lo, 2) + ' <span class="scale"></span> ' + f(hi, 2) : '') +
+          (isOn('visits') ? '<br>Halo · 0 to ' + fmt(currentRange[2]) + ' visits' : '') +
+          (compare ? '<br>Pink outline · policies differ' : '');
+      }
+      function overlays() {
+        const [lo, hi, mx] = currentRange;
+        for (const { node, a, max, count, k } of heatRows) {
+          const [x, y] = xy(node);
+          if (isOn('visits'))
+            glow(
+              x,
+              y,
+              63,
+              '#49dfff' +
+                Math.round((245 * Math.log1p(count)) / Math.log1p(mx))
+                  .toString(16)
+                  .padStart(2, '0'),
+              0.58,
+            );
+          if (isOn('heat')) {
+            const t = (max - lo) / (hi - lo || 1);
+            oval(x, y, 46, 23, 'hsla(' + t * 155 + ',80%,55%,.8)', '#fff9');
+          }
+          if (compare && k !== a) oval(x, y, 49, 25, null, '#ff75c6', 4);
+          if (isOn('policy')) {
+            if (a < 4)
+              local(x, y, () => {
+                g.rotate(Math.atan2(a === 0 || a === 3 ? -1 : 1, a < 2 ? 2 : -2));
+                g.shadowColor = '#0af';
+                g.shadowBlur = 8;
+                for (const [c, w] of [
+                  ['#0e2949', 9],
+                  ['#e1ffff', 4],
+                ])
+                  path(
+                    [
+                      [-15, 0],
+                      [16, 0],
+                      [6, -9],
+                      [16, 0],
+                      [6, 9],
+                    ],
+                    null,
+                    c,
+                    w,
+                  );
+              });
+            else tag(['Pick', 'Drop', 'Charge', 'Wait'][a - 4], x, y, '#a5fff2', 13);
+          }
+          if (isOn('labels')) {
+            rect(x - 13, y + 12, 26, 17, '#21182bb8', 4);
+            label(node.name, x, y + 21, '#fffeefdf', 13);
+          }
+        }
+      }
+      function hit(e) {
+        const r = canvas.getBoundingClientRect(),
+          x = ((e.clientX - r.left) * 1080) / r.width - 540,
+          y = ((e.clientY - r.top) * 700) / r.height - 145;
+        const a = Math.round((y / 47 + x / 94) / 2),
+          b = Math.round((y / 47 - x / 94) / 2);
+        return a >= 0 && a <= 4 && b >= 0 && b <= 4 ? 'ABCDE'[a] + (b + 1) : '';
+      }
+      canvas.onmousemove = (e) => {
+        const id = hit(e),
+          r = heatRows[ids[id]];
+        canvas.title =
+          id === 'C3'
+            ? 'Atrium (void, not traversable)'
+            : r
+              ? id +
+                ' · ' +
+                actions[r.a] +
+                ' · max Q = ' +
+                f(r.max, 5) +
+                ' · ' +
+                fmt(r.count) +
+                ' visits' +
+                (compare ? ' · Optimal ' + actions[r.k] : '')
+              : '';
+        canvas.style.cursor = r ? 'pointer' : 'default';
+      };
+      canvas.onclick = (e) => {
+        const id = ids[hit(e)];
+        if (id != null) {
+          press('follow', false);
+          $('node').value = id;
+          inspect();
+          $('inspector').scrollIntoView({ block: 'nearest' });
+        }
+      };
+      canvas.insertAdjacentHTML('afterend', '<div id="legend" hidden></div>');
+      for (const id of ['heat', 'policy', 'visits', 'labels'])
+        $(id).onclick = () => {
+          press(id, !isOn(id));
+          inspect();
+        };
+      function plot() {
+        const c = $('curves');
+        if (!c || !c.clientWidth) return;
+        const W = c.clientWidth,
+          H = 308,
+          L = 50,
+          R = W - 51,
+          w = R - L;
+        c.width = W * 2;
+        c.height = H * 2;
+        const ctx = c.getContext('2d'),
+          style = getComputedStyle(document.body),
+          color = (k) => style.getPropertyValue('--' + k).trim();
+        ctx.scale(2, 2);
+        ctx.font = '11px system-ui';
+        ctx.textBaseline = 'middle';
+        const X = (e) => L + ((e - 1) * w) / (C.episodes - 1);
+        function line(pts, c, lw = 1, dash = []) {
+          ctx.beginPath();
+          ctx.strokeStyle = c;
+          ctx.lineWidth = lw;
+          ctx.setLineDash(dash);
+          for (const [x, y] of pts) ctx.lineTo(x, y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+        function txt(v, x, y, c = 'dim', align = 'center') {
+          ctx.textAlign = align;
+          ctx.fillStyle = color(c);
+          ctx.fillText(v, x, y);
+        }
+        const end = C.episodes;
+        for (let k = 0; k < 2; k++) {
+          const top = 29 + k * 143,
+            base = top + 102,
+            accent = color(k ? 'violet' : 'accent');
+          const Y = (v) => base - 102 * (k ? v : (v + 80) / 80);
+          txt(k ? 'Delivery success' : 'Total reward', L, top - 15, 'text', 'left');
+          for (let i = 0; i <= 4; i++) {
+            const y = base - i * 25.5;
+            line(
+              [
+                [L, y],
+                [R, y],
+              ],
+              color('line'),
+            );
+            txt(k ? i * 25 + '%' : (i - 4) * 20, L - 9, y, 'dim', 'right');
+            if (i % 2 === 0) txt(f(i / 4, 1), R + 9, y, 'gold', 'left');
+          }
+          const pts = [];
+          for (let x = 0; x <= w; x++) {
+            const e = 1 + Math.round(((end - 1) * x) / w);
+            pts.push([L + x, Y(mean(k, e))]);
+          }
+          const fade = ctx.createLinearGradient(0, top, 0, base);
+          fade.addColorStop(0, accent + '49');
+          fade.addColorStop(1, accent + '03');
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(L, top, w, 102);
+          ctx.clip();
+          line(pts, accent, 2);
+          ctx.lineTo(R, base);
+          ctx.lineTo(L, base);
+          ctx.fillStyle = fade;
+          ctx.fill();
+          ctx.restore();
+          const ref = Y(k ? 0.79 : -10.4);
+          line(
+            [
+              [L, ref],
+              [R, ref],
+            ],
+            color('dim'),
+            1.3,
+            [3, 4],
+          );
+          line(
+            [
+              [L, base - 102 * epsilon(1)],
+              [X(Math.min(C.anneal, end)), base - 102 * epsilon(Math.min(C.anneal, end))],
+              [R, base - 102 * epsilon(end)],
+            ],
+            color('gold'),
+            1.4,
+            [6, 5],
+          );
+          for (const e of C.checkpoints)
+            if (e <= end)
+              line(
+                [
+                  [X(e), base],
+                  [X(e), base + 6],
+                ],
+                color('dim'),
+              );
+          for (const e of [ep, hoverAt])
+            if (e) {
+              line(
+                [
+                  [X(e), top],
+                  [X(e), base],
+                ],
+                color('text'),
+                1.3,
+                e === ep ? [] : [3, 2],
+              );
+              ctx.beginPath();
+              ctx.arc(X(e), Y(mean(k, e)), 4, 0, Math.PI * 2);
+              ctx.fillStyle = accent;
+              ctx.fill();
+            }
+        }
+        for (let i = 0; i <= 4; i++) txt(fmt((end * i) / 4), L + (i * w) / 4, 296);
+        if (w > 460)
+          txt('ε reaches ' + C.epsilonEnd + ' at episode ' + fmt(C.anneal), X(C.anneal), 14, 'gold');
+      }
+      function stats() {
+        if (!$('stats') || !data || !sums) return;
+        const span = 'Over the last ' + fmt(Math.min(ep, C.window)) + ' training episodes';
+        $('stats').innerHTML = [
+          ['Episode', fmt(ep), 'Completed training episodes'],
+          ['Epsilon', f(epsilon(ep), 4), 'Linear exploration schedule'],
+          ['Success', pct(mean(1, ep)), span],
+          ['Mean reward', f(mean(0, ep), 2), span],
+          ['Mean steps', f(mean(2, ep), 2), span],
+          [
+            'Pairs visited',
+            fmt(data.history[3][ep]) + ' / ' + pairs,
+            'Count of legal pairs with N greater than zero',
+          ],
+        ]
+          .map(([k, v, t]) => '<div title="' + t + '"><small>' + k + '</small><b>' + v + '</b></div>')
+          .join('');
+        plot();
+      }
+      function replayUI() {
+        sums = data.history.slice(0, 3).map((h) => {
+          const sum = h.slice();
+          for (let i = 1; i < h.length; i++) sum[i] += sum[i - 1];
+          return sum;
+        });
+        $('modeControls').innerHTML =
+          '<div class="controls"><label>Checkpoint <select id="checkpoint">' +
+          Object.keys(data.snapshots)
+            .map((e) => '<option value="' + e + '">' + fmt(+e) + '</option>')
+            .join('') +
+          '</select></label><label title="Fast-forward training">Fast-forward <input type="range" min="1" max="' +
+          C.episodes +
+          '" id="scrub"></label><button class="icon" id="ff" title="Fast-forward training to the final episode" aria-label="Fast-forward training">' +
+          icon('phase') +
+          '</button><button id="watch">' +
+          icon('play') +
+          ' Watch one episode here</button></div>';
+        $('analytics').innerHTML =
+          '<section class="panel section" id="trainingCharts"><div class="heading"><h2 class="inline">' +
+          icon('chart') +
+          ' Training curves</h2><small>' +
+          fmt(C.window) +
+          '-episode moving average　 <span class="gold">┄ ε</span>　┄ Report −10.4 / 79%</small></div><div class="stats" id="stats"></div><div id="charts"><canvas id="curves" aria-label="Reward and success rate by episode"></canvas><div id="hover" class="panel" hidden></div></div></section><div class="split section">' +
+          report() +
+          inspector() +
+          '</div>';
+        $('scrub').value = ep;
+        $('checkpoint').value = ep;
+        function seek(v) {
+          ep = +v;
+          trial = 0;
+          $('scrub').value = ep;
+          $('checkpoint').querySelector('[data-custom]')?.remove();
+          if (!data.snapshots[ep])
+            $('checkpoint').insertAdjacentHTML(
+              'beforeend',
+              '<option data-custom value="' + ep + '">' + fmt(ep) + '</option>',
+            );
+          $('checkpoint').value = ep;
+          reset();
+        }
+        $('scrub').oninput = (e) => seek(e.target.value);
+        $('checkpoint').onchange = (e) => seek(e.target.value);
+        $('ff').onclick = () => {
+          if (forward) {
+            stopSeek();
+            return;
+          }
+          playback(false);
+          if (ep === C.episodes) seek(1);
+          forward = true;
+          $('ff').innerHTML = icon('pause');
+        };
+        $('watch').onclick = () => {
+          reset();
+          run();
+        };
+        $('curves').onpointermove = (e) => {
+          const W = $('curves').clientWidth;
+          hoverAt = Math.round(clamp((e.offsetX - 50) / (W - 101)) * (C.episodes - 1)) + 1;
+          const h = $('hover');
+          h.hidden = false;
+          h.style.left = Math.max(0, Math.min(W - 185, e.offsetX + 23)) + 'px';
+          h.innerHTML =
+            'Episode ' +
+            fmt(hoverAt) +
+            '<br>Reward ' +
+            f(mean(0, hoverAt), 5) +
+            '<br>Success ' +
+            f(100 * mean(1, hoverAt), 4) +
+            '%<br>ε ' +
+            f(epsilon(hoverAt), 7);
+          plot();
+        };
+        $('curves').onpointerleave = () => {
+          hoverAt = 0;
+          $('hover').hidden = true;
+          plot();
+        };
+        $('curves').onclick = () => {
+          if (hoverAt) seek(hoverAt);
+        };
+      }
+      function setup() {
+        if (demo()) demoUI();
+        else replayUI();
+        updateSlice = inspect;
+        overlay = overlays;
+        refreshStats = stats;
+        $('slice').onchange = () => {
+          press('follow', false);
+          inspect();
+        };
+        $('follow').onclick = () => {
+          press('follow', !isOn('follow'));
+          inspect();
+        };
+        trial = 0;
+        reset();
+      }
+      window.addEventListener('resize', plot);
+      // Greedy demonstration and paired stochastic tests.
+      let paired = [],
+        results = null;
+      const benchRefs = [
+        [82.9, -5.65, 11.7],
+        [82.9, -5.65, 11.7],
+        [76.1, -6.85, 12.6],
+        [83, -6.8, 15.4],
+      ];
+      function benchmarkTable() {
+        $('bench').innerHTML =
+          '<table><thead><tr><th>Room / policy</th><th>Success</th><th>Return</th><th>Steps</th></tr></thead><tbody>' +
+          benchRefs
+            .map(
+              (r, i) =>
+                '<tr><td>' +
+                rooms[i >> 1] +
+                ' · ' +
+                (i % 2 ? 'Optimal' : 'Q-learning') +
+                '</td>' +
+                r
+                  .map(
+                    (v, j) =>
+                      '<td title="' +
+                      ['Delivered ÷ episodes', 'Mean sum of discounted rewards', 'Actions ÷ episodes'][
+                        j
+                      ] +
+                      '">' +
+                      (results
+                        ? j === 0
+                          ? f(100 * results[i][j], 2) + '%'
+                          : f(results[i][j], 2)
+                        : '—') +
+                      ' <small>/ ' +
+                      v +
+                      (j ? '' : '%') +
+                      '</small></td>',
+                  )
+                  .join('') +
+                '</tr>',
+            )
+            .join('') +
+          '</tbody></table>';
+        $('finding').textContent = results
+          ? 'Optimal success across both rooms is ' +
+            pct((results[1][0] + results[3][0]) / 2) +
+            ' with drain ' +
+            f(pDrain, 2) +
+            '. Compare 0.25 and 0.10 to see how battery design limits delivery.'
+          : 'Each policy faces the same draws. Tests include traffic and drain even when the route preview is deterministic.';
+      }
+      function testPolicies() {
+        testing?.terminate();
+        results = null;
+        benchmarkTable();
+        $('evaluate').disabled = true;
+        $('testProgress').hidden = false;
+        $('testProgress').value = 0;
+        testing = worker(
+          'evaluate',
+          [data.snapshots[C.episodes].q, optimal.q, seed, pDrain],
+          (v) => ($('testProgress').value = v / (4 * C.tests)),
+          (v) => {
+            results = v;
+            $('testProgress').hidden = true;
+            $('evaluate').disabled = false;
+            benchmarkTable();
+          },
+        );
+      }
+      // Complete both routes with the same per-step tape, even if one terminates first.
+      function pairedRoutes() {
+        const d = state.d;
+        paired = [q, optimal.q].map((policy) => {
+          const tape = mulberry32((seed + C.episodes * 7591 + trial * 17713) ^ 0x537dae);
+          let s = start(d),
+            score = 0,
+            route = [];
+          for (let t = 1; t <= C.maxSteps; t++) {
+            const a = best(policy, s, tape()).a,
+              m = tape(),
+              b = tape(),
+              out = transition(s, a, clean ? 0 : m, clean ? 1 : b, pDrain, t);
+            route.push(
+              states[s].node.name +
+                (a === 4 ? '↑' : a === 5 ? '✓' : a === 6 ? 'ϟ' : a === 7 ? '·' : out.moved ? '' : '×'),
+            );
+            score += out.r * C.gamma ** (t - 1);
+            s = out.next;
+            if (out.end) return { score, route, end: out.end };
+          }
+        });
+      }
+      function comparison() {
+        if (!compare) return;
+        if (stepNo === 0 && phase === 0) pairedRoutes();
+        $('pair').innerHTML =
+          '<div class="heading"><h2>Paired routes</h2><small>Violet ghost · Value Iteration</small></div><div class="padded">' +
+          paired
+            .map(
+              ({ score, route, end }, i) =>
+                '<h3 class="' +
+                (i ? 'purple' : 'mint') +
+                '">' +
+                (i ? 'Value Iteration' : 'Q-learning') +
+                ' · ' +
+                end +
+                ' · ' +
+                route.length +
+                ' steps · ' +
+                f(score, 2) +
+                ' return</h3><div class="route">' +
+                route
+                  .map((x, j) => (j === stepNo ? '<strong class="gold">' + x + '</strong>' : x))
+                  .join(' → ') +
+                '</div>',
+            )
+            .join('') +
+          '<p class="muted">↑ Pick up　✓ Deliver　× Blocked　ϟ Charge<br>Full routes share the same draws. Animation stops with the learned policy. Outlines show disagreements in this slice.</p></div>';
+      }
+      function demoUI() {
+        $('modeControls').innerHTML =
+          '<div class="controls"><label>Destination <select id="destination"><option value="random">Random</option><option value="0">R204</option><option value="1">R209</option></select></label><label title="No blocking or battery drain"><input type="checkbox" id="clean">Deterministic route</label><label><input type="checkbox" id="compare">Compare with optimal</label></div>';
+        $('analytics').innerHTML =
+          '<section class="panel section"><div class="heading"><h2 class="inline">' +
+          icon('chart') +
+          ' Greedy policy tests</h2><button class="primary" id="evaluate">Run ' +
+          fmt(C.tests) +
+          ' test episodes per destination</button></div>' +
+          '<div class="controls"><label>Battery drain <input id="drain" type="range" min="0" max=".5" step=".01" value="' +
+          pDrain +
+          '"><b id="prob">' +
+          f(pDrain, 2) +
+          '</b></label><button id="lowDrain">0.10</button><button id="normalDrain">Restore ' +
+          C.drain +
+          '</button><small id="iteration"></small></div>' +
+          '<progress id="testProgress" max="1" hidden></progress><div class="scroll" id="bench"></div><div class="padded muted">Live / grey report reference at 0.25 drain. <span id="finding"></span></div></section>' +
+          '<div class="section split"><section class="panel" id="pair"></section>' +
+          inspector() +
+          '</div>';
+        $('pair').innerHTML =
+          '<div class="heading"><h2>Clean delivery routes</h2></div><div class="padded" id="routes"></div>';
+        $('destination').value = goal;
+        $('clean').checked = clean;
+        $('compare').checked = compare;
+        $('destination').onchange = (e) => {
+          goal = e.target.value;
+          trial = 0;
+          reset();
+        };
+        $('clean').onchange = (e) => {
+          clean = e.target.checked;
+          reset();
+        };
+        $('compare').onchange = (e) => {
+          compare = e.target.checked;
+          testing?.terminate();
+          setup();
+        };
+        $('evaluate').onclick = testPolicies;
+        const iteration = () =>
+          ($('iteration').textContent =
+            'Value Iteration · ' +
+            optimal.iter +
+            ' sweeps · residual ' +
+            optimal.delta.toExponential(1));
+        iteration();
+        function drain(p) {
+          pDrain = p;
+          $('prob').textContent = f(p, 2);
+          $('drain').value = p;
+          optimal = solve(p);
+          iteration();
+          reset();
+          testPolicies();
+        }
+        $('drain').oninput = (e) => ($('prob').textContent = f(+e.target.value, 2));
+        $('drain').onchange = (e) => drain(+e.target.value);
+        $('lowDrain').onclick = () => drain(0.1);
+        $('normalDrain').onclick = () => drain(C.drain);
+        extra = comparison;
+        if (!compare) {
+          const paths = rooms.map((r, d) => {
+            const route = [];
+            let s = start(d);
+            for (let i = 0; i < C.maxSteps && s >= 0; i++) {
+              const a = best(data.snapshots[C.episodes].q, s).a;
+              route.push(states[s].node.name + (a === 4 ? ' (pick up)' : a === 5 ? ' (drop off)' : ''));
+              s = transition(s, a).next;
+            }
+            return route;
+          });
+          $('routes').innerHTML =
+            paths
+              .map(
+                (path, i) =>
+                  '<h3>' + rooms[i] + '</h3><div class="route">' + path.join(' → ') + '</div>',
+              )
+              .join('') +
+            '<p class="muted">Deterministic playback disables blockage and drain. ' +
+            (paths.flat().includes('D3')
+              ? 'This policy visits the lift.'
+              : 'Neither route passes the lift.') +
+            '</p>';
+        }
+        benchmarkTable();
+      }
+      function switchMode(next) {
+        if (next === mode) return;
+        clearInterval(exampleTimer);
+        exampleTimer = null;
+        playback(false);
+        testing?.terminate();
+        results = null;
+        mode = next;
+        extra = () => {};
+        compare = false;
+        pDrain = C.drain;
+        optimal = solve();
+        for (const id of ['demo', 'replay', 'td']) press(id, id === next);
+        $('app').hidden = !data || next === 'td';
+        $('example').hidden = next !== 'td';
+        $('tools').hidden = next === 'td';
+        if (next === 'td') worked();
+        else if (data) setup();
+      }
+      for (const id of ['demo', 'replay', 'td']) $(id).onclick = () => switchMode(id);
+      // Separate fixed-alpha example. Each cell uses the previous episode's downstream value.
+      let exampleTimer;
+      function worked() {
+        const rows = junction(),
+          notation = ['Q₃', 'Q₂', 'Q₁', 'Arrival'];
+        const round = (x) =>
+          (x < 0 ? '−' : '') + (Math.round(Math.abs(x) * 100 + 1e-10) / 100).toFixed(2);
+        let at = 0;
+        $('example').innerHTML =
+          '<section class="panel"><div class="heading"><h2>TD Example · Junction J</h2><span class="badge">α = ' +
+          C.exampleAlpha +
+          '　γ = ' +
+          C.gamma +
+          '</span></div><div class="padded"><p>Three moves separate Junction J from a room worth ' +
+          C.arrival +
+          '. In this example every move succeeds. Watch the arrival value travel back one move per episode.</p><div class="journey" id="journey"></div><table><thead><tr><th>Episode</th><th>Q₃ · Junction J</th><th>Q₂</th><th>Q₁</th></tr></thead><tbody id="workedRows"></tbody></table><div class="math" id="equation"></div><div class="tools"><button class="primary" id="animate">Play example</button><button id="nextCell">Next move</button><button id="restart">Reset</button></div></div></section>';
+        function render() {
+          const e = Math.ceil(at / 3),
+            a = (at + 2) % 3;
+          const vals = rows[e].map((x, i) => (e && i > a ? rows[e - 1][i] : x));
+          $('journey').innerHTML = [...vals, C.arrival]
+            .map(
+              (v, i) =>
+                '<b class="' +
+                (at && i === a ? 'lit' : '') +
+                '"><small>' +
+                notation[i] +
+                '</small>' +
+                round(v) +
+                '</b>',
+            )
+            .join(' → ');
+          $('workedRows').innerHTML = rows
+            .map(
+              (row, k) =>
+                '<tr><td>' +
+                (k || 'Start') +
+                '</td>' +
+                row
+                  .map(
+                    (v, i) =>
+                      '<td class="' +
+                      (k === e && i === a && at ? 'badgeCell mint' : '') +
+                      '" title="Unrounded value ' +
+                      v +
+                      '">' +
+                      (!k || 3 * (k - 1) + i < at ? round(v) : '—') +
+                      '</td>',
+                  )
+                  .join('') +
+                '</tr>',
+            )
+            .join('');
+          const old = rows[e - 1]?.[a],
+            future = rows[e - 1]?.[a + 1] ?? C.arrival;
+          $('equation').textContent = at
+            ? notation[a] +
+              ' ← ' +
+              f(old, 5) +
+              ' + ' +
+              C.exampleAlpha +
+              ' × (' +
+              C.stepCost +
+              ' + ' +
+              C.gamma +
+              ' × ' +
+              f(future, 5) +
+              ' − ' +
+              f(old, 5) +
+              ') ≈ ' +
+              round(vals[a])
+            : 'All estimates start at zero. First update Q₃, then Q₂ and finally Q₁.';
+          if (at === 9) stopExample();
+        }
+        function stopExample() {
+          clearInterval(exampleTimer);
+          exampleTimer = null;
+          $('animate').textContent = 'Play example';
+        }
+        $('animate').onclick = () => {
+          if (exampleTimer) {
+            stopExample();
+            return;
+          }
+          if (at === 9) at = 0;
+          $('animate').textContent = 'Pause';
+          exampleTimer = setInterval(() => {
+            at++;
+            render();
+          }, 1050);
+        };
+        $('restart').onclick = () => {
+          stopExample();
+          at = 0;
+          render();
+        };
+        $('nextCell').onclick = () => {
+          stopExample();
+          at = (at % 9) + 1;
+          render();
+        };
+        render();
+      }
+      requestAnimationFrame(frame);
+      load();
+    </script>
+  </body>
 </html>
