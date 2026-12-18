@@ -5,7 +5,13 @@ and [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Added a dependency-free privacy check for tracked files and Git identities.
+
 ### Security
+
+- Run privacy checks in CI, before Pages deployment and during local verification. Findings report locations only.
 
 - Removed the personal address from merge authorship before importing the history. The source repository stays private.
 - Excluded local keys and common operating system files. Restricted private sync to an existing, verified destination.

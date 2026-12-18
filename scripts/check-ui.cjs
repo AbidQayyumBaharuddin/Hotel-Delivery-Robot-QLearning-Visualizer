@@ -1,3 +1,6 @@
+require('node:child_process').execFileSync(process.execPath, ['scripts/privacy-scan.mjs', '--history'], {
+  stdio: 'inherit',
+});
 const { chromium } = require('playwright'),
   assert = require('node:assert/strict'),
   fs = require('node:fs');

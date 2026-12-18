@@ -11,9 +11,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: node scripts/privacy-scan.mjs --history
       - run: node --test
       - run: npx --yes htmlhint@1.1.4 index.html
       - run: bash -n scripts/publish.sh

@@ -15,6 +15,7 @@ done
 [[ -z $(git status --porcelain) ]] || fail 'Commit your changes before syncing.'
 [[ $(gh api user --jq .login) == "${repo%/*}" ]] ||
   fail "Sign in as ${repo%/*} with gh auth login --hostname github.com --scopes repo,workflow."
+node scripts/privacy-scan.mjs --history
 node --test
 
 check_origin() {
