@@ -5,6 +5,8 @@ and [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-18
+
 ### Added
 
 - Initialized the project with common editor settings and exclusions for local files.
@@ -18,10 +20,13 @@ and [Semantic Versioning](https://semver.org/).
 - Record a compact update journal, plot moving averages against reference values and link heat, policy and visit overlays to the state inspector.
 - Pair traffic and battery draws for ghost playback and testing, show full routes and recompute optimal performance when drain changes.
 - Animate nine fixed-alpha backups with exact intermediate values and show how arrival affects decisions one episode at a time.
-- Preserve partial motion on pause, extend the safety stop through the traffic draw, and keep the current episode and active phase visible at smaller widths.
 - Generate six offline screenshots and a looping route animation from the live simulation with Playwright and FFmpeg.
 - Advance the training cursor at the selected speed, skip rendering in Turbo and maintain a repeatable offline UI test across desktop and tablet sizes.
 - Explain the live results, model assumptions and walkthrough, refresh the captures and add contributor, citation and security guidance.
 - Define push and pull request checks, a least-privilege Pages deployment, Dependabot updates and structured issue and pull request templates.
 - Provide a resumable GitHub CLI publisher that validates ownership and history, pushes milestones, checks CI and Pages, publishes the tagged download and configures the roadmap and main branch.
+
+### Fixed
+
+- Preserve partial motion on pause, extend the safety stop through the traffic draw, and keep the current episode and active phase visible at smaller widths.
 - Scale the reward axis for early failures, retain arbitrary checkpoints across modes, protect controls during training and move parcels into the selected door.
