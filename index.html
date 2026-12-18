@@ -486,7 +486,7 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
       }
       .stage {
         position: relative;
-        background: #ececec;
+        background: #e0e0df;
         border: 1px solid var(--line);
         border-radius: 2px;
         padding: 16px;
@@ -2062,7 +2062,7 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
             </select>
 
 <button id="layers" aria-expanded="false" aria-controls="layerMenu">Layers</button>
-<div class="popup" id="layerMenu" hidden><label><input type="checkbox" id="heat"><span>Value heatmap<small>Brighter pads have higher estimates.</small></span></label><label><input type="checkbox" id="policy"><span>Policy arrows<small>Arrows point to the best-known move.</small></span></label><label><input type="checkbox" id="visits"><span>Visit counts<small>Larger rings mean more visits.</small></span></label><label><input type="checkbox" id="labels"><span>Node labels<small>Show the address of each pad.</small></span></label></div>
+<div class="popup" id="layerMenu" hidden><label><input type="checkbox" id="heat"><span>Value heatmap<small>Brighter pads have higher estimates.</small></span></label><label><input type="checkbox" id="policy"><span>Policy arrows<small>Arrows point to the best-known move.</small></span></label><label><input type="checkbox" id="visits"><span>Visit counts<small>Darker rings mean more visits.</small></span></label><label><input type="checkbox" id="labels"><span>Node labels<small>Show the address of each pad.</small></span></label></div>
 <button id="settings" aria-expanded="false" aria-controls="settingsMenu">Settings</button>
 <div class="popup" id="settingsMenu" hidden>            <label
               >Seed
@@ -2409,7 +2409,10 @@ For each training episode
       }
       // The camera rotates node coordinates before the unchanged 2:1 projection.
       const S = C.SCENE,
-        [velvet, crest, crease] = S.fabrics[S.velvet];
+        [velvet, light, dark] = S.fabrics[S.velvet];
+ const blend=tone=>'rgb('+[1,3,5].map(i=>Math.round(parseInt(velvet.slice(i,i+2),16)*.4+parseInt(tone.slice(i,i+2),16)*.6)).join(',')+')';
+ const crest=blend(light),crease=blend(dark);
+ let activeDestination=0;
       const { ivory, bone, stone, walnut, joint, brass, highlight, shadow, lacquer } = S;
       const inkBlack = '#111111',
         signal = getComputedStyle(document.documentElement).getPropertyValue('--signal').trim();
@@ -2619,21 +2622,21 @@ For each training episode
           () => {
             rect(0, 0, 510, 100, velvet);
             if (channels) {
-              const w = D * 0.2;
+              const w = D * 0.3;
               for (let x = 0; x < 510; x += w) {
                 rect(x, 0, w + 0.2, 100, grad(x, 0, x + w, 0, crease, crest, velvet, velvet, crease));
                 rect(x + 1, 0, 0.8, 100, '#09040355');
               }
             } else {
-              const pitch = D * 0.25,
+              const pitch = D * 0.375,
                 w = pitch / 2,
-                h = 15;
+                h = 22.5;
               for (let j = -1; j <= 8; j++)
                 for (let i = -1; i <= 22; i++) {
                   const x = i * pitch + (j % 2) * w,
                     y = j * h + 4;
                   local(x, y, () => {
-                    const tuft = g.createRadialGradient(-3, -5, 1, 0, 0, 15);
+                    const tuft = g.createRadialGradient(-3, -5, 1, 0, 0, h);
                     tuft.addColorStop(0, crest);
                     tuft.addColorStop(0.48, velvet);
                     tuft.addColorStop(1, crease);
@@ -2825,64 +2828,23 @@ For each training episode
           skew,
         );
         const [x, y] = center;
-        const size = Math.max(labelSize, num === 204 || num === 209 ? 20 : 14);
-        const w = Math.max(42, size * 2.15),
-          h = size * 1.3;
-        const offset = num === 209 ? -Math.min(25, w * 0.55) : 0;
-        const Y = num === 209 ? y - (high ? 48 : 16) : y - (low ? 12 : 54);
-        local(
-          x + offset,
-          Y,
-          () => {
-            if (num === 209) {
-              rect(-2, 0, 4, 24, brass);
-              oval(0, 24, 10, 3, shadow);
-              hatch(-w / 2 - 4, -h / 2 - 4, w + 8, h + 8);
-              rect(-w / 2, -h / 2, w, h, ivory, 0, brass, 1);
-              label(num, 0, 0, inkBlack, size);
-            } else {
-              rect(
-                -w / 2,
-                -h / 2,
-                w,
-                h,
-                num === 204 ? inkBlack : lacquer,
-                1,
-                num === 204 ? highlight : shadow,
-                1,
-              );
-              label(num, 0, 0, num === 204 ? highlight : stone, size);
-            }
-          },
-          skew,
-        );
-      }
-      function artwork(i) {
-        const center = rotation % 2 ? P(i, m) : P(m, i);
-        local(
-          ...center,
-          () => {
-            rect(-24, -75, 48, 47, joint, 0, brass, 2);
-            rect(-20, -71, 40, 39, bone);
-            if (i === 1) {
-              oval(-6, -55, 11, 11, inkBlack);
-              rect(6, -58, 8, 22, inkBlack);
-            } else if (i === 2) {
-              for (let j = 0; j < 4; j++) {
-                rect(-16 + 9 * j, -68, 4, 32, inkBlack);
-                rect(-16, -68 + 9 * j, 32, 3, inkBlack);
-              }
-            } else {
-              rect(-16, -68, 32, 32, inkBlack);
-              oval(0, -52, 13, 13, bone);
-              oval(0, -52, 7, 7, inkBlack);
-            }
-            rect(-18, -90, 36, 10, grad(0, -90, 0, -80, '#ffe4ad00', '#ffe4ad14'));
-            trim(-17, -82, 34, 3);
-          },
-          rotation % 2 ? 0.5 : -0.5,
-        );
-      }
+if(num!==204&&num!==209)return;
+ const active=num===(activeDestination?209:204);
+ const size=Math.max(21,labelSize),w=size*3.1,h=size*1.45;
+ const Y=y-(low?12:54);
+ local(x,Y,()=>{
+ if(active){
+ g.save();g.setLineDash([7,5]);
+ oval(0,0,w*.74,h*.94,null,bone,5);
+ oval(0,0,w*.74,h*.94,null,signal,3);
+ g.restore();
+ }else g.globalAlpha=.5;
+ if(num===209)hatch(-w/2-4,-h/2-4,w+8,h+8);
+ rect(-w/2,-h/2,w,h,num===209?ivory:inkBlack,1,highlight,2);
+ label('R'+num,0,0,num===209?inkBlack:bone,size);
+ });
+ }
+
       function atrium() {
         const pts = [P(1.38, 1.38), P(2.62, 1.38), P(2.62, 2.62), P(1.38, 2.62)];
         g.save();
@@ -2896,11 +2858,10 @@ For each training episode
         for (let i = 0; i < 12; i++)
           for (let j = 0; j < 12; j++) {
             const a = 0.14;
-            tile(1 + i * a, 1 + j * a, a, a, (i + j) % 2 ? '#b9afa0' : '#413b37', -26, '#695d53', 0.45);
+            tile(1 + i * a, 1 + j * a, a, a, (i + j) % 2 ? '#74695d' : '#554e48', -26, '#695d53', 0.45);
           }
         rect(420, 270, 240, 140, grad(0, 316, 0, 394, '#140e0cc9', '#140e0c0d'));
-        oval(540, 361, 55, 26, velvet, brass, 1.6);
-        oval(540, 361, 48, 23, null, shadow, 1.5);
+
         g.restore();
         function rail(i) {
           const [x, y] = pts[i],
@@ -2943,32 +2904,13 @@ For each training episode
         }
         rail(0);
         rail(3);
-        for (const k of [-1, 0, 1])
-          path(
-            [
-              [540, 278],
-              [540 + k * 37, 325],
-            ],
-            null,
-            brass,
-            1.5,
-          );
-        rect(534, 276, 12, 5, brass);
-        for (let i = 0; i < 3; i++) {
-          const y = 323 + i * 10,
-            w = 41 - i * 11;
-          oval(540, y + 2, w, w / 2, null, shadow, 4);
-          oval(540, y, w, w / 2, null, grad(500, y, 580, y, brass, '#eedbb8', brass, shadow), 3);
-        }
         rail(1);
         rail(2);
       }
-      function seal(x, y, letter) {
-        const r = Math.max(labelSize * 0.78, 15);
-        oval(x, y, r, r, grad(x - r, y - r, x + r, y + r, '#f2ddab', highlight, brass), joint, 1.3);
-        oval(x, y, r - 3, r - 3, null, shadow, 1);
-        label(letter, x, y, inkBlack, 17);
-      }
+function seal(x,y,letter){
+ const str={D:'Dock D',S:'Store S',L:'Lift L'}[letter];
+ plate(str,Math.max(72,Math.min(1008,x)),y,inkBlack,19);
+}
       function dock(charging = false) {
         const [x, y] = xy(nodes[ids.A5]);
         oval(x, y, 39, 19, grad(x - 38, y, x + 38, y, shadow, highlight, brass), shadow, 1);
@@ -3040,7 +2982,7 @@ For each training episode
         seal(x + 31, y - 16, 'L');
       }
       function furnishings() {
-        // All four freestanding objects sit outside the runners.
+        // The three freestanding objects sit outside the runners.
         local(...screen(3.49, 2.48), () => {
           contact(0, 0, 36, 14);
           oval(0, -2, 19, 9, shadow);
@@ -3067,16 +3009,7 @@ For each training episode
           oval(0, -79, 12, 4, bone, brass);
           oval(0, -56, 18, 5, stone, shadow);
         });
-        local(...screen(-0.38, 3.43), () => {
-          contact(0, 0, 28, 14);
-          rect(-3, -20, 6, 20, shadow);
-          oval(0, 0, 12, 5, brass);
-          oval(0, -20, 18, 9, joint);
-          oval(0, -23, 18, 9, walnut, brass);
-          oval(0, -32, 7, 10, grad(-7, 0, 7, 0, bone, stone, '#a49380'));
-          rect(-3, -46, 6, 10, stone);
-          oval(0, -46, 3, 1.5, joint, brass);
-        });
+
         local(...P(-0.39, -0.32), () => {
           contact(0, 0, 31, 12);
           oval(0, 0, 12, 5, shadow);
@@ -3106,13 +3039,15 @@ For each training episode
         });
       }
       function landmarks() {
-        for (let i = 1; i <= 3; i++) artwork(i);
+
         for (let i = 0; i < 5; i++) {
-          room(i, true);
-          if (i) room(i, false);
+          if(i!==3)room(i,true);if(i&&i!==4)room(i,false);
         }
         atrium();
         furnishings();
+ // A neutral wash quiets background materials but leaves wayfinding at full contrast.
+ rect(0,-22,1080,700,'rgba(186,183,178,.23)');
+ room(3,true);room(4,false);
         dock();
         concierge();
         liftDoor();
@@ -3354,7 +3289,7 @@ For each training episode
         overlay();
         g = context(canvas);
       }
-      function rebuild() {
+      function rebuild() {dirty=true;
         const width = canvas.getBoundingClientRect().width;
         if (!width) return;
         const scale = Math.min(2, Math.max(1, (width * devicePixelRatio) / 1080));
@@ -3696,6 +3631,7 @@ function panel(){
         traffic = mulberry32(key ^ 0x537dae);
         const d = demo() && goal !== 'random' ? +goal : +(rand() < 0.5);
         state = states[start(d)];
+ if(activeDestination!==d){activeDestination=d;buildFloor();lastLayer=''}
         ghost = state;
         ghostDone = false;
         heading = ghostHeading = 0.6;
@@ -3873,7 +3809,10 @@ $('help').onclick=()=>{closeMenu();$('guide').showModal()};
           rates.onchange();
         }
       });
-      function paint(time, u) {
+const currentPhase=()=>phase;
+ function paint(time,u){
+ const phase=review??currentPhase();
+ if(review!==null)u=1;
         if (!lastLayer) composeFloor();
         g.drawImage(backdrop, 0, -22, 1080, 700);
         const { a, out: o } = ev,
@@ -3899,11 +3838,18 @@ $('help').onclick=()=>{closeMenu();$('guide').showModal()};
         const recent = trail.slice(-8);
         g.save();
         for (let i = 1; i < recent.length; i++) {
-          g.globalAlpha = (0.85 * i) / recent.length;
-          path([xy(recent[i - 1].node), xy(recent[i].node)], null, inkBlack, 1.7);
+          g.globalAlpha = (0.95 * i) / recent.length;
+          path([xy(recent[i - 1].node), xy(recent[i].node)], null, inkBlack, 2.6);
         }
         g.restore();
-        if (hoverVoid) plate('ATRIUM', 540, 344);
+if(phase===3&&a<4){
+ const [x,y]=xy(state.node),[tx,ty]=xy(nodes[state.node.to[a]]);
+ local((x+tx)/2,(y+ty)/2,()=>{
+ g.rotate(Math.atan2(ty-y,tx-x));
+ path([[-26,-4],[5,-4],[5,-12],[26,0],[5,12],[5,4],[-26,4]],signal,bone,2);
+ });
+ }
+ if(hoverVoid)plate('ATRIUM', 540, 344);
         if (compare) {
           g.save();
           g.translate(32, 13);
@@ -3915,7 +3861,8 @@ $('help').onclick=()=>{closeMenu();$('guide').showModal()};
           const name = motion === 1 ? o.node.name : state.node.name;
           plate(name, x, y + (isOn('policy') ? 21 : 13), inkBlack, labelSize);
         }
-        if (phase >= 4 && phase <= 6 && o.end && o.end !== 'Timeout') {
+        if(phase===4&&blocked)plate('Blocked',x,y-85,signal,22);
+ else if (phase >= 4 && phase <= 6 && o.end && o.end !== 'Timeout') {
           g.save();
           if (phase === 6 && !reduce.matches) g.globalAlpha = 1 - u;
           plate(
@@ -3929,7 +3876,7 @@ $('help').onclick=()=>{closeMenu();$('guide').showModal()};
         }
       }
 
-      let lastPaint = -Infinity;
+      let dirty=true;
       let last = 0,
         forward = false,
         seekTime = 0;
@@ -3960,10 +3907,10 @@ $('help').onclick=()=>{closeMenu();$('guide').showModal()};
               for (let i = 0; i < 8 && playing; i++) advance(true);
             } else if (elapsed >= durations[phase]) advance();
           }
-          if ((!turbo || (!playing && !forward)) && (playing || now - lastPaint > 42)) {
-            lastPaint = now;
+          if ((!turbo || (!playing && !forward)) && (playing || dirty)) {
+            dirty=false;
             paint(
-              reduce.matches ? 0 : now,
+              reduce.matches || !playing ? 0 : now,
               playing ? clamp(elapsed / durations[phase]) : (pausedAt ?? 1),
             );
           }
@@ -4108,7 +4055,7 @@ function chooseInspector(show){
  press('routesTab',!show);press('inspectTab',show);
  }
 }
-      function inspect() {
+      function inspect() {dirty=true;
         if (!data || !$('node')) return;
         if (isOn('follow')) {
           const o = phase === 7 && ev.out.next !== -1 ? ev.out : state;
@@ -4141,7 +4088,7 @@ function chooseInspector(show){
           (isOn('heat')
             ? '<br>' +
               f(lo, 2) +
-              ' <span class="scale"><i style="opacity:.05"></i><i style="opacity:.2"></i><i style="opacity:.38"></i><i style="opacity:.55"></i></span> ' +
+              ' <span class="scale"><i style="opacity:.55"></i><i style="opacity:.37"></i><i style="opacity:.2"></i><i style="opacity:.05"></i></span> ' +
               f(hi, 2)
             : '') +
           (isOn('visits') ? '<br>Ring · 0 to ' + fmt(currentRange[2]) + ' visits' : '') +
@@ -4155,7 +4102,7 @@ function chooseInspector(show){
         for (const { node, a, max, count, k } of heatRows) {
           const [x, y] = xy(node);
           if (isOn('heat'))
-            oval(x, y, 39, 19, 'rgba(17,17,17,' + (0.55 * (max - lo)) / (hi - lo || 1) + ')');
+            oval(x, y, 39, 19, 'rgba(17,17,17,' + (0.55 * (hi - max)) / (hi - lo || 1) + ')');
           if (isOn('visits'))
             oval(
               x,
@@ -4222,7 +4169,7 @@ function chooseInspector(show){
       canvas.onmousemove = (e) => {
         const id = hit(e),
           r = heatRows[ids[id]];
-        hoverVoid = id === 'C3';
+        if(hoverVoid!==(id==='C3'))dirty=true;hoverVoid = id === 'C3';
         canvas.title =
           id === 'C3'
             ? 'Atrium (void, not traversable)'
@@ -4240,7 +4187,7 @@ function chooseInspector(show){
         canvas.style.cursor = r ? 'pointer' : 'default';
       };
       canvas.onmouseleave = () => {
-        hoverVoid = false;
+        hoverVoid = false;dirty=true;
       };
       canvas.onclick = (e) => {
         const id = ids[hit(e)];
