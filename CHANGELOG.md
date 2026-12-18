@@ -19,6 +19,7 @@ and [Semantic Versioning](https://semver.org/).
 - Set numbered doors, distinct delivery plaques, a concierge, lift and charging bay around a glazed marble atrium with a brass chandelier and seven curated props.
 - Map events onto the courier and room fixtures, place overlays on ivory pads and add Q/E camera controls without rotating model coordinates.
 - Give the active phase an inverted heading, draw thresholds and samples on a shared scale and expose state changes to screen readers.
+- Cache monochrome SVG curves and connect the accessible cursor, success gauge and epsilon dial to replay. Benchmark each policy with the same seeded draws.
 
 ## [1.0.0] - 2026-12-18
 

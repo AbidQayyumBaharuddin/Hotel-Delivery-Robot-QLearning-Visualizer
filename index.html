@@ -205,6 +205,36 @@ details[open]>summary:after{content:'−'}
 #values{margin:12px 0 16px}
 
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.showcase{margin:48px 0 32px;align-items:center}
+.tile{position:relative;background:var(--surface);opacity:.86;transition:opacity .12s}
+.tile:hover,.tile:focus,.tile:focus-within{opacity:1}
+.gauge,.dial,.graphic,.veil{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.gauge,.dial{overflow:hidden;border-radius:9999px}
+.gauge{height:500px;align-self:center}
+.gauge span{max-width:16ch;line-height:1.4}
+.graphic{position:relative;height:100%;width:100%;gap:16px;isolation:isolate}
+.graphic,#charts,#bench{transition:transform .4s var(--motion)}
+.tile:is(:hover,:focus) .graphic,#trainingCharts:hover #charts,.benchmark:hover #bench{transform:scale(1.05)}
+.fill{position:absolute;inset:auto 0 0;background:var(--echo-3);border-top:1px solid var(--line-strong);z-index:-1}
+.graphic b{font-size:clamp(3.5rem,6.8vw,6.5rem)}
+.veil{position:absolute;background:var(--bg);width:min(216px,72%);aspect-ratio:1;border:1px solid var(--ink);border-radius:50%;font-size:1.125rem;line-height:1.35;padding:24px;opacity:0;transition:opacity .2s}
+.tile:hover .veil,.tile:focus .veil{opacity:1}
+.dial{grid-column:span 5;aspect-ratio:1}
+.dial svg{position:absolute;inset:0;z-index:-1}
+.benchmark{grid-column:span 7;align-self:stretch;display:flex;flex-direction:column;justify-content:space-between;align-items:start;gap:16px}
+.benchmark .heading,#bench{width:100%}
+#bench td{padding-block:16px}
+#trainingCharts{min-height:500px}
+.stats{padding-block:16px;border:0}
+.stats>div{padding-left:10px}
+.stats b{font-size:clamp(1rem,1.28vw,1.25rem)}
+#charts{position:relative}
+#curves{width:100%;height:322px;cursor:crosshair;display:block;overflow:visible}
+#curves text{font:500 12px var(--body);fill:var(--ink-2)}
+#hover{position:absolute;top:40px;background:var(--surface);padding:12px;font-size:.875rem;border-color:var(--line-strong);pointer-events:none}
+#windows .panel{padding:24px}
+#windows .padded{padding:16px 0 0}
+
 </style>
   </head>
   <body>
@@ -621,7 +651,50 @@ const repository='https://github.com/AbidQayyumBaharuddin/Indoor-Delivery-Robot-
         <div class="heading"><button class="plain" id="help" title="Glossary and keyboard shortcuts">Guide &amp; shortcuts</button></div><div id="analytics"></div>
       </div>
       <div id="example" hidden></div></section>
-      <dialog id="guide" class="panel">
+      <section id="results" class="band" aria-labelledby="resultsTitle">
+ <div class="heading"><h2 id="resultsTitle">Training <em>results</em></h2><span class="overline" id="resultSeed"></span></div>
+ <div class="grid showcase">
+  <article class="wide tile padded" id="trainingCharts">
+    <div class="heading"><h3>Training curves</h3><small id="windowLabel"></small></div>
+    <div class="stats" id="stats"></div>
+    <div id="charts">
+      <svg id="curves" role="slider" tabindex="0" aria-label="Training episode" aria-describedby="chartHelp" aria-valuemin="1" aria-valuenow="1"></svg>
+      <div id="hover" class="panel" hidden></div>
+    </div>
+    <small id="chartHelp">Click the chart or use the arrow keys to select a replay episode.</small>
+  </article>
+  <figure class="narrow tile gauge" tabindex="0">
+    <div class="graphic"><div class="fill" id="fill"></div><b class="display" id="success"></b><span id="gaugeLabel"></span></div>
+    <figcaption class="veil" id="reportRate"></figcaption>
+  </figure>
+  <figure class="tile dial" tabindex="0">
+    <div class="graphic">
+      <svg viewBox="0 0 240 240" aria-hidden="true">
+       <path id="track" d="M54 186A93.34 93.34 0 1 1 186 186" fill="none" stroke="var(--echo-1)" pathLength="100"/>
+       <use href="#track" stroke-width="9" stroke-dasharray=".24 1.76"/>
+       <path id="arc" d="M54 186A93.34 93.34 0 1 1 186 186" pathLength="100" fill="none" stroke="currentColor" stroke-width="7"/>
+       <circle id="needle" cx="54" cy="186" r="6"/>
+      </svg>
+      <b class="display" id="eps"></b><span class="overline">Epsilon</span>
+    </div>
+    <figcaption class="veil" id="schedule"></figcaption>
+  </figure>
+  <article class="tile padded benchmark">
+   <div class="heading"><h3>Policy comparison</h3><span class="overline" id="testDrain"></span></div>
+   <p class="muted" id="benchNote"></p>
+   <progress id="testProgress" max="1" hidden aria-label="Testing policies"></progress>
+   <div class="scroll" id="bench"></div>
+   <p id="finding" aria-live="polite"></p>
+   <button class="primary" id="evaluate" disabled>Run test episodes</button>
+  </article>
+ </div>
+ <details class="disclose"><summary>Compare training windows</summary><div id="windows"></div></details>
+</section>
+<div id="experiment" class="controls" inert>
+<label>Battery drain <input id="drain" type="range" min="0" max=".5" step=".01"><b id="prob"></b></label>
+<button id="lowDrain">0.10</button><button id="normalDrain">Restore</button><small id="iteration"></small>
+</div>
+<dialog id="guide" class="panel">
         <h2>How to read a decision</h2>
         <dl>
           <dt>ε · Exploration rate</dt>
@@ -1799,7 +1872,7 @@ function paint(time,u){
         testing?.terminate();
         data = null;
         playback(false);
-        $('tools').inert = true;
+        $('tools').inert = true;$('experiment').inert=true;$('evaluate').disabled=true;$('resultSeed').textContent='Training';
         $('app').hidden = true;
         $('training').hidden = false;
         $('progress').max = C.episodes;
@@ -1814,7 +1887,7 @@ function paint(time,u){
           optimal = solve(pDrain);
           $('training').hidden = true;
           $('app').hidden = mode === 'td';
-          if (mode !== 'td') setup();
+          setupResults();if (mode !== 'td') setup();
         });
       }
       $('seed').onchange = load;
@@ -1990,124 +2063,81 @@ function overlays(){
           press(id, !isOn(id));
           inspect();
         };
-      function plot() {
-        const c = $('curves');
-        if (!c || !c.clientWidth) return;
-        const W = c.clientWidth,
-          H = 308,
-          L = 50,
-          R = W - 51,
-          w = R - L;
-        c.width = W * 2;
-        c.height = H * 2;
-        const ctx = c.getContext('2d'),
-          style = getComputedStyle(document.body),
-          color = (k) => style.getPropertyValue('--' + k).trim() || '#111111';
-        ctx.scale(2, 2);
-        ctx.font = '11px system-ui';
-        ctx.textBaseline = 'middle';
-        const X = (e) => L + ((e - 1) * w) / (C.episodes - 1);
-        function line(pts, c, lw = 1, dash = []) {
-          ctx.beginPath();
-          ctx.strokeStyle = c;
-          ctx.lineWidth = lw;
-          ctx.setLineDash(dash);
-          for (const [x, y] of pts) ctx.lineTo(x, y);
-          ctx.stroke();
-          ctx.setLineDash([]);
-        }
-        function txt(v, x, y, c = 'dim', align = 'center') {
-          ctx.textAlign = align;
-          ctx.fillStyle = color(c);
-          ctx.fillText(v, x, y);
-        }
-        const end = C.episodes;
-        for (let k = 0; k < 2; k++) {
-          const top = 29 + k * 143,
-            base = top + 102,
-            accent = color(k ? 'violet' : 'accent');
-          const Y = (v) => base - 102 * (k ? v : (v + rewardSpan) / rewardSpan);
-          txt(k ? 'Delivery success' : 'Total reward', L, top - 15, 'text', 'left');
-          for (let i = 0; i <= 4; i++) {
-            const y = base - i * 25.5;
-            line(
-              [
-                [L, y],
-                [R, y],
-              ],
-              color('line'),
-            );
-            txt(k ? i * 25 + '%' : ((i - 4) * rewardSpan) / 4, L - 9, y, 'dim', 'right');
-            if (i % 2 === 0) txt(f(i / 4, 1), R + 9, y, 'gold', 'left');
-          }
-          const pts = [];
-          for (let x = 0; x <= w; x++) {
-            const e = 1 + Math.round(((end - 1) * x) / w);
-            pts.push([L + x, Y(mean(k, e))]);
-          }
-          const fade = ctx.createLinearGradient(0, top, 0, base);
-          fade.addColorStop(0, accent + '49');
-          fade.addColorStop(1, accent + '03');
-          ctx.save();
-          ctx.beginPath();
-          ctx.rect(L, top, w, 102);
-          ctx.clip();
-          line(pts, accent, 2);
-          ctx.lineTo(R, base);
-          ctx.lineTo(L, base);
-          ctx.fillStyle = fade;
-          ctx.fill();
-          ctx.restore();
-          const ref = Y(k ? 0.79 : -10.4);
-          line(
-            [
-              [L, ref],
-              [R, ref],
-            ],
-            color('dim'),
-            1.3,
-            [3, 4],
-          );
-          line(
-            [
-              [L, base - 102 * epsilon(1)],
-              [X(Math.min(C.anneal, end)), base - 102 * epsilon(Math.min(C.anneal, end))],
-              [R, base - 102 * epsilon(end)],
-            ],
-            color('gold'),
-            1.4,
-            [6, 5],
-          );
-          for (const e of C.checkpoints)
-            if (e <= end)
-              line(
-                [
-                  [X(e), base],
-                  [X(e), base + 6],
-                ],
-                color('dim'),
-              );
-          for (const e of [ep, hoverAt])
-            if (e) {
-              line(
-                [
-                  [X(e), top],
-                  [X(e), base],
-                ],
-                color('text'),
-                1.3,
-                e === ep ? [] : [3, 2],
-              );
-              ctx.beginPath();
-              ctx.arc(X(e), Y(mean(k, e)), 4, 0, Math.PI * 2);
-              ctx.fillStyle = accent;
-              ctx.fill();
-            }
-        }
-        for (let i = 0; i <= 4; i++) txt(fmt((end * i) / 4), L + (i * w) / 4, 296);
-        if (w > 460)
-          txt('ε reaches ' + C.epsilonEnd + ' at episode ' + fmt(C.anneal), X(C.anneal), 14, 'gold');
-      }
+let chartWidth=0;
+const inset=39;
+const xPos=e=>inset+(chartWidth-2*inset)*(e-1)/(C.episodes-1);
+function plot(){
+ const svg=$('curves'),width=svg.clientWidth;
+ if(!data||!sums||!width)return;
+ if(width!==chartWidth){
+  chartWidth=width;
+  const W=width-inset, axis=(x,y,X,Y,stroke='var(--line)',extra='')=>`<path d="M${x} ${y}L${X} ${Y}" stroke="${stroke}" ${extra}/>`;
+  const text=(x,y,str,align='start')=>`<text x="${x}" y="${y}" text-anchor="${align}">${str}</text>`;
+  const series=(value,stroke='currentColor',extra='')=>{
+    let path='';
+    for(let j=0;j<=width;j++){
+      const e=Math.round(j/width*(C.episodes-1))+1;
+      path+=(j?'L':'M')+xPos(e).toFixed(2)+' '+value(e).toFixed(2);
+    }
+    return `<path d="${path}" fill="none" stroke="${stroke}" stroke-width="1.5" ${extra}/>`;
+  };
+  let html='';
+  const ref=references.at(-1);
+  for(const k of [0,1]){
+   const top=31+k*154,base=top+104,low=k?0:-rewardSpan,high=k?1:0;
+   const y=v=>base-(v-low)/(high-low)*104;
+   html+=text(inset,top-15,k?'Success':'Mean reward')+text(W,top-15,k?'':'ε  – – –','end');
+   for(const n of [0,.5,1]){
+     const v=low+n*(high-low);
+     html+=axis(inset,y(v),W,y(v))+text(inset-6,y(v)+4,k?pct(v).replace('.0',''):v,'end');
+     if(!k)html+=text(W+6,y(v)+4,n);
+   }
+   const target=y(k?ref[3]/100:ref[2]);
+   html+=axis(inset,target,W,target,'var(--mute-2)','stroke-dasharray="4 4"')+text(inset+4,target+(k?-5:30),'Report '+ref[2+k]+(k?'%':''));
+   if(!k)html+=series(e=>base-104*epsilon(e),'var(--mute)','stroke-dasharray="6 4"');
+   html+=series(e=>y(mean(k,e)));
+  }
+  for(const e of Object.keys(data.snapshots))html+=axis(xPos(e),290,xPos(e),296,'var(--ink-2)');
+  for(let j=0;j<=4;j+=width<370?2:1){
+   const e=Math.max(1,j*C.episodes/4);
+   html+=text(xPos(e),313,j?fmt(e):'1','middle');
+  }
+  svg.innerHTML=html+'<path id="cursor" stroke="currentColor"/><path id="pointer" stroke="var(--ink-2)" stroke-dasharray="3 3"/>';
+ }
+ svg.setAttribute('aria-valuenow',ep);
+ svg.setAttribute('aria-valuetext',`Episode ${fmt(ep)}, reward ${f(mean(0,ep),2)}, success ${pct(mean(1,ep))}, epsilon ${f(epsilon(ep),4)}`);
+ const line=e=>'M'+xPos(e)+' 24V296';
+ $('cursor').setAttribute('d',line(ep));
+ $('pointer').setAttribute('d',hoverAt?line(hoverAt):'');
+}
+function selectEpisode(value){
+ if(!data)return;
+ switchMode('replay');
+ $('scrub').value=value;
+ $('scrub').dispatchEvent(new Event('input'));
+}
+function pointEpisode(e){
+ const box=$('curves').getBoundingClientRect();
+ const t=((e.clientX-box.left)*chartWidth/box.width-inset)/(chartWidth-2*inset);
+ return 1+Math.round(clamp(t)*(C.episodes-1));
+}
+$('curves').onpointermove=e=>{
+ if(!data)return;
+ hoverAt=pointEpisode(e);
+ const h=$('hover');
+ h.hidden=false;
+ h.innerHTML=`Episode ${fmt(hoverAt)}<br>Reward ${f(mean(0,hoverAt),5)}<br>Success ${f(100*mean(1,hoverAt),4)}%<br>ε ${f(epsilon(hoverAt),7)}`;
+ h.style.left=Math.max(0,Math.min(chartWidth-h.offsetWidth,xPos(hoverAt)+16))+'px';
+ plot();
+};
+$('curves').onpointerleave=()=>{hoverAt=0;$('hover').hidden=true;plot()};
+$('curves').onclick=e=>selectEpisode(pointEpisode(e));
+$('curves').onkeydown=e=>{
+ const target={Home:1,End:C.episodes,ArrowLeft:ep-1,ArrowRight:ep+1,ArrowDown:ep-1,ArrowUp:ep+1,PageUp:ep+1000,PageDown:ep-1000}[e.key];
+ if(target!==undefined){e.preventDefault();e.stopPropagation();selectEpisode(target)}
+};
+new ResizeObserver(plot).observe($('curves'));
+
       function stats() {
         if (!$('stats') || !data || !sums) return;
         const span = 'Over the last ' + fmt(Math.min(ep, C.window)) + ' training episodes';
@@ -2125,9 +2155,16 @@ function overlays(){
         ]
           .map(([k, v, t]) => '<div title="' + t + '"><small>' + k + '</small><b>' + v + '</b></div>')
           .join('');
-        plot();
-      }
-      function replayUI() {
+const rate=mean(1,ep),eps=epsilon(ep),frac=(C.epsilonStart-eps)/(C.epsilonStart-C.epsilonEnd);
+ $('success').textContent=Math.round(rate*100)+'%';
+ $('fill').style.height=100*rate+'%';
+ $('gaugeLabel').textContent='Training success, last '+fmt(Math.min(C.window,ep))+' episodes';
+ $('eps').textContent=f(eps,eps===C.epsilonEnd?2:3);
+ $('arc').setAttribute('stroke-dasharray',100*frac+' 100');
+ $('needle').setAttribute('transform',`rotate(${270*frac} 120 120)`);
+ plot();
+}
+function setupResults(){
         sums = data.history.slice(0, 3).map((h) => {
           const sum = h.slice();
           for (let i = 1; i < h.length; i++) sum[i] += sum[i - 1];
@@ -2138,7 +2175,22 @@ function overlays(){
         for (let e = 1; e <= C.episodes; e++) {
           rewardSpan = Math.max(rewardSpan, Math.ceil(-mean(0, e) / 20) * 20);
         }
-        $('modeControls').innerHTML =
+chartWidth=0;
+ $('curves').setAttribute('aria-valuemax',C.episodes);
+ $('windowLabel').textContent=fmt(C.window)+'-episode moving average';
+ $('resultSeed').textContent='Seed '+seed;
+ $('reportRate').textContent='Report: '+references.at(-1)[3]+'%';
+ $('schedule').textContent=`Reaches ${C.epsilonEnd} at episode ${fmt(C.anneal)}`;
+ $('windows').innerHTML=report();
+ $('experiment').inert=false;
+ $('evaluate').textContent='Run '+fmt(C.tests)+' test episodes';
+ $('normalDrain').textContent='Restore '+C.drain;
+ $('benchNote').textContent=`${fmt(C.tests)} episodes per policy and room. Live / report at ${C.drain} drain. Return is discounted.`;
+ stats();
+ experiment(testDrain);
+}
+function replayUI(){
+ $('modeControls').innerHTML =
           '<div class="controls"><label>Checkpoint <select id="checkpoint">' +
           Object.keys(data.snapshots)
             .map((e) => '<option value="' + e + '">' + fmt(+e) + '</option>')
@@ -2150,15 +2202,7 @@ function overlays(){
           '</button><button id="watch">' +
           icon('play') +
           ' Watch one episode here</button></div>';
-        $('analytics').innerHTML =
-          '<section class="panel section" id="trainingCharts"><div class="heading"><h2 class="inline">' +
-          icon('chart') +
-          ' Training curves</h2><small>' +
-          fmt(C.window) +
-          '-episode moving average　 <span class="gold">┄ ε</span>　┄ Report −10.4 / 79%</small></div><div class="stats" id="stats"></div><div id="charts"><canvas id="curves" aria-label="Reward and success rate by episode"></canvas><div id="hover" class="panel" hidden></div></div></section><div class="split section">' +
-          report() +
-          inspector() +
-          '</div>';
+        $('analytics').innerHTML=inspector();
         $('scrub').value = ep;
         if (!data.snapshots[ep]) {
           $('checkpoint').insertAdjacentHTML('beforeend', '<option data-custom value="' + ep + '">' + fmt(ep) + '</option>');
@@ -2193,31 +2237,6 @@ function overlays(){
           reset();
           run();
         };
-        $('curves').onpointermove = (e) => {
-          const W = $('curves').clientWidth;
-          hoverAt = Math.round(clamp((e.offsetX - 50) / (W - 101)) * (C.episodes - 1)) + 1;
-          const h = $('hover');
-          h.hidden = false;
-          h.style.left = Math.max(0, Math.min(W - 185, e.offsetX + 23)) + 'px';
-          h.innerHTML =
-            'Episode ' +
-            fmt(hoverAt) +
-            '<br>Reward ' +
-            f(mean(0, hoverAt), 5) +
-            '<br>Success ' +
-            f(100 * mean(1, hoverAt), 4) +
-            '%<br>ε ' +
-            f(epsilon(hoverAt), 7);
-          plot();
-        };
-        $('curves').onpointerleave = () => {
-          hoverAt = 0;
-          $('hover').hidden = true;
-          plot();
-        };
-        $('curves').onclick = () => {
-          if (hoverAt) seek(hoverAt);
-        };
       }
       function setup() {
         if (demo()) demoUI();
@@ -2246,7 +2265,27 @@ function overlays(){
         [76.1, -6.85, 12.6],
         [83, -6.8, 15.4],
       ];
-      function benchmarkTable() {
+let testDrain=C.drain,testOptimal;
+function experiment(p){
+ testDrain=p;
+ testOptimal=solve(p);
+ $('testDrain').textContent='Drain '+f(p,2);
+ $('prob').textContent=f(p,2);
+ $('drain').value=p;
+ $('iteration').textContent=`Value Iteration · ${testOptimal.iter} sweeps · residual ${testOptimal.delta.toExponential(1)}`;
+ if(demo()){
+   pDrain=p;
+   optimal=testOptimal;
+   if($('destination'))reset();
+ }
+ testPolicies();
+}
+$('evaluate').onclick=testPolicies;
+$('drain').oninput=e=>$('prob').textContent=f(+e.target.value,2);
+$('drain').onchange=e=>experiment(+e.target.value);
+$('lowDrain').onclick=()=>experiment(.1);
+$('normalDrain').onclick=()=>experiment(C.drain);
+function benchmarkTable() {
         $('bench').innerHTML =
           '<table><thead><tr><th>Room / policy</th><th>Success</th><th>Return</th><th>Steps</th></tr></thead><tbody>' +
           benchRefs
@@ -2255,7 +2294,7 @@ function overlays(){
                 '<tr><td>' +
                 rooms[i >> 1] +
                 ' · ' +
-                (i % 2 ? 'Optimal' : 'Q-learning') +
+                (i % 2 ? 'Value Iteration' : 'Q-Learning') +
                 '</td>' +
                 r
                   .map(
@@ -2284,7 +2323,7 @@ function overlays(){
           ? 'Optimal success across both rooms is ' +
             pct((results[1][0] + results[3][0]) / 2) +
             ' with drain ' +
-            f(pDrain, 2) +
+            f(testDrain, 2) +
             '. Compare 0.25 and 0.10 to see how battery design limits delivery.'
           : 'Each policy faces the same draws. Tests include traffic and drain even when the route preview is deterministic.';
       }
@@ -2297,7 +2336,7 @@ function overlays(){
         $('testProgress').value = 0;
         testing = worker(
           'evaluate',
-          [data.snapshots[C.episodes].q, optimal.q, seed, pDrain],
+          [data.snapshots[C.episodes].q, testOptimal.q, seed, testDrain],
           (v) => ($('testProgress').value = v / (4 * C.tests)),
           (v) => {
             results = v;
@@ -2360,23 +2399,7 @@ function overlays(){
       function demoUI() {
         $('modeControls').innerHTML =
           '<div class="controls"><label>Destination <select id="destination"><option value="random">Random</option><option value="0">R204</option><option value="1">R209</option></select></label><label title="No blocking or battery drain"><input type="checkbox" id="clean">Deterministic route</label><label><input type="checkbox" id="compare">Compare with optimal</label></div>';
-        $('analytics').innerHTML =
-          '<section class="panel section"><div class="heading"><h2 class="inline">' +
-          icon('chart') +
-          ' Greedy policy tests</h2><button class="primary" id="evaluate">Run ' +
-          fmt(C.tests) +
-          ' test episodes per destination</button></div>' +
-          '<div class="controls"><label>Battery drain <input id="drain" type="range" min="0" max=".5" step=".01" value="' +
-          pDrain +
-          '"><b id="prob">' +
-          f(pDrain, 2) +
-          '</b></label><button id="lowDrain">0.10</button><button id="normalDrain">Restore ' +
-          C.drain +
-          '</button><small id="iteration"></small></div>' +
-          '<progress id="testProgress" max="1" hidden></progress><div class="scroll" id="bench"></div><div class="padded muted">Live / grey report reference at 0.25 drain. <span id="finding"></span></div></section>' +
-          '<div class="section split"><section class="panel" id="pair"></section>' +
-          inspector() +
-          '</div>';
+$('analytics').innerHTML='<div class="section split"><section class="panel" id="pair"></section>'+inspector()+'</div>';
         $('pair').innerHTML =
           '<div class="heading"><h2>Clean delivery routes</h2></div><div class="padded" id="routes"></div>';
         $('destination').value = goal;
@@ -2393,30 +2416,9 @@ function overlays(){
         };
         $('compare').onchange = (e) => {
           compare = e.target.checked;
-          testing?.terminate();
           setup();
         };
-        $('evaluate').onclick = testPolicies;
-        const iteration = () =>
-          ($('iteration').textContent =
-            'Value Iteration · ' +
-            optimal.iter +
-            ' sweeps · residual ' +
-            optimal.delta.toExponential(1));
-        iteration();
-        function drain(p) {
-          pDrain = p;
-          $('prob').textContent = f(p, 2);
-          $('drain').value = p;
-          optimal = solve(p);
-          iteration();
-          reset();
-          testPolicies();
-        }
-        $('drain').oninput = (e) => ($('prob').textContent = f(+e.target.value, 2));
-        $('drain').onchange = (e) => drain(+e.target.value);
-        $('lowDrain').onclick = () => drain(0.1);
-        $('normalDrain').onclick = () => drain(C.drain);
+
         extra = comparison;
         if (!compare) {
           const paths = rooms.map((r, d) => {
@@ -2449,13 +2451,11 @@ function overlays(){
         clearInterval(exampleTimer);
         exampleTimer = null;
         playback(false);
-        testing?.terminate();
-        results = null;
         mode = next;
         extra = () => {};
         compare = false;
-        pDrain = C.drain;
-        optimal = solve();
+        pDrain = demo()?testDrain:C.drain;
+        optimal = solve(pDrain);
         for (const id of ['demo', 'replay', 'td']) press(id, id === next);
         $('app').hidden = !data || next === 'td';
         $('example').hidden = next !== 'td';
