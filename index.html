@@ -353,7 +353,7 @@
         white-space: nowrap;
       }
       .hero {
-        min-height: clamp(640px, calc(100svh - 80px), 1050px);
+        min-height:56svh;
         display: flex;
         flex-direction: column;
       }
@@ -365,7 +365,7 @@
         text-align: center;
         flex-direction: column;
         gap: 32px;
-        padding-block: 72px;
+        padding-block:48px;
       }
       #echo {
         position: relative;
@@ -436,77 +436,21 @@
         line-height: 1;
       }
 
-      .story {
-        padding: var(--section) 0;
-      }
-      .story::before {
-        content: '';
-        display: block;
-        margin: 0 auto 48px;
-        width: 1px;
-        height: 96px;
-        background: var(--line);
-      }
-      blockquote {
-        max-width: 19ch;
-        margin: auto auto 96px;
-        text-align: center;
-        text-wrap: balance;
-      }
-      #principles article,
-      .mode {
-        grid-column: span 4;
-      }
-      #principles article {
-        padding-top: 24px;
-        border-top: 1px solid var(--line);
-      }
-      #principles span {
-        margin-right: 16px;
-        vertical-align: middle;
-        font-family: var(--body);
-      }
-      #principles p,
-      .mode p {
-        margin-top: 16px;
-        font-weight: 400;
-        color: var(--ink-2);
-      }
-      #modes {
-        padding-bottom: var(--section);
-      }
-      #modes h2 {
-        margin-bottom: 40px;
-      }
-      .mode {
-        border: 1px solid var(--line);
-        border-radius: 2px;
-        padding: 32px;
-        display: flex;
-        flex-direction: column;
-        align-items: start;
-        transition: background 0.2s;
-      }
-      .mode:hover,
-      .mode:focus-visible {
-        background: white;
-        color: var(--ink);
-      }
-      .mode svg:first-child {
-        margin-bottom: 64px;
-        transition: transform 0.45s var(--motion);
-      }
-      .mode:is(:hover, :focus-visible) > svg {
-        transform: rotate(12deg);
-      }
-      .mode p {
-        margin-bottom: 40px;
-        max-width: 36ch;
-      }
-      .mode .cta {
-        margin-top: auto;
-      }
-
+blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
+#principles article{grid-column:span 4;border-top:1px solid var(--line);padding-top:24px}
+#principles span{display:block;font-family:var(--body);margin-bottom:16px}
+#principles p{margin-top:16px;font-weight:400;color:var(--ink-2)}
+#method #principles{margin-top:24px;margin-bottom:72px}
+#method #facts{margin-top:64px}
+#method #facts>div{grid-column:span 3}
+#training{display:grid;align-content:center;justify-items:center;text-align:center}
+#training progress{max-width:400px}
+:root{--nav-h:64px;scroll-padding-top:calc(var(--nav-h) + 16px)}
+.mast{height:var(--nav-h)}
+#simulator{padding-top:32px;scroll-margin-top:-32px}
+#helper{flex-basis:100%;text-align:right}
+@media(max-width:768px){#method #principles article{grid-column:1/-1}#method #facts>div{grid-column:span 6}}
+@media(max-width:900px){:root{--nav-h:80px}}
       #simulator:focus {
         outline: 0;
       }
@@ -2070,7 +2014,7 @@
         <a class="wordmark" href="#top">Delivery Robot / Q-Learning</a>
         <nav aria-label="Main navigation">
           <a href="#simulator">Simulator</a><a href="#results">Results</a><a href="#method">Method</a
-          ><a href="#modes">Modes</a>
+          >
         </nav>
         <a
           class="button"
@@ -2089,42 +2033,6 @@
             <a class="cta" href="#method">Read the method</a>
           </div>
         </div>
-        <dl class="grid" id="facts"></dl>
-      </section>
-
-      <section class="story" aria-labelledby="storyTitle">
-        <h2 class="sr" id="storyTitle">How the robot learns</h2>
-        <blockquote>A robot that finds the shortest route from <em>reward</em> alone.</blockquote>
-        <div class="grid" id="principles"></div>
-      </section>
-      <section id="modes" aria-labelledby="modeTitle">
-        <h2 id="modeTitle">Three <em>modes</em></h2>
-        <div class="grid">
-          <a class="mode" href="#simulator" data-mode="replay">
-            <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
-              <rect width="56" height="56" x="4" y="4" />
-            </svg>
-            <h3>Learning Replay</h3>
-            <p>Watch the robot learn, checkpoint by checkpoint. Inspect every decision.</p>
-            <span class="cta">Watch training</span>
-          </a>
-          <a class="mode" href="#simulator" data-mode="demo">
-            <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
-              <circle cx="32" cy="32" r="31" />
-            </svg>
-            <h3>Greedy Policy Demo</h3>
-            <p>Compare the trained policy with the optimal one under identical conditions.</p>
-            <span class="cta">Compare policies</span>
-          </a>
-          <a class="mode" href="#simulator" data-mode="td">
-            <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
-              <path d="M32 3 64 60H0Z" />
-            </svg>
-            <h3>TD Example</h3>
-            <p>Trace the reward back three moves in the worked example at Junction J.</p>
-            <span class="cta">Work through it</span>
-          </a>
-        </div>
       </section>
       <section id="simulator" class="band" aria-labelledby="simTitle" tabindex="-1">
         <div class="heading simhead">
@@ -2134,6 +2042,7 @@
             <button id="demo" aria-pressed="false">Greedy Policy Demo</button>
             <button id="td" aria-pressed="false">TD Example</button>
           </div>
+<p class="muted" id="helper">Watch the robot learn, checkpoint by checkpoint.</p>
           <div class="tools" id="tools">
             <button id="play" class="primary" title="Space">Play</button>
             <button id="step" title="Right arrow">Step</button>
@@ -2316,6 +2225,9 @@
       </section>
       <section class="band" id="method" aria-labelledby="methodTitle">
         <h2 id="methodTitle">The <em>method</em></h2>
+ <blockquote>A robot that finds the shortest route from <em>reward</em> alone.</blockquote>
+ <h3>In three steps</h3>
+ <div class="grid" id="principles"></div>
         <div class="grid">
           <article>
             <h3 class="overline">Q-Learning update</h3>
@@ -2377,6 +2289,7 @@ For each training episode
             <a class="cta" href="#results">Compare results</a>
           </div>
         </div>
+        <dl class="grid" id="facts"></dl>
       </section>
       <dialog id="guide" class="panel">
         <h2>How to read a decision</h2>
@@ -2415,7 +2328,7 @@ For each training episode
         <nav aria-label="Footer navigation">
           <h3>Navigate</h3>
           <a href="#simulator">Simulator</a><a href="#results">Results</a><a href="#method">Method</a
-          ><a href="#modes">Modes</a>
+          >
         </nav>
         <div>
           <h3>Project</h3>
@@ -2489,11 +2402,10 @@ For each training episode
       ]
         .map(
           ([title, text], i) =>
-            `<article><h3><span class="overline">0${i + 1}</span>${title}</h3><p>${text}</p></article>`,
+            `<article><h3><span class="overline">${['Decide','Act','Learn'][i]}</span>${title}</h3><p>${text}</p></article>`,
         )
         .join('');
-      for (const link of document.querySelectorAll('[data-mode]'))
-        link.onclick = () => switchMode(link.dataset.mode);
+
       // Renderer. World coordinates use a 2:1 dimetric projection. Cache the lit floor.
       const $ = (id) => document.getElementById(id),
         canvas = $('world'),
@@ -4223,7 +4135,7 @@ For each training episode
         $('training').hidden = false;
         $('progress').max = C.episodes;
         const progress = (v) => {
-          $('status').textContent = 'Training ' + fmt(v) + ' / ' + fmt(C.episodes);
+          $('status').textContent = 'Training the robot · ' + fmt(v) + ' of ' + fmt(C.episodes)+' practice deliveries';
           $('progress').value = v;
         };
         progress(0);
@@ -4896,19 +4808,33 @@ For each training episode
         clearInterval(exampleTimer);
         exampleTimer = null;
         playback(false);
-        mode = next;
+mode=next;
+ $('helper').textContent={replay:'Watch the robot learn, checkpoint by checkpoint.', demo:'See the finished policy, optionally against the optimal one.',td:'Follow one reward backwards through three moves.'}[mode];
         extra = () => {};
         compare = false;
         pDrain = demo() ? testDrain : C.drain;
         optimal = solve(pDrain);
         for (const id of ['demo', 'replay', 'td']) press(id, id === next);
-        $('app').hidden = !data || next === 'td';
+$('app').hidden = !data || next === 'td';
+ $('training').hidden=!!data||next==='td';
         $('example').hidden = next !== 'td';
         $('tools').hidden = next === 'td';
         if (next === 'td') worked();
         else if (data) setup();
       }
-      for (const id of ['demo', 'replay', 'td']) $(id).onclick = () => switchMode(id);
+const modeIds=['replay','demo','td'];
+for(const id of modeIds)$(id).onclick=()=>{
+ switchMode(id);
+ try{history.replaceState(null,'','#'+id)}catch{}
+};
+function linkMode(){
+ const id=location.hash.slice(1);
+ if(modeIds.includes(id)){
+  switchMode(id);
+  requestAnimationFrame(()=>$('simulator').scrollIntoView({behavior:'instant'}));
+ }
+}
+addEventListener('hashchange',linkMode);
       // Separate fixed-alpha example. Each cell uses the previous episode's downstream value.
       let exampleTimer;
       function worked() {
@@ -5034,14 +4960,14 @@ For each training episode
           { rootMargin: '0px 0px 48px' },
         );
         for (const node of document.querySelectorAll(
-          'blockquote,.mode,.stage,.trace,.showcase .tile,#method article,pre',
+          'blockquote,.showcase .tile,#method article,pre',
         )) {
           node.classList.add('reveal');
           observer.observe(node);
         }
       }
       requestAnimationFrame(frame);
-      load();
+      load();linkMode();
     </script>
   </body>
 </html>
