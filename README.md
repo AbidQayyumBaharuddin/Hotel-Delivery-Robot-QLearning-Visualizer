@@ -2,15 +2,7 @@
   <img src="docs/assets/delivery.gif" width="720" alt="The robot leaves the dock, collects a parcel at the store and delivers it to room 204.">
   <h1>Indoor Delivery Robot · Q-Learning Visualizer</h1>
   <p>Follow a hotel robot from its first random turn to a delivery, one decision at a time.</p>
-  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-53d8c2"></a>
-  <a href="https://abidqayyumbaharuddin.github.io/Indoor-Delivery-Robot-QLearning-Visualizer/"><img alt="Live demo on GitHub Pages" src="https://img.shields.io/badge/live_demo-Pages-48cbb3"></a>
-  <a href="https://github.com/AbidQayyumBaharuddin/Indoor-Delivery-Robot-QLearning-Visualizer/actions/workflows/pages.yml"><img alt="Pages deployment status" src="https://img.shields.io/github/actions/workflow/status/AbidQayyumBaharuddin/Indoor-Delivery-Robot-QLearning-Visualizer/pages.yml?label=Pages"></a>
-  <a href="https://github.com/AbidQayyumBaharuddin/Indoor-Delivery-Robot-QLearning-Visualizer/actions/workflows/ci.yml"><img alt="CI status" src="https://img.shields.io/github/actions/workflow/status/AbidQayyumBaharuddin/Indoor-Delivery-Robot-QLearning-Visualizer/ci.yml?label=CI"></a>
-  <a href="https://github.com/AbidQayyumBaharuddin/Indoor-Delivery-Robot-QLearning-Visualizer/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/AbidQayyumBaharuddin/Indoor-Delivery-Robot-QLearning-Visualizer"></a>
-  <img alt="GitHub stars" src="https://img.shields.io/github/stars/AbidQayyumBaharuddin/Indoor-Delivery-Robot-QLearning-Visualizer">
-  <img alt="Made with JavaScript" src="https://img.shields.io/badge/made_with-JavaScript-fadc59">
-  <img alt="No runtime dependencies" src="https://img.shields.io/badge/dependencies-none-98acff">
-  <p><a href="https://abidqayyumbaharuddin.github.io/Indoor-Delivery-Robot-QLearning-Visualizer/"><img alt="Open the live demo" src="https://img.shields.io/badge/Open_the_Live_Demo_%E2%86%92-126759?style=for-the-badge"></a></p>
+  <p><strong>Private development</strong> · <a href="index.html">Offline HTML</a> · <a href="LICENSE">MIT</a> · <a href=".github/workflows/ci.yml">CI workflow</a></p>
 </div>
 
 <details>
@@ -129,13 +121,11 @@ The robot optimizes **discounted return**, which gives less weight to rewards fu
 <a id="start"></a>
 ## 🚀 Quick start
 
-1. [Open the live demo](https://abidqayyumbaharuddin.github.io/Indoor-Delivery-Robot-QLearning-Visualizer/).
-2. For offline use, download [index.html](https://github.com/AbidQayyumBaharuddin/Indoor-Delivery-Robot-QLearning-Visualizer/releases/latest/download/index.html) and double-click it in a modern browser.
-3. To work on the source, clone the repository and serve it locally.
+Open the downloaded `index.html` in a modern browser. The simulation works offline. GitHub Pages is disabled while the project is private.
+
+To sync your work privately, see [Private development](CONTRIBUTING.md#private-development). To serve a local checkout, run the following commands from its root.
 
 ```sh
-git clone https://github.com/AbidQayyumBaharuddin/Indoor-Delivery-Robot-QLearning-Visualizer.git
-cd Indoor-Delivery-Robot-QLearning-Visualizer
 python3 -m http.server 8000
 ```
 

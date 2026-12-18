@@ -26,6 +26,17 @@ Set `CHROMIUM_PATH` to use a locally installed Chromium executable. The scripts 
 
 Use a feature branch. Include an automated test for a behavior change, check both themes and test the keyboard controls. Record visible changes under Unreleased in [CHANGELOG.md](CHANGELOG.md). Use a Conventional Commit subject with a body explaining why. Open a pull request against `main` and follow the [code of conduct](CODE_OF_CONDUCT.md).
 
-## Release maintenance
+## Private development
 
-The owner can run `bash scripts/publish.sh` from the tagged release checkout with GitHub CLI authenticated for repository and workflow access. The script targets the named public repository and checks its state before pushing. Never put credentials in the source or issue tracker.
+The current `scripts/publish.sh` syncs committed changes on `main` to the private GitHub repository owned by `AbidQayyumBaharuddin`. Use the complete private archive in a fresh folder. A previous checkout, including the original v1.0.0 tag, contains the old public publisher. Do not run that version.
+
+With Git, Node.js, and the GitHub CLI installed, run these commands from the private project root.
+
+```sh
+gh auth login --hostname github.com --web --scopes repo,workflow
+bash scripts/publish.sh
+```
+
+After the first sync, commit each iteration and rerun the same script. It checks the destination and visibility before pushing and stops if Pages is enabled or privacy cannot be verified. It does not upload tags, create releases, or change a repository's visibility.
+
+CI stays enabled. The Pages workflow is stored in `docs/pages.yml.disabled` outside GitHub Actions. A future public launch requires a separate decision about visibility and deployment.
