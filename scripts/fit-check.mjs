@@ -10,6 +10,25 @@ try{
  await page.route('https://api.fontshare.com/**',route=>route.fulfill({contentType:'text/css',body:''}));
  await page.setContent(readFileSync(new URL('../index.html',import.meta.url),'utf8'));
  await page.waitForSelector('#now');
+ assert.equal(await page.locator('.btn-beam').count(),1);
+ assert.equal(await page.locator('.hero .btn-beam').count(),1);
+ const beam=page.getByRole('link',{name:'Start the simulation',exact:true});
+ const ring=prop=>beam.evaluate((el,key)=>getComputedStyle(el,'::before')[key],prop);
+ assert.equal(await ring('animationName'),'none');
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ await page.waitForSelector('.btn-beam.running');
+ assert.equal(await ring('animationName'),'border-spin');
+ assert.equal(await ring('animationPlayState'),'running');
+ await beam.evaluate(el=>el.closest('html').classList.remove('angles'));
+ assert.equal(await ring('backgroundImage'),'none');
+ await beam.evaluate(el=>el.closest('html').classList.add('angles'));
+ await page.emulateMedia({forcedColors:'active'});
+ assert.equal(await ring('display'),'none');
+ await page.emulateMedia({forcedColors:'none'});
+ await page.evaluate(()=>document.querySelector('#simulator').scrollIntoView({behavior:'instant'}));
+ await page.waitForSelector('.btn-beam:not(.running)');
+ assert.equal(await ring('animationPlayState'),'paused');
+ await page.emulateMedia({reducedMotion:'reduce'});
  for(const [width,height] of [[1280,720],[1366,768],[1440,900],[1536,864],[1920,1080],[2560,1440],[390,844]]){
  await page.setViewportSize({width,height});
  for(const level of ['simple','detailed']){

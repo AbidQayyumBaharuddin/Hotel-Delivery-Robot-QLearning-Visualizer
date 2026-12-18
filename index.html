@@ -1657,6 +1657,40 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
 @media(max-width:1024px){.stats{grid-template-columns:repeat(2,1fr)}.stats>div:nth-child(3){padding:0;border:none}.stats>div:nth-child(4){padding-left:10px;border-left:1px solid var(--line)}}
 @media(max-width:480px){.stats small{font-size:12px}#metrics>button{padding-inline:5px}}
 
+/* Repaint only this small ring while the hero link is visible. */
+@property --gradient-angle{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes border-spin{from{--gradient-angle:0deg}to{--gradient-angle:360deg}}
+.hero .row{overflow:visible}
+.hero .btn-beam{
+ --beam-a:#fff6f2;--beam-b:var(--signal);
+ position:relative;isolation:isolate;color:white;background:var(--ink);
+ border-color:transparent;box-shadow:0 0 20px -5px #e5401a59;
+ box-shadow:0 0 20px -5px color-mix(in srgb,var(--signal) 35%,transparent);
+ transition:transform .2s var(--motion),box-shadow .2s;
+}
+.btn-beam:before,.btn-beam:after,.btn-beam .shine{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none}
+.btn-beam:before{z-index:-2;background:#e5401a66;background:color-mix(in srgb,var(--signal) 40%,transparent)}
+.btn-beam:after{inset:2px;background:var(--ink);z-index:-1}
+.btn-beam span:first-child{position:relative;z-index:1}
+.btn-beam .shine{inset:2px;background:radial-gradient(ellipse at 50% 0%,#fff3,transparent 70%);opacity:0;transition:opacity .5s}
+.hero .btn-beam:is(:hover,:focus-visible){color:white;background:var(--ink);transform:scale(1.02);box-shadow:0 0 25px -5px color-mix(in srgb,var(--signal) 50%,transparent)}
+.btn-beam:is(:hover,:focus-visible) .shine{opacity:1}
+.hero .btn-beam:active{transform:scale(.98)}
+@supports(background:conic-gradient(from 0deg,transparent,black)){
+ .angles .btn-beam:before{
+ background:conic-gradient(from var(--gradient-angle),transparent 0%,var(--beam-a) 40%,var(--beam-b) 50%,transparent 60% 100%);
+ animation:border-spin 2s linear infinite paused;
+ }
+ .angles .btn-beam.running:before{animation-play-state:running}
+}
+@media(prefers-reduced-motion:reduce){
+ .angles .btn-beam:before{animation:none!important;--gradient-angle:45deg}
+ .hero .btn-beam:is(:hover,:focus-visible,:active){transform:none}
+}
+@media(forced-colors:active){
+ .hero .btn-beam,.hero .btn-beam:is(:hover,:focus-visible,:active){box-shadow:none;border:2px solid CanvasText;padding:11px 27px;transform:none}
+ .btn-beam:before,.btn-beam:after,.btn-beam .shine{display:none}
+}
 </style>
   </head>
   <body>
@@ -2008,7 +2042,7 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
           <h1 id="echo"></h1>
           <p>A hotel delivery robot teaches itself the floor plan, one reward at a time.</p>
           <div class="row">
-            <a href="#simulator" class="button primary">Start the simulation</a>
+            <a href="#simulator" class="button primary btn-beam"><span>Start the simulation</span><span class="shine" aria-hidden="true"></span></a>
             <a class="cta" href="#method">Read the method</a>
           </div>
         </div>
@@ -2342,7 +2376,15 @@ For each training episode
       'use strict';
       const arrow =
         '<svg aria-hidden="true" width="24" height="16" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M0 8H22M15 1L22 8L15 15"/></svg>';
-      const echo = document.getElementById('echo');
+const beam=document.querySelector('.btn-beam');
+if(typeof CSS.registerProperty==='function'&&'IntersectionObserver' in window){
+ document.documentElement.classList.add('angles');
+ let visible=false;
+ const syncBeam=()=>beam.classList.toggle('running',visible&&!document.hidden);
+ new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;syncBeam()}).observe(beam);
+ document.addEventListener('visibilitychange',syncBeam);
+}
+ const echo = document.getElementById('echo');
       echo.textContent = C.WORD;
       for (let i = 0; i < 4; i++) {
         const copy = document.createElement('span');
