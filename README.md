@@ -2,13 +2,13 @@
 
 # Indoor Delivery Robot · Q-Learning Visualizer
 
-[![Version 1.1.0](https://img.shields.io/badge/release-v1.1.0-111111?style=flat-square&labelColor=111111)](https://github.com/AbidQayyumBaharuddin/Indoor-Delivery-Robot-QLearning-Visualizer/releases/tag/v1.1.0)
+[![Version 1.1.0](https://img.shields.io/badge/release-v1.1.0-111111?style=flat-square&labelColor=111111)](https://github.com/AbidQayyumBaharuddin/Hotel-Delivery-Robot-QLearning-Visualizer/tree/v1.1.0)
 [![MIT License](https://img.shields.io/badge/license-MIT-111111?style=flat-square&labelColor=111111)](LICENSE)
 [![Browser HTML](https://img.shields.io/badge/browser-HTML-111111?style=flat-square&labelColor=111111)](index.html)
 
 Watch a hotel robot learn to collect a parcel, find the right door and avoid running out of charge. Pause on a single decision to see how a reward changes its next move.
 
-[Download the standalone HTML](https://github.com/AbidQayyumBaharuddin/Indoor-Delivery-Robot-QLearning-Visualizer/releases/download/v1.1.0/index.html) · [Quick start](#start) · [Results](#results) · [Model](docs/ENVIRONMENT.md) · [Changelog](CHANGELOG.md)
+[Download the standalone HTML](https://github.com/AbidQayyumBaharuddin/Hotel-Delivery-Robot-QLearning-Visualizer/raw/refs/heads/main/index.html) · [Quick start](#start) · [Results](#results) · [Model](docs/ENVIRONMENT.md) · [Changelog](CHANGELOG.md)
 
 The simulation runs fully offline; fonts load from Fontshare and fall back to system sans.
 
@@ -131,7 +131,7 @@ The robot optimizes **discounted return**, which gives less weight to rewards fu
 
 Open the downloaded `index.html` in a modern browser. Training runs locally. The default seed is `2123`.
 
-To sync your work privately, see [Private development](CONTRIBUTING.md#private-development). To serve a local checkout, run the following commands from its root.
+For Git identity and contribution checks, see [Commit privacy](CONTRIBUTING.md#commit-privacy). To serve a local checkout, run the following commands from its root.
 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1
@@ -190,11 +190,11 @@ This standalone simulation explores what a small lookup table can learn under un
 <a id="roadmap"></a>
 ## Roadmap
 
-- [ ] [Compare SARSA with Q-learning](https://github.com/AbidQayyumBaharuddin/Indoor-Delivery-Robot-QLearning-Visualizer/issues?q=is%3Aissue+SARSA)
-- [ ] [Try a second dock](https://github.com/AbidQayyumBaharuddin/Indoor-Delivery-Robot-QLearning-Visualizer/issues?q=is%3Aissue+dock)
-- [ ] [Model lift traffic](https://github.com/AbidQayyumBaharuddin/Indoor-Delivery-Robot-QLearning-Visualizer/issues?q=is%3Aissue+traffic)
-- [ ] [Handle multiple deliveries](https://github.com/AbidQayyumBaharuddin/Indoor-Delivery-Robot-QLearning-Visualizer/issues?q=is%3Aissue+multiple)
-- [ ] [Test a Deep Q-Network on larger floors](https://github.com/AbidQayyumBaharuddin/Indoor-Delivery-Robot-QLearning-Visualizer/issues?q=is%3Aissue+network)
+- [ ] [Compare SARSA with Q-learning](https://github.com/AbidQayyumBaharuddin/Hotel-Delivery-Robot-QLearning-Visualizer/issues?q=is%3Aissue+SARSA)
+- [ ] [Try a second dock](https://github.com/AbidQayyumBaharuddin/Hotel-Delivery-Robot-QLearning-Visualizer/issues?q=is%3Aissue+dock)
+- [ ] [Model lift traffic](https://github.com/AbidQayyumBaharuddin/Hotel-Delivery-Robot-QLearning-Visualizer/issues?q=is%3Aissue+traffic)
+- [ ] [Handle multiple deliveries](https://github.com/AbidQayyumBaharuddin/Hotel-Delivery-Robot-QLearning-Visualizer/issues?q=is%3Aissue+multiple)
+- [ ] [Test a Deep Q-Network on larger floors](https://github.com/AbidQayyumBaharuddin/Hotel-Delivery-Robot-QLearning-Visualizer/issues?q=is%3Aissue+network)
 
 <a id="contribute"></a>
 ## Contributing

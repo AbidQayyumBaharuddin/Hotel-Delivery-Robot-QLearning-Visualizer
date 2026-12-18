@@ -1,5 +1,15 @@
 # Security policy
 
-Security fixes apply to the current private development branch. The simulation runs fully offline; fonts load from Fontshare and fall back to system sans. Model data stays in browser memory. The private sync script is a separate maintainer tool that uses authenticated GitHub CLI requests.
+## Reporting a vulnerability
 
-Please keep sensitive details out of issues and pull requests. Use [private vulnerability reporting](https://github.com/AbidQayyumBaharuddin/Indoor-Delivery-Robot-QLearning-Visualizer/security/advisories/new) when enabled. If unavailable, open an issue requesting a private contact channel without posting reproduction details. Include affected versions and browser information in the private report. Remove credentials and personal data from all attachments.
+Use [Report a vulnerability](https://github.com/AbidQayyumBaharuddin/Hotel-Delivery-Robot-QLearning-Visualizer/security/advisories/new) under **Security → Advisories**. If the form is unavailable, [open an issue](https://github.com/AbidQayyumBaharuddin/Hotel-Delivery-Robot-QLearning-Visualizer/issues/new) asking the maintainer to enable private reporting. Keep reproduction steps, private logs and contact details out of public discussions.
+
+Include the affected version, browser, impact and minimum reproduction steps in the private report. Remove credentials and personal information from attachments. Revoke any exposed credentials immediately.
+
+## Scope
+
+Security fixes target the latest version of the visualizer and its publication workflows. The simulation runs fully offline; fonts load from Fontshare and fall back to system sans. Training data stays in browser memory. A published demo exposes the standalone HTML and its inline code.
+
+## Contact and privacy
+
+Use [GitHub Issues](https://github.com/AbidQayyumBaharuddin/Hotel-Delivery-Robot-QLearning-Visualizer/issues) for ordinary bugs. Use GitHub’s private reporting form for vulnerabilities. Set a GitHub noreply identity before committing. See [the contributor guide](CONTRIBUTING.md#commit-privacy) for verification steps.

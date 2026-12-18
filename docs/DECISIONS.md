@@ -29,3 +29,11 @@ Small secondary text uses `#5c5c5c` on light surfaces for contrast. The lighter 
 Ivory runners separate the route and its overlays from walnut parquet. The projection maps flat velvet textures onto two wall orientations. The renderer caches the weave, parquet, upholstery, static props and composed floor. Playback reuses the floor until a viewport, camera, font or overlay change requires a redraw. The trail, moving parts and traffic are drawn last so the robot stays visible.
 
 Change `CONFIG.SCENE.velvet` to `oxblood`, `emerald` or `midnight` to replace the fabric palette. These settings live outside the engine script. A rotation changes the view and inverse pointer transform while preserving node IDs, legal actions and random draws.
+
+## 007 · Keep personal contact details out of public history
+
+Git stores author and committer addresses separately from source files. A merge can therefore disclose a personal address even when its entire file tree passes inspection. The release repository starts from history cleaned with a GitHub noreply identity. Only the main branch and the cleaned release tag were imported. The original repository and backup remain private.
+
+Use a repository-local noreply identity for commits, merges and annotated tags. The privacy check reports file and line locations without the matching content. CI checks tracked files and fetched Git identities before tests. The Pages workflow repeats the check before staging the HTML. Review screenshots, generated assets, historical file contents and GitHub metadata separately before changing visibility.
+
+Public contact goes through GitHub Issues. Security reports go through private vulnerability reporting. Fork contributions run with read-only permissions. Deployment and release permissions are confined to their respective workflows.
