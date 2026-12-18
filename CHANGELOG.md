@@ -13,3 +13,4 @@ and [Semantic Versioning](https://semver.org/).
 - Verify connectivity, rewards, TD arithmetic, convergence, reproducibility and clean delivery paths against the inline engine.
 - Add the MIT license with the repository owner as copyright holder.
 - Draw the hotel slab, patterned corridors, illuminated rooms, furnishings and glass atrium from the same coordinates used by the model.
+- Add directional motion, parcel handoff, door animations, battery rings, traffic stops and a comparison robot with a separate visual clock.

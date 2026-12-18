@@ -238,7 +238,7 @@ function plant(x,y,scale=1){
 }
 function door(x,y,num,south=false,opened=0){
   const target=num===204||num===209, c=colors[+(num===209)];
-  local(...P(x,y),()=>{
+  local(...P(x,y,south?-49:0),()=>{
     if(south)g.scale(1,.66);
     rect(-30,-72,60,73,'#503139',2,'#be8d5e',2);
     rect(-25,-68,50,69,'#150f1f');
@@ -372,6 +372,103 @@ function buildFloor(){
 }
 buildFloor();
 g.drawImage(bg,0,0,1080,700);
+// Robot and transient objects. Animation never consumes simulation randomness.
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const mix=(a,b,u)=>a+(b-a)*u, clamp=x=>Math.max(0,Math.min(1,x));
+const smooth=u=>reduce.matches?+(u>=.5):u*u*(3-2*u);
+function parcel(x,y,d){
+  local(x,y,()=>{
+    path([[-15,-8],[0,-16],[15,-8],[0,0]],colors[d],'#fff0ce');
+    path([[-15,-8],[0,0],[0,14],[-15,6]],d?'#9460d2':'#e19335');
+    path([[15,-8],[0,0],[0,14],[15,6]],d?'#613898':'#ad5d28');
+    path([[-8,-12],[8,-4],[8,9]],null,'#fff0b7',4);
+  });
+}
+function bot(x,y,b,h,d,dir,time,ghost=false,power=1,stop=0){
+  local(x,y,()=>{
+    if(ghost)g.globalAlpha=.6;
+    const c=ghost?'#c9adff':stop?'#ff405c':rings[b];
+    glow(0,1,47,'#170f22e0',.47);
+    g.globalAlpha*=b===2?.78+Math.sin(time/140)*.21:1;
+    oval(0,0,32,16,null,c,4);glow(0,0,40,c+'80',.6);
+    g.globalAlpha=ghost?.6:1;
+    for(const i of [-1,1])rect(i*15-6,-11,12,14,'#111724',4,'#465065',2);
+    const shell=grad(-24,0,24,0,'#8d9caf','#edf4f9','#ffffff','#b9cce1','#8191a5');
+    oval(0,-9,25,12,'#152137');rect(-25,-43,50,33,shell,9);
+    oval(0,-15,25,12,shell);
+    oval(0,-32,25,13,'#162031');rect(-25,-45,50,15,'#152136',5);
+    oval(0,-45,25,12,'#20304a');
+    g.globalAlpha*=power;
+    const dx=Math.cos(dir)*15,dy=Math.sin(dir)*5;
+    glow(dx,-34+dy,21,ghost?'#ad78ff':'#31eeff93',.56);
+    rect(dx-9,-37+dy,18,6,ghost?'#ecdfff':'#56ffff',3);
+    g.globalAlpha=ghost?.6:1;
+    oval(0,-47,26,13,shell);oval(0,-51,26,13,'#f6fcff','#8fa6bc',1.8);
+    oval(0,-52,21,10,'#3b4b61');
+    oval(0,-55,11,6,'#111c31');oval(0,-59,11,5,'#768da5');
+    oval(8*Math.cos(time/200),-58+3*Math.sin(time/200),2,2,'#54f9ff');
+    if(h)parcel(0,-67,d);
+    if(ghost)label('VI',0,-12,'#5e29a9',12);
+  });
+}
+function obstacle(x,y,kind,u){
+  local(x,y,()=>{
+    g.globalAlpha=clamp(5*(1-u));
+    glow(0,0,29,'#230f20c9',.5);
+    if(kind===3){
+      path([[-17,0],[0,-36],[17,0]],'#ffcf32','#996300',2);label('!',0,-12,'#452716',18);
+    }else if(kind===2){
+      g.translate(15*(u-.5),0);oval(0,-47,9,10,'#31263a');
+      rect(-10,-38,20,26,'#29324c',7);
+      for(const k of [-1,1])path([[k*4,-16],[k*(6+Math.sin(u*10)*5),0]],null,'#21263c',7);
+    }else{
+      for(const k of [-1,1])oval(k*13,0,5,5,'#181423');
+      rect(-19,-36,38,31,null,8,'#e7b569',4);rect(-21,-8,42,6,'#503746');
+      if(kind)rect(-15,-27,30,21,'#bc6537',4,'#ffb25c');
+      else for(let i=0;i<3;i++)rect(-17,-15-8*i,34,8,'#def1ff',3,'#8999ac');
+    }
+    oval(0,-69,14,14,'#fa3655','#fff',2);label('!',0,-68,'white',20);
+  });
+}
+function scenery(time,lift,drop,charge){
+  door(3,-.63,204,false,drop[0]);door(4,4.63,209,true,drop[1]);
+  local(...P(3.47,1.92),()=>{
+    const steel=grad(-37,0,37,0,'#535968','#e2edf3','#7c909e','#f6ffff','#687584');
+    rect(-40,-79,80,79,steel,3,'#384459',2);
+    rect(-32,-63,64,63,'#141c2b');
+    for(const k of [-1,1])rect(k<0?-31:1+29*lift,-62,30-29*lift,62,steel);
+    rect(-18,-77,36,13,'#1c3040',2);label('▴ 2 ▾',0,-70,'#dbffff',12);
+    rect(-21,-98,42,16,'#16604e',2,'#bbffe2');label('EXIT',0,-90,'#e2ffea',11);
+    glow(0,-62,35,'#d0faff8a',.45);
+  },-.5);
+  const [x,y]=P(0,4), c=charge?'#43ffa2':'#49cdff';
+  glow(x,y,75,c+'a8',.52);oval(x,y,49,24,'#162c41',c,4);
+  oval(x,y,41,20,null,c,2);label('ϟ',x,y,c,29);
+  for(let i=0;i<3;i++)oval(540,347,14+((i*7+time/120)%21),7+((i*7+time/120)%21)/2,null,'#acfcff65');
+  glow(540,388,65,'#54fffd'+Math.round(35+15*Math.sin(time/380)).toString(16),.33);
+}
+function signage(){
+  tag('Room 204',846,139,colors[0],17);tag('Room 209',621,619,colors[1],17);
+  tag('D / DOCK',109,376,'#79dcff');tag('STORE',372,165,'#ffdb92');
+  tag('LIFT',729,337,'#e1f4ff',14);
+}
+function pose(from,ev,u,heading,time,ghost=false){
+  const {node,b,h,d}=from;
+  const a=ev?.a,o=ev?.out,goal=o?.node||node;
+  const [X,Y]=xy(node),[tx,ty]=xy(goal);
+  const v=smooth(clamp((u-.2)/.8)), stop=a<4&&!o.moved&&u>.2&&u<1;
+  const x=mix(X,tx,v)+(stop&&!reduce.matches?Math.sin(u*33)*3:0), y=mix(Y,ty,v);
+  const end=a<4?(a-.5)*Math.PI/2:heading;
+  const angle=heading+Math.atan2(Math.sin(end-heading),Math.cos(end-heading))*smooth(clamp(u*5));
+  bot(x,y,v>=.95?goal===node&&a!==6?b:o?.b??b:b,a===5&&u>0?0:a===4&&v===1?1:h,d,angle,time,ghost,o?.b===3?1-v:1,stop);
+  if(!ghost && a===4 && v<1)parcel(mix(400,x,v),mix(210,y-67,v)-Math.sin(v*Math.PI)*54,d);
+  if(!ghost && a===5 && v>0&&v<1)parcel(x,mix(y-67,y+(d?38:-87),v),d);
+  if(stop&&!ghost){
+    const [xx,yy]=xy(nodes[node.to[a]]);
+    obstacle((X+xx)/2,(Y+yy)/2,ev.kind,u);
+  }
+  return [x,y];
+}
 </script>
 </body>
 </html>
