@@ -1635,6 +1635,17 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
 #inspector .track i{height:4px}
 #explore summary small{margin-left:10px;letter-spacing:normal;font-family:var(--body)}
 
+#timeline{flex:1 0 min(450px,100%);min-width:0}
+#timeline input{display:block;width:100%}
+#marks{display:flex;justify-content:space-between;flex-wrap:wrap}
+#marks button{min-width:40px;padding:0 4px;border:none;font-size:12px}
+#destination{gap:12px}
+#modeControls .cta{font-size:14px;min-height:40px}
+#explore .controls{justify-content:flex-start;gap:16px 24px}
+#explore #modeControls label{min-height:40px}
+#modeControls .controls button{font-size:14px}
+@media(max-width:440px){#marks{display:grid;grid-template-columns:repeat(5,1fr)}#destination{gap:6px;font-size:12px}#modeControls #destination button{font-size:12px;padding-inline:4px}}
+
 </style>
   </head>
   <body>
@@ -3924,7 +3935,7 @@ $('help').onclick=()=>{closeMenu();$('guide').showModal()};
         seekTime = 0;
       function stopSeek() {
         forward = false;
-        if ($('ff')) $('ff').innerHTML = icon('phase');
+        if ($('ff'))press('ff',false);
       }
       function frame(now) {
         const dt = Math.min(90, now - last);
@@ -3938,7 +3949,7 @@ $('help').onclick=()=>{closeMenu();$('guide').showModal()};
           $('scrub').dispatchEvent(new Event('input'));
           forward = next < C.episodes;
           if (!forward) stopSeek();
-          else $('ff').innerHTML = icon('pause');
+          else press('ff',true);
           seekTime = now;
         }
         if (data && mode !== 'td') {
@@ -4361,7 +4372,11 @@ function chooseInspector(show){
 
       function stats() {
         if (!$('stats') || !data || !sums) return;
-        const span = 'Over the last ' + fmt(Math.min(ep, C.window)) + ' training episodes';
+if($('checkpoint')){
+ $('checkpoint').textContent=`Episode ${fmt(ep)} · exploration rate ${f(epsilon(ep),4)} · ${pct(mean(1,ep,1))} delivered so far`;
+ for(const b of $('marks').children)b.setAttribute('aria-pressed',+b.dataset.episode===ep);
+ }
+ const span = 'Over the last '  + fmt(Math.min(ep, C.window)) + ' training episodes';
         $('stats').innerHTML = [
           ['Episode', fmt(ep), 'Completed training episodes'],
           ['Epsilon', f(epsilon(ep), 4), 'Linear exploration schedule'],
@@ -4414,43 +4429,22 @@ function chooseInspector(show){
         stats();
         experiment(testDrain);
       }
-      function replayUI() {
-        $('modeControls').innerHTML =
-          '<div class="controls"><label>Checkpoint <select id="checkpoint">' +
-          Object.keys(data.snapshots)
-            .map((e) => '<option value="' + e + '">' + fmt(+e) + '</option>')
-            .join('') +
-          '</select></label><label title="Fast-forward training">Fast-forward <input type="range" min="1" max="' +
-          C.episodes +
-          '" id="scrub"></label><button class="icon" id="ff" title="Fast-forward training to the final episode" aria-label="Fast-forward training">' +
-          icon('phase') +
-          '</button><button id="watch">' +
-          icon('play') +
-          ' Watch one episode here</button></div>';
-        $('analytics').innerHTML = '<h3>Inspect Q-values</h3>'+inspector();
-        $('scrub').value = ep;
-        if (!data.snapshots[ep]) {
-          $('checkpoint').insertAdjacentHTML(
-            'beforeend',
-            '<option data-custom value="' + ep + '">' + fmt(ep) + '</option>',
-          );
-        }
-        $('checkpoint').value = ep;
-        function seek(v) {
-          ep = +v;
-          trial = 0;
-          $('scrub').value = ep;
-          $('checkpoint').querySelector('[data-custom]')?.remove();
-          if (!data.snapshots[ep])
-            $('checkpoint').insertAdjacentHTML(
-              'beforeend',
-              '<option data-custom value="' + ep + '">' + fmt(ep) + '</option>',
-            );
-          $('checkpoint').value = ep;
-          reset();
-        }
-        $('scrub').oninput = (e) => seek(e.target.value);
-        $('checkpoint').onchange = (e) => seek(e.target.value);
+function replayUI(){
+ $('modeControls').innerHTML=`<div class="controls">
+ <div id="timeline"><label for="scrub">Training timeline</label>
+ <small id="checkpoint"></small>
+ <input type="range" min="1" max="${C.episodes}" value="${ep}" id="scrub">
+ <div id="marks">${C.checkpoints.map(x=>`<button data-episode="${x}" aria-label="Episode ${fmt(x)}">${x>=1000?x/1000+'k':x}</button>`).join('')}</div></div>
+ <button id="ff" aria-pressed="false">Fast-forward training</button><button id="watch">Watch one episode here</button></div>`;
+ $('analytics').innerHTML='<h3>Inspect Q-values</h3>'+inspector();
+ function seek(v){
+ ep=+v;trial=0;
+ $('scrub').value=ep;
+ reset();
+ }
+ $('marks').onclick=e=>{if(e.target.dataset.episode)seek(e.target.dataset.episode)};
+ $('scrub').oninput=e=>seek(e.target.value);
+
         $('ff').onclick = () => {
           if (forward) {
             stopSeek();
@@ -4459,7 +4453,7 @@ function chooseInspector(show){
           playback(false);
           if (ep === C.episodes) seek(1);
           forward = true;
-          $('ff').innerHTML = icon('pause');
+          press('ff',true);
         };
         $('watch').onclick = () => {
           reset();
@@ -4633,20 +4627,30 @@ $('invalid').onchange=inspect;
             .join('') +
           '<p class="muted">↑ Pick up　✓ Deliver　× Blocked　ϟ Charge<br>Full routes share the same draws. Animation stops with the learned policy. Outlines show disagreements in this slice.</p></div>';
       }
-      function demoUI() {
-        $('modeControls').innerHTML =
-          '<div class="controls"><label>Destination <select id="destination"><option value="random">Random</option><option value="0">R204</option><option value="1">R209</option></select></label><label title="No blocking or battery drain"><input type="checkbox" id="clean">Deterministic route</label><label><input type="checkbox" id="compare">Compare with optimal</label></div>';
+function demoUI(){
+ $('modeControls').innerHTML=`<div class="controls">
+ <div id="destination" class="tabs" role="group" aria-label="Destination">Destination
+ ${['Random',...rooms].map((name,i)=>`<button data-goal="${i?i-1:'random'}">${name}</button>`).join('')}</div>
+ <label><input type="checkbox" role="switch" id="clean"><span>Deterministic route<small>No blocking or battery drain.</small></span></label>
+ <label><input type="checkbox" role="switch" id="compare"><span>Compare with optimal<small>A ghost follows Value Iteration with the same random draws.</small></span></label>
+ <a class="cta" href="#experiment">Try a longer battery ↗</a></div>`;
+
         $('analytics').innerHTML =
           '<div class="tabs" role="group" aria-label="Explore"><button id="routesTab">Routes</button><button id="inspectTab">Inspect Q-values</button></div><div><section id="pair"></section>' +
           inspector() +
           '</div>';
         $('pair').innerHTML =
           '<div class="heading"><h2>Clean delivery routes</h2></div><div class="padded" id="routes"></div>';
-        $('destination').value = goal;
+function markGoal(){
+ for(const b of $('destination').children)b.setAttribute('aria-pressed',b.dataset.goal===goal);
+ }
+ markGoal();
         $('clean').checked = clean;
         $('compare').checked = compare;
-        $('destination').onchange = (e) => {
-          goal = e.target.value;
+        $('destination').onclick = (e) => {
+ if(!e.target.dataset.goal)return;
+ goal=e.target.dataset.goal;
+ markGoal();
           trial = 0;
           reset();
         };
@@ -4655,8 +4659,9 @@ $('invalid').onchange=inspect;
           reset();
         };
         $('compare').onchange = (e) => {
-          compare = e.target.checked;
-          setup();
+          compare=e.target.checked;
+ setup();
+ $('compare').focus({preventScroll:true});
         };
 
         extra = comparison;
@@ -4731,9 +4736,9 @@ addEventListener('hashchange',linkMode);
           C.exampleAlpha +
           '　γ = ' +
           C.gamma +
-          '</span></div><div class="padded"><p>Three moves separate Junction J from a room worth ' +
+          '</span></div><div class="padded"><p>With every move guaranteed, reaching the room from Junction J earns ' +
           C.arrival +
-          '. In this example every move succeeds. Watch the arrival value travel back one move per episode.</p><div class="journey" id="journey"></div><table><thead><tr><th>Episode</th><th>Q₃ · Junction J</th><th>Q₂</th><th>Q₁</th></tr></thead><tbody id="workedRows"></tbody></table><div class="math" id="equation"></div><div class="tools"><button class="primary" id="animate">Play example</button><button id="nextCell">Next move</button><button id="restart">Reset</button></div></div></section>';
+          ' points.</p><div class="journey" id="journey"></div><table><thead><tr><th>Episode</th><th>Q₃ · Junction J</th><th>Q₂</th><th>Q₁</th></tr></thead><tbody id="workedRows"></tbody></table><div class="math" id="equation"></div><div class="tools"><button class="primary" id="animate">Play example</button><button id="nextCell">Next move</button><button id="restart">Reset</button></div></div></section>';
         function render() {
           const e = Math.ceil(at / 3),
             a = (at + 2) % 3;
