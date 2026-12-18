@@ -9,28 +9,70 @@ const root = 'docs/assets/',
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
 const errors = [];
 try {
-  const page = await browser.newPage({ viewport: { width: 1440, height: 1440 }, offline: true });
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
+  const page = await browser.newPage({
+    viewport: { width: 1440, height: 1350 },
+    reducedMotion: 'reduce',
   });
-  page.on('request', (r) => {
-    if (/^https?:/.test(r.url())) errors.push(r.url());
+  page.on('pageerror', (e) => errors.push(e.message));
+  // Limit browser traffic to the optional display and body fonts.
+  await page.route(/^https?:/, async (route) => {
+    const url = new URL(route.request().url());
+    if (!['api.fontshare.com', 'cdn.fontshare.com'].includes(url.hostname)) {
+      errors.push(url.href);
+      return route.abort();
+    }
+    if (process.env.CAPTURE_OFFLINE) return route.fulfill({ contentType: 'text/css', body: '' });
+    if (process.env.FONT_CACHE) {
+      const css = url.hostname === 'api.fontshare.com';
+      return route.fulfill({
+        contentType: css ? 'text/css' : 'font/woff2',
+        headers: { 'Access-Control-Allow-Origin': '*' },
+        path: process.env.FONT_CACHE + '/' + (css ? 'fonts.css' : url.pathname.split('/').at(-1)),
+      });
+    }
+    return route.continue();
   });
   await page.setContent(readFileSync('index.html', 'utf8'));
   await page.waitForSelector('#checkpoint');
+  await page.evaluate(() => document.fonts.ready);
   const click = (id) => page.locator('#' + id).click();
-  const shot = async (name, selector = 'main') => {
-    await page.waitForTimeout(850);
-    await page.locator(selector).screenshot({ path: root + name + '.png', animations: 'disabled' });
-  };
+  async function shot(name, selector) {
+    await page.mouse.move(0, 0);
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.waitForTimeout(150);
+    await page
+      .locator(selector)
+      .screenshot({
+        path: root + name + '.png',
+        animations: 'disabled',
+        style: '.mast{visibility:hidden}',
+      });
+  }
+  await page.setViewportSize({ width: 1440, height: 940 });
+  await shot('hero', '.hero');
+  await page.setViewportSize({ width: 1440, height: 1450 });
+  await shot('scene', '.stage');
+  // Compose a wide cover with the actual echo component and a scene crop.
+  await page.evaluate(() => {
+    const banner = document.createElement('div');
+    banner.id = 'cover';
+    banner.style.cssText =
+      'display:grid;grid-template-columns:45% 55%;grid-template-rows:460px;height:460px;background:#ececec;align-items:center;justify-items:center;overflow:hidden';
+    const word = echo.cloneNode(true);
+    word.style.fontSize = '148px';
+    const crop = canvas.cloneNode();
+    crop.removeAttribute('id');
+    crop.style.cssText = 'width:1060px;justify-self:start;position:relative;top:0px';
+    crop.getContext('2d').drawImage(canvas, 0, 0);
+    banner.append(word, crop);
+    document.body.prepend(banner);
+  });
+  await shot('banner', '#cover');
+  await page.evaluate(() => $('cover').remove());
   await page.selectOption('#checkpoint', '50000');
   for (let i = 0; i < 6; i++) await click('phase');
-  await shot('replay');
-  await shot('curves', '#trainingCharts');
-  await click('theme');
-  await shot('light');
-  await click('theme');
+  await shot('replay', '.layout');
+  await shot('curves', '.showcase');
   await click('demo');
   await click('clean');
   await page.selectOption('#destination', '0');
@@ -49,24 +91,20 @@ try {
   await page.evaluate(() => {
     for (let i = 0; i < 47; i++) advance();
   });
-  await shot('paired');
+  await shot('paired', '#app');
   await click('compare');
   await click('reset');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   // Sample the real animation at fixed times for reproducible GIF frames.
   const frames = await page.evaluate(() => {
     const c = document.createElement('canvas');
     c.width = 720;
-    c.height = 456;
+    c.height = 467;
     const ctx = c.getContext('2d'),
       frames = [];
     function capture(u) {
       paint(frames.length * 100, u);
-      const fill = ctx.createLinearGradient(0, 0, 0, 456);
-      fill.addColorStop(0, '#101d32');
-      fill.addColorStop(1, '#422e46');
-      ctx.fillStyle = fill;
-      ctx.fillRect(0, 0, 720, 456);
-      ctx.drawImage(canvas, 0, 6, 720, 467);
+      ctx.drawImage(canvas, 0, 0, 720, 467);
       frames.push(c.toDataURL().split(',')[1]);
     }
     while (!finished && stepNo < 20) {
@@ -96,7 +134,7 @@ try {
     root + 'delivery.gif',
   ]);
   assert.deepEqual(errors, []);
-  console.log(frames.length + ' frames. All captures completed offline.');
+  console.log(frames.length + ' frames. All captures completed.');
 } finally {
   await browser.close();
   rmSync(temp, { recursive: true, force: true });

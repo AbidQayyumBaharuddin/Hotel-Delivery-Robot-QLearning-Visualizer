@@ -1,40 +1,48 @@
-<div align="center">
-  <img src="docs/assets/delivery.gif" width="720" alt="The robot leaves the dock, collects a parcel at the store and delivers it to room 204.">
-  <h1>Indoor Delivery Robot · Q-Learning Visualizer</h1>
-  <p>Follow a hotel robot from its first random turn to a delivery, one decision at a time.</p>
-  <p><strong>Private development</strong> · <a href="index.html">Offline HTML</a> · <a href="LICENSE">MIT</a> · <a href=".github/workflows/ci.yml">CI workflow</a></p>
-</div>
+![LEARN beside the boutique hotel floor and robot at the charging dock](docs/assets/banner.png)
 
-<details>
-<summary>Contents</summary>
+# Indoor Delivery Robot · Q-Learning Visualizer
 
-[See it in action](#watch) · [What is this?](#about) · [Floor](#floor) · [Features](#features) · [Results](#results) · [Quick start](#start) · [Customise](#custom) · [How it works](#architecture) · [Limitations](#limits) · [Roadmap](#roadmap) · [Contribute](#contribute)
+[![Version 1.1.0](https://img.shields.io/badge/release-v1.1.0-111111?style=flat-square&labelColor=111111)](https://github.com/AbidQayyumBaharuddin/Indoor-Delivery-Robot-QLearning-Visualizer/releases/tag/v1.1.0)
+[![MIT License](https://img.shields.io/badge/license-MIT-111111?style=flat-square&labelColor=111111)](LICENSE)
+[![Browser HTML](https://img.shields.io/badge/browser-HTML-111111?style=flat-square&labelColor=111111)](index.html)
 
-</details>
+Watch a hotel robot learn to collect a parcel, find the right door and avoid running out of charge. Pause on a single decision to see how a reward changes its next move.
 
-<a id="watch"></a>
-## 🎬 See it in action
+[Download the standalone HTML](https://github.com/AbidQayyumBaharuddin/Indoor-Delivery-Robot-QLearning-Visualizer/releases/download/v1.1.0/index.html) · [Quick start](#start) · [Results](#results) · [Model](docs/ENVIRONMENT.md) · [Changelog](CHANGELOG.md)
 
-Select checkpoint **1**, press **Play**, then try **100,000**. Look for a change in how often the robot waits at the dock.
+The simulation runs fully offline; fonts load from Fontshare and fall back to system sans.
 
-<picture>
-  <source media="(prefers-color-scheme: light)" srcset="docs/assets/light.png">
-  <img src="docs/assets/replay.png" alt="Replay at episode 50,000 with the update equation, learning curves and Q-table inspector">
-</picture>
+## Visual design
+
+The Swiss typography and monochrome controls keep the decision table readable beside a cutaway hotel. Brass-edged ivory runners trace the legal routes. A hatched sign identifies room 209 and a solid plaque marks room 204.
+
+![Diamond-tufted oxblood walls, walnut parquet, an open atrium and a white-topped robot](docs/assets/scene.png)
+
+Set `CONFIG.SCENE.velvet` to `'oxblood'` (default), `'emerald'` or `'midnight'` in [index.html](index.html) and reload. The fabric setting changes the walls, ottoman and rug. `CONFIG.WORD` sets the [five-layer title](docs/assets/hero.png).
+
+## See it in action
+
+In **Learning Replay**, choose checkpoint **1** and press **Play**. Compare the robot’s choices with episode **100,000**. **Phase Step** advances one row of the decision panel at a time.
+
+![Episode 50,000 with the target, TD error and updated Q-value](docs/assets/replay.png)
+
+In **Greedy Policy Demo**, enable **Deterministic route** and choose **R204** to reproduce this trip.
+
+![The courier picks up a black gift box and takes it to room 204](docs/assets/delivery.gif)
 
 | Follow the trained policy | Inspect values and arrows |
 | --- | --- |
-| ![Greedy delivery after collecting the parcel](docs/assets/greedy.png) | ![Node values and best actions for one battery, parcel and room combination](docs/assets/overlays.png) |
+| ![Greedy delivery after picking up the parcel](docs/assets/greedy.png) | ![Node values and best actions for the selected state](docs/assets/overlays.png) |
 
 <details>
-<summary>Compare the trained robot and the optimal ghost</summary>
+<summary>Compare the trained robot and the optimal policy</summary>
 
-![Paired routes with a violet ghost and test results for both rooms](docs/assets/paired.png)
+![Paired route strips with the Value Iteration ghost and a state inspector](docs/assets/paired.png)
 
 </details>
 
 <a id="about"></a>
-## 🤖 What is this?
+## What is this?
 
 A robot has one parcel to collect and one hotel room to find. Each action uses time, and the battery can run out before the robot gets there. By trying thousands of deliveries, it learns which choices tend to pay off.
 
@@ -68,7 +76,7 @@ Suppose a blocked move leaves the best next score at −4. The reward is −1, s
 </details>
 
 <a id="floor"></a>
-## 🏨 The hotel floor
+## The hotel floor
 
 ```text
         A       B       C       D       E
@@ -94,18 +102,18 @@ Suppose a blocked move leaves the best next score at −4. The reward is −1, s
 Trips start at A5. Each room is equally likely. Delivery, depletion or 200 actions end the trip.
 
 <a id="features"></a>
-## 🧰 Features
+## Features
 
-- 🏨 Isometric hotel with an open atrium, animated doors and traffic stops
-- 🧠 Seeded, in-browser Q-learning over 288 states and 936 valid state-action pairs
-- 🔎 Eight phases, a state selector, a step log and the Junction J walkthrough
-- 📈 Two live learning curves and replay from any of 100,000 episodes
-- 👻 Value Iteration, an optimal benchmark computed from the known probabilities
-- 🔋 A battery experiment with paired tests for both rooms
-- 📦 One offline HTML file with no runtime dependencies
+- Isometric hotel with an open atrium, animated doors and traffic stops
+- Seeded, in-browser Q-learning over 288 states and 936 valid state-action pairs
+- Eight phases, a state selector, a step log and the Junction J walkthrough
+- Two live learning curves and replay from any of 100,000 episodes
+- Value Iteration, an optimal benchmark computed from the known probabilities
+- A battery experiment with paired tests for both rooms
+- One offline HTML file with no runtime dependencies
 
 <a id="results"></a>
-## 📈 Results
+## Results
 
 **Success over 20,000 tests per room and policy.** The browser columns use seed 2123. The reference columns describe a separate training and evaluation run. The policies can agree on these trials while differing in other states.
 
@@ -114,19 +122,19 @@ Trips start at A5. Each room is equally likely. Delivery, depletion or 200 actio
 | R204 | 82.94% | 82.94% | 82.9% | 82.9% |
 | R209 | 82.36% | 82.36% | 76.1% | 83.0% |
 
-The robot optimizes **discounted return**, which gives less weight to rewards further in the future. A safer detour can improve success while its extra steps reduce return. Try **0.10** in the battery experiment. Optimal delivery success averages about 97% across rooms.
+The robot optimizes **discounted return**, which gives less weight to rewards further in the future. A safer detour can improve success while its extra steps reduce return. Try **0.10** under **Method** and return to **Results**. Optimal delivery success averages about 97% across rooms.
 
 ![The 2,000-episode average reward and delivery rate rise as exploration falls](docs/assets/curves.png)
 
 <a id="start"></a>
-## 🚀 Quick start
+## Quick start
 
-Open the downloaded `index.html` in a modern browser. The simulation works offline. GitHub Pages is disabled while the project is private.
+Open the downloaded `index.html` in a modern browser. Training runs locally. The default seed is `2123`.
 
 To sync your work privately, see [Private development](CONTRIBUTING.md#private-development). To serve a local checkout, run the following commands from its root.
 
 ```sh
-python3 -m http.server 8000
+python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
 Open [localhost on port 8000](http://localhost:8000/).
@@ -136,13 +144,15 @@ Open [localhost on port 8000](http://localhost:8000/).
 | Space | Play or pause |
 | → | Complete one action |
 | Shift + → | Advance one phase |
+| Q / E | Rotate the floor 90° left or right |
+| Home / End, arrows, Page Up / Page Down | With the chart focused, jump to either end or move by one or 1,000 episodes |
 | R | Reset the current trial |
 | 1, 2, 3, 4, 5 | 0.5×, 1×, 2×, 4×, Turbo |
 
 **Tips** · Click a pad to inspect it. The bar lengths show magnitude, so compare the signed numbers when values are negative. Choose **Follow robot** to restore the live view. Use **Deterministic route** for a clean path, then switch it off to see traffic.
 
 <a id="custom"></a>
-## 🔧 Customise it
+## Customise it
 
 Edit these fields inside `CONFIG` in [index.html](index.html) and reload. For example, this experiment halves the training time spent reducing exploration and makes drain less likely.
 
@@ -157,7 +167,7 @@ const experiment = {
 Copy the field values into the existing object. Preserve the other keys. The grey reference data always describes the original settings.
 
 <a id="architecture"></a>
-## ⚙️ How it works
+## How it works
 
 ```mermaid
 flowchart LR
@@ -173,12 +183,12 @@ flowchart LR
 Read [architecture](docs/ARCHITECTURE.md), [environment](docs/ENVIRONMENT.md), [algorithm](docs/ALGORITHM.md) and [design decisions](docs/DECISIONS.md).
 
 <a id="limits"></a>
-## 🧭 Project background and limitations
+## Project background and limitations
 
 This standalone simulation explores what a small lookup table can learn under uncertainty. It handles one request at a time on an idealised floor. Traffic is independent on every move. The robot cannot see a blockage in advance. The reward bonus and full recharge are documented modelling assumptions. Results vary with the seed.
 
 <a id="roadmap"></a>
-## 🗺️ Roadmap
+## Roadmap
 
 - [ ] [Compare SARSA with Q-learning](https://github.com/AbidQayyumBaharuddin/Indoor-Delivery-Robot-QLearning-Visualizer/issues?q=is%3Aissue+SARSA)
 - [ ] [Try a second dock](https://github.com/AbidQayyumBaharuddin/Indoor-Delivery-Robot-QLearning-Visualizer/issues?q=is%3Aissue+dock)
@@ -187,7 +197,7 @@ This standalone simulation explores what a small lookup table can learn under un
 - [ ] [Test a Deep Q-Network on larger floors](https://github.com/AbidQayyumBaharuddin/Indoor-Delivery-Robot-QLearning-Visualizer/issues?q=is%3Aissue+network)
 
 <a id="contribute"></a>
-## 🤝 Contributing
+## Contributing
 
 See [the contributor guide](CONTRIBUTING.md), [code of conduct](CODE_OF_CONDUCT.md), [security policy](SECURITY.md) and [changelog](CHANGELOG.md).
 
@@ -195,7 +205,7 @@ See [the contributor guide](CONTRIBUTING.md), [code of conduct](CODE_OF_CONDUCT.
 
 [MIT](LICENSE)
 
-### Authors
+### Author
 
 [AbidQayyumBaharuddin](https://github.com/AbidQayyumBaharuddin)
 

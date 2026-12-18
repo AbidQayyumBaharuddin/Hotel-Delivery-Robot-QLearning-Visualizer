@@ -22,6 +22,7 @@ and [Semantic Versioning](https://semver.org/).
 - Cache monochrome SVG curves and connect the accessible cursor, success gauge and epsilon dial to replay. Benchmark each policy with the same seeded draws.
 - Link the formula, pseudocode, references and MIT attribution to the live demonstration. Keep the test drain independent of training replay.
 - Respect reduced motion, provide keyboard chart seeking and rotation, and support narrow screens and blocked fonts. Test the single theme and retain the original engine suite.
+- Regenerate the cover, scene, playback, comparisons and delivery animation from the running page. Document fabric selection, contrast, typography and layer caching.
 
 ## [1.0.0] - 2026-12-18
 
