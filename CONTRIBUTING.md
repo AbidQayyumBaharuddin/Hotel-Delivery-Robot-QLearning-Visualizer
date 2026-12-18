@@ -18,6 +18,7 @@ For the optional browser checks and screenshot refresh, install Playwright local
 npm install --no-save --package-lock=false playwright
 npx playwright install chromium
 node scripts/check-ui.cjs
+node scripts/fit-check.mjs
 node scripts/capture.mjs
 ```
 
@@ -40,9 +41,9 @@ Replace the placeholder before running the first command. Keep personal details 
 
 The check scans tracked files, including common encoded forms. It permits only the GitHub users noreply domain and the two reserved example domains listed in the script. The history option checks fetched commit identities, messages and taggers. A full history and binary asset review is still required before publication.
 
-## Private development
+## Branches
 
-The maintainer can use `bash scripts/publish.sh` while the project is private. It checks the existing destination and privacy, then pushes only `main`. Use a feature branch and pull request for normal contributions.
+Use a feature branch and pull request. The legacy `scripts/publish.sh` helper only supports private destinations and will stop on this public repository.
 
 ## Pages
 

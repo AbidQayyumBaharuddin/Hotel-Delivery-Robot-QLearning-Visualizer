@@ -37,3 +37,17 @@ Git stores author and committer addresses separately from source files. A merge 
 Use a repository-local noreply identity for commits, merges and annotated tags. The privacy check reports file and line locations without the matching content. CI checks tracked files and fetched Git identities before tests. The Pages workflow repeats the check before staging the HTML. Review screenshots, generated assets, historical file contents and GitHub metadata separately before changing visibility.
 
 Public contact goes through GitHub Issues. Security reports go through private vulnerability reporting. Fork contributions run with read-only permissions. Deployment and release permissions are confined to their respective workflows.
+
+## 008 · Progressive disclosure and saying each thing once
+
+The floor shows motion. The status line holds the current state, the caption describes what happened and the card explains why. The rail stays visible so reviewing a decision never loses its place. The controller keeps the original eight estimates and visit counts for the current step. Revisiting Evaluate after Update therefore shows the evidence available at decision time without performing another update.
+
+Seven playback controls stay below the scene, counting the speed selector as one control. Explore is the eighth group. It holds the timeline or destination settings alongside routes and the inspector. Mode and explanation selectors remain visible for navigation. Settings contains the guide. Storage is optional and only remembers the hint and explanation preference.
+
+## 009 · Fit the decision cycle in one screen
+
+The sticky card reserves space for its header, the three groups of ticks and a 44-pixel log row. Only Detailed can scroll its phase body. On narrow screens the card follows playback in normal flow. The fit check exercises every phase in both levels at seven sizes and also opens Why in Simple. It verifies the rail, the viewport bounds and the scroll position.
+
+## 010 · Limit ambient motion to the start link
+
+A two-second conic gradient repaints a small ring inside the black pill. Visibility and intersection observers pause rotation when the page or link is hidden. Reduced motion keeps a fixed angle. A static ring covers older browsers and system colors replace the glow in forced colors. Paused playback redraws the floor only when the view changes.

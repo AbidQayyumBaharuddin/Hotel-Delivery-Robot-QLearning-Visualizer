@@ -5,9 +5,23 @@ and [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-18
+
 ### Added
 
 - Added a dependency-free privacy check for tracked files and Git identities.
+- Added Simple and Detailed explanations, an eight-phase rail, a dismissible hint and the Explore drawer.
+- Added a rotating light on the hero start link and a one-screen decision check in CI.
+
+### Changed
+
+- Put playback under the scene. Moved overlays to Layers and seed controls to Settings.
+- Muted the hotel background, highlighted the destination and switched to one training chart at a time.
+- Number states from one through the engine’s state count throughout the interface.
+
+### Removed
+
+- Removed the Three modes section and the always-open decision rows. All modes and phase details remain available.
 
 ### Security
 

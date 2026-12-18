@@ -33,23 +33,26 @@ try {
     return route.continue();
   });
   await page.setContent(readFileSync('index.html', 'utf8'));
-  await page.waitForSelector('#checkpoint');
+  await page.waitForSelector('#now');
   await page.evaluate(() => document.fonts.ready);
   const click = (id) => page.locator('#' + id).click();
   async function shot(name, selector) {
     await page.mouse.move(0, 0);
     await page.evaluate(() => scrollTo(0, 0));
     await page.waitForTimeout(150);
-    await page
-      .locator(selector)
-      .screenshot({
-        path: root + name + '.png',
-        animations: 'disabled',
-        style: '.mast{visibility:hidden}',
-      });
+    await page.locator(selector).screenshot({
+      path: root + name + '.png',
+      animations: 'disabled',
+      style: '.mast{visibility:hidden}',
+    });
   }
   await page.setViewportSize({ width: 1440, height: 940 });
   await shot('hero', '.hero');
+  const box = await page.locator('.btn-beam').boundingBox();
+  await page.screenshot({
+    path: root + 'button.png',
+    clip: { x: box.x - 26, y: box.y - 24, width: box.width + 52, height: box.height + 48 },
+  });
   await page.setViewportSize({ width: 1440, height: 1450 });
   await shot('scene', '.stage');
   // Compose a wide cover with the actual echo component and a scene crop.
@@ -57,34 +60,58 @@ try {
     const banner = document.createElement('div');
     banner.id = 'cover';
     banner.style.cssText =
-      'display:grid;grid-template-columns:45% 55%;grid-template-rows:460px;height:460px;background:#ececec;align-items:center;justify-items:center;overflow:hidden';
+      'display:grid;grid-template-columns:45% 55%;grid-template-rows:460px;height:460px;background:#e0e0df;align-items:center;justify-items:center;overflow:hidden';
     const word = echo.cloneNode(true);
     word.style.fontSize = '148px';
     const crop = canvas.cloneNode();
     crop.removeAttribute('id');
-    crop.style.cssText = 'width:1060px;justify-self:start;position:relative;top:0px';
+    crop.style.cssText = 'width:745px;justify-self:center;position:relative;top:10px';
     crop.getContext('2d').drawImage(canvas, 0, 0);
     banner.append(word, crop);
     document.body.prepend(banner);
   });
   await shot('banner', '#cover');
   await page.evaluate(() => $('cover').remove());
-  await page.selectOption('#checkpoint', '50000');
+  await page.click('#explore summary');
+  await page.click('[data-episode="50000"]');
+  await page.click('#explore summary');
   for (let i = 0; i < 6; i++) await click('phase');
   await shot('replay', '.layout');
+  await page.evaluate(() => {
+    const compare = document.createElement('div');
+    compare.id = 'levels';
+    compare.style.cssText = 'display:flex;gap:24px;padding:24px;width:max-content;background:var(--bg)';
+    const width = $('now').getBoundingClientRect().width;
+    for (const id of ['simple', 'detailed']) {
+      $(id).click();
+      const card = $('now').cloneNode(true);
+      card.removeAttribute('id');
+      card.style.cssText = 'position:relative;top:auto;width:' + width + 'px';
+      compare.append(card);
+    }
+    document.body.prepend(compare);
+  });
+  await shot('levels', '#levels');
+  await page.evaluate(() => $('levels').remove());
+  await click('simple');
   await shot('curves', '.showcase');
   await click('demo');
+  await page.click('#explore summary');
   await click('clean');
-  await page.selectOption('#destination', '0');
+  await page.click('[data-goal="0"]');
   await page.evaluate(() => {
     for (let i = 0; i < 39; i++) advance();
   });
   await shot('greedy', '.layout');
+  await click('layers');
   await click('heat');
   await click('policy');
+  await page.keyboard.press('Escape');
   await shot('overlays', '.stage');
+  await click('layers');
   await click('heat');
   await click('policy');
+  await page.keyboard.press('Escape');
   await click('compare');
   await click('evaluate');
   await page.waitForSelector('#evaluate:enabled');
