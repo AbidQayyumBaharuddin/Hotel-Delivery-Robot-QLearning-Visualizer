@@ -23,6 +23,7 @@ and [Semantic Versioning](https://semver.org/).
 - Link the formula, pseudocode, references and MIT attribution to the live demonstration. Keep the test drain independent of training replay.
 - Respect reduced motion, provide keyboard chart seeking and rotation, and support narrow screens and blocked fonts. Test the single theme and retain the original engine suite.
 - Regenerate the cover, scene, playback, comparisons and delivery animation from the running page. Document fabric selection, contrast, typography and layer caching.
+- Allow an owner-enabled Pages site to deploy from main while preserving the repository privacy checks and keeping all other files out of the site.
 
 ## [1.0.0] - 2026-12-18
 

@@ -13,8 +13,6 @@ done
 [[ -d .git ]] || fail 'Extract the entire private project archive, including .git.'
 [[ $(git branch --show-current) == main ]] || fail 'Check out main first.'
 [[ -z $(git status --porcelain) ]] || fail 'Commit your changes before syncing.'
-[[ ! -e .github/workflows/pages.yml && ! -e .github/workflows/pages.yaml ]] ||
-  fail 'Pages workflow detected. Use the complete private project archive.'
 [[ $(gh api user --jq .login) == "${repo%/*}" ]] ||
   fail "Sign in as ${repo%/*} with gh auth login --hostname github.com --scopes repo,workflow."
 node --test
@@ -26,10 +24,10 @@ check_origin() {
 }
 check_private() {
   local confirmed
-  confirmed=$(gh api "repos/$repo" --jq 'select(.private == true and .visibility == "private" and .has_pages == false) | .full_name') ||
+  confirmed=$(gh api "repos/$repo" --jq 'select(.private == true and .visibility == "private") | .full_name') ||
     fail 'GitHub could not verify repository privacy.'
   [[ $confirmed == "$repo" ]] ||
-    fail 'Requires the exact private repository with GitHub Pages disabled.'
+    fail 'Requires the exact private repository.'
 }
 if git remote get-url origin >/dev/null 2>&1; then
   check_origin
@@ -46,10 +44,10 @@ else
   git remote add origin "$url"
 fi
 
-# Push only the current main branch in one operation. Historical workflows stay inactive.
+# Push only the current main branch in one operation. When enabled, Pages publishes the standalone HTML.
 check_origin
 check_private
 git -c credential.helper= -c 'credential.https://github.com.helper=!gh auth git-credential' \
   -c push.followTags=false -c remote.origin.mirror=false push -u origin refs/heads/main:refs/heads/main
 check_private
-printf 'Synced private main at https://github.com/%s\nGitHub Pages remains off.\n' "$repo"
+printf 'Synced private main at https://github.com/%s\nWhen enabled, GitHub Pages publishes index.html.\n' "$repo"
