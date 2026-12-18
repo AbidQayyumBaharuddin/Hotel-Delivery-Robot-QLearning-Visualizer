@@ -19,7 +19,8 @@ jobs:
       - run: node --test
       - run: npx --yes htmlhint@1.1.4 index.html
       - run: bash -n scripts/publish.sh
-      - run: npm install --no-save --package-lock=false playwright@1.56.1
-      - run: npx playwright install --with-deps chromium
+      - run: npm install --no-save --package-lock=false playwright@1.62.1
+      - name: Use Chrome from the hosted runner
+        run: echo "CHROMIUM_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"
       - run: node scripts/fit-check.mjs
       - run: node scripts/check-ui.cjs
