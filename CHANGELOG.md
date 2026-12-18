@@ -14,6 +14,7 @@ and [Semantic Versioning](https://semver.org/).
 - Add the sticky navigation, selectable five-layer title, simulator shortcut and model-derived statistics.
 - Connect the three geometric mode cards to the existing player and source the probabilities, rewards and training length from CONFIG.
 - Place transport and speed controls beside the mode tabs, move status and narration below the scene and remove the theme switch.
+- Project interlocking walnut boards and a diamond weave onto the slab, joining the runner inlays along the existing 26 edges.
 
 ## [1.0.0] - 2026-12-18
 

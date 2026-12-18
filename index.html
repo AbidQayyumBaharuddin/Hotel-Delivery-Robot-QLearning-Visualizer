@@ -626,9 +626,7 @@ for(const link of document.querySelectorAll('[data-mode]'))link.onclick=()=>swit
         bg = canvas.cloneNode();
       let g = bg.getContext('2d');
       const P = (x, y, z = 0) => [540 + (x - y) * 94, 145 + (x + y) * 47 - z];
-      const xy = (n) => P(n.x, n.y);
-      const colors = ['#ffc65b', '#c599ff'],
-        rings = ['#4cffa4', '#ffc34c', '#ff515f', '#596875'];
+
       function ink(fill, stroke, w = 1) {
         if (fill) {
           g.fillStyle = fill;
@@ -661,33 +659,123 @@ for(const link of document.querySelectorAll('[data-mode]'))link.onclick=()=>swit
         cs.forEach((c, i) => a.addColorStop(i / (cs.length - 1), c));
         return a;
       }
-      function glow(x, y, r, c, aspect = 1) {
-        g.save();
-        g.translate(x, y);
-        g.scale(1, aspect);
-        const a = g.createRadialGradient(0, 0, 0, 0, 0, r);
-        a.addColorStop(0, c);
-        a.addColorStop(1, c.slice(0, 7) + '00');
-        oval(0, 0, r, r, a);
-        g.restore();
-      }
-      function label(str, x, y, c, size = 14, weight = 700) {
-        g.font = weight + ' ' + size + 'px system-ui,sans-serif';
-        g.textBaseline = 'middle';
-        g.textAlign = 'center';
-        g.fillStyle = c;
-        g.fillText(str, x, y);
-      }
-      function tag(str, x, y, c = '#e7f6ff', size = 16) {
-        const w = str.length * size * 0.63 + 19;
-        g.save();
-        g.shadowColor = '#07092199';
-        g.shadowBlur = 9;
-        g.shadowOffsetY = 4;
-        rect(x - w / 2, y - 14, w, 28, '#121928f7', 8, c, 1.4);
-        g.restore();
-        label(str, x, y + 1, c, size);
-      }
+// The camera rotates node coordinates before the unchanged 2:1 projection.
+const S=C.SCENE, [velvet,crest,crease]=S.fabrics[S.velvet];
+const {ivory,bone,stone,walnut,joint,brass,highlight,shadow,lacquer}=S;
+const inkBlack='#111111',signal=getComputedStyle(document.documentElement).getPropertyValue('--signal').trim();
+const m=-.63,M=4.63,L=M-m,D=94,H=92;
+const sceneFont=getComputedStyle(document.documentElement).getPropertyValue('--display');
+let rotation=0, labelSize=15, hoverVoid=false;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const mix=(a,b,u)=>a+(b-a)*u,clamp=x=>Math.max(0,Math.min(1,x));
+function orient(x,y,k=rotation){
+ for(let i=0;i<(k+4)%4;i++) [x,y]=[4-y,x];
+ return [x,y];
+}
+const xy=n=>P(...orient(n.x,n.y));
+const screen=(x,y,z=0)=>P(...orient(x,y),z);
+function label(str,x,y,c,size=15){
+ g.font='700 '+Math.max(labelSize,size)+'px '+sceneFont;
+ g.textAlign='center';g.textBaseline='middle';g.fillStyle=c;g.fillText(str,x,y+.5);
+}
+function plate(str,x,y,color=inkBlack,size=16){
+ size=Math.max(labelSize,size);
+ g.font='700 '+size+'px '+sceneFont;
+ const width=g.measureText(str).width+size*.9;
+ rect(x-width/2,y-size*.72,width,size*1.44,bone,1,shadow,1);
+ label(str,x,y,color,size);
+}
+function contact(x,y,w,h,strength=.28){
+ g.save();g.translate(x+3,y+2);g.scale(1,h/w);
+ const a=g.createRadialGradient(0,0,0,0,0,w);
+ a.addColorStop(0,'rgba(20,13,9,'+strength+')');a.addColorStop(1,'rgba(20,13,9,0)');
+ oval(0,0,w,w,a);g.restore();
+}
+// Build flat textures once at high resolution, then project them with canvas transforms.
+function layer(w,h,draw,scale=2){
+ const sheet=document.createElement('canvas'),old=g;
+ sheet.width=Math.round(w*scale);sheet.height=Math.round(h*scale);
+ g=sheet.getContext('2d');g.scale(scale,scale);draw();g=old;return sheet;
+}
+const parquet=layer(600,600,()=>{
+ rect(0,0,600,600,joint);
+ // Two interlocking boards per lattice cell, one horizontal and one vertical.
+ const grain=['#3d2a20',walnut,'#473126','#503a2a','#422e24','#39291f','#473328'];
+ for(let i=-1;i<10;i++)for(let j=-24;j<=24;j++)for(let k=0;k<2;k++){
+   const x=(4*i-j+4*k)*15,y=(4*i+j)*15;
+   if(x<-60||x>600||y<-60||y>600)continue;
+   local(x,y,()=>{
+     if(k){g.translate(15,0);g.rotate(Math.PI/2)}
+     rect(.35,.35,59.3,14.3,grain[Math.abs(i*13+j*11+k*5)%grain.length]);
+     rect(.6,.5,59,14,grad(0,0,0,15,'#ffdbad12','#ffdbad00','#0f08051c'));
+     for(let z=2;z<15;z+=2.1){
+       g.beginPath();g.moveTo(1,z);g.quadraticCurveTo(29,z+Math.sin(z+j)*2,59,z);ink(null,z<7?'#f6d6af0e':'#1b100b30',.5);
+     }
+   });
+ }
+ rect(0,0,600,600,grad(0,0,540,540,'#fff0ca19','#ffedd205','#130b0638'));
+});
+const weave=layer(600,600,()=>{
+ rect(0,0,600,600,grad(0,0,600,600,bone,ivory,'#e2d6c4'));
+ for(let k=-600;k<600;k+=7){
+   path([[k,0],[k+600,600]],null,'#92764e24',.65);
+   path([[k+600,0],[k,600]],null,'#fffdfaab',.9);
+ }
+});
+function woodFloor(){
+ g.save();g.translate(...P(0,0));g.transform(1,.5,-1,.5,0,0);
+ rect(m*D,m*D,L*D,L*D,stone);
+ const edge=m*D+6,span=L*D-12;
+ g.save();rect(edge,edge,span,span,null);g.clip();g.drawImage(parquet,-80,-80,600,600);g.restore();
+ rect(edge,edge,span,span,null,0,shadow,1.5);
+ // A common path for each inset keeps intersections free of seams.
+ function runner(inset){
+   g.beginPath();
+   const w=.25*D-inset,pad=.32*D-inset;
+   for(const [a,b] of edges){
+     const [x,y]=orient(a.x,a.y),[X,Y]=orient(b.x,b.y);
+     g.rect(Math.min(x,X)*D-w,Math.min(y,Y)*D-w,Math.abs(x-X)*D+2*w,Math.abs(y-Y)*D+2*w);
+   }
+   for(const n of nodes){
+     const [x,y]=orient(n.x,n.y);
+     g.roundRect(x*D-pad,y*D-pad,2*pad,2*pad,Math.max(2,9-inset));
+   }
+ }
+ for(const [i,c] of [[-.9,joint],[0,ivory],[.04*D,brass]]){
+   runner(i);ink(c);
+ }
+ g.save();runner(.04*D+1.2);g.clip();g.drawImage(weave,-80,-80,600,600);g.restore();
+ for(const n of nodes){
+   const [x,y]=orient(n.x,n.y);
+   local(x*D,y*D,()=>{
+     oval(0,0,12,12,null,brass,1.2);
+     for(let j=0;j<4;j++){g.rotate(Math.PI/2);path([[0,9],[0,16]],null,shadow,1.5)}
+   });
+ }
+ for(let k=0;k<4;k++){
+   g.translate(4*D,0);g.rotate(Math.PI/2);
+   rect(m*D,m*D,L*D,15,grad(0,m*D,0,m*D+15,'#200f09a6','#200f0900'));
+ }
+ g.restore();
+}
+function slab(){
+ const outline=[P(m,m),P(M,m),P(M,M),P(m,M)];
+ g.save();g.shadowColor='rgba(36,29,21,.22)';g.shadowBlur=30;g.shadowOffsetX=10;g.shadowOffsetY=20;
+ path(outline.map(([x,y])=>[x,y+30]),S.edge);g.restore();
+ box(m,m,L,L,-32,32,stone,'#39312a',S.edge);
+ for(const z of [-4,-29])path([P(m,M,z),P(M,M,z),P(M,m,z)],null,z===-4?highlight:shadow,1.5);
+ woodFloor();
+}
+function context(c){
+ const ctx=c.getContext('2d');ctx.setTransform(c.width/1080,0,0,c.height/700,0,22*c.height/700);
+ ctx.lineCap=ctx.lineJoin='round';return ctx;
+}
+function buildFloor(){
+ g=context(bg);rect(0,-22,1080,700,S.backdrop);
+ slab();
+ g=context(canvas);
+}
+
       function tile(x, y, w, h, fill, z = 0, line, lw) {
         path([P(x, y, z), P(x + w, y, z), P(x + w, y + h, z), P(x, y + h, z)], fill, line, lw);
       }
@@ -705,546 +793,13 @@ for(const link of document.querySelectorAll('[data-mode]'))link.onclick=()=>swit
         fn();
         g.restore();
       }
-      function plant(x, y, scale = 1) {
-        local(...P(x, y), () => {
-          g.scale(scale, scale);
-          glow(0, 0, 30, '#301224b0', 0.45);
-          const pot = grad(-13, 0, 13, 0, '#6e4c43', '#ffe2b9', '#ae7652', '#543133');
-          path(
-            [
-              [-14, -19],
-              [-10, 0],
-              [10, 0],
-              [14, -19],
-            ],
-            pot,
-          );
-          oval(0, 0, 10, 4, pot);
-          oval(0, -19, 14, 6, '#443537', '#ffc88a', 2);
-          for (let i = 0; i < 13; i++) {
-            g.save();
-            g.translate(0, -18 - (i % 4) * 4);
-            g.rotate(Math.sin(i * 4) * 1.25);
-            const h = 20 + (i % 5) * 4;
-            g.beginPath();
-            g.moveTo(0, 0);
-            g.quadraticCurveTo(-15, -h * 0.67, 0, -h);
-            g.quadraticCurveTo(13, -h * 0.55, 0, 0);
-            ink(['#136451', '#2a9470', '#80bf77', '#1a7758'][i % 4]);
-            path(
-              [
-                [0, 0],
-                [0, 5 - h],
-              ],
-              null,
-              '#d4f89977',
-            );
-            g.restore();
-          }
-        });
-      }
-      function door(x, y, num, south = false, opened = 0) {
-        const target = num === 204 || num === 209,
-          c = colors[+(num === 209)];
-        local(
-          ...P(x, y, south ? -49 : 0),
-          () => {
-            if (south) g.scale(1, 0.66);
-            rect(-30, -72, 60, 73, '#503139', 2, '#be8d5e', 2);
-            rect(-25, -68, 50, 69, '#150f1f');
-            g.save();
-            g.translate(-24, 0);
-            g.scale(1 - 0.92 * opened, 1);
-            rect(0, -67, 48, 67, grad(0, 0, 48, 0, '#653627', '#ad623b', '#733925'), 1, '#e0a059');
-            for (let i = 0; i < 2; i++) rect(5, -61 + 32 * i, 38, 24, '#481a1833', 1, '#eeba7066', 1.4);
-            oval(39, -24, 3, 3, '#ffd981');
-            rect(32, -25, 9, 2, '#ffe398');
-            if (target) glow(24, -49, 34, c + 'b0');
-            rect(6, -58, 36, 17, target ? c : '#58372a', 3, '#deb178');
-            label(num, 24, -49, target ? '#281425' : '#ffdb94', 13);
-            g.restore();
-          },
-          0.5,
-        );
-      }
-      function atrium() {
-        const points = [P(1.39, 1.39), P(2.61, 1.39), P(2.61, 2.61), P(1.39, 2.61)];
-        g.save();
-        path(points, '#0c162b', '#805635', 6);
-        g.clip();
-        for (let i = 0; i < 8; i++)
-          for (let j = 0; j < 8; j++)
-            tile(1.2 + i * 0.2, 1.2 + j * 0.2, 0.2, 0.2, (i + j) % 2 ? '#53536b' : '#777087', -21);
-        rect(410, 265, 260, 140, grad(0, 291, 0, 399, '#091226', '#19233887', '#080d2550'));
-        oval(540, 352, 40, 19, '#152643', '#c29063', 4);
-        oval(540, 348, 38, 17, '#247c99', '#b4cbbf', 3);
-        for (let i = 0; i < 3; i++) oval(540, 347, i * 8 + 10, i * 4 + 5, null, '#65e5ec', 1.3);
-        for (let i = -2; i <= 2; i++) {
-          g.beginPath();
-          g.moveTo(540, 345);
-          g.quadraticCurveTo(540 + 6 * i, 295 + i * i * 5, 540 + i * 10, 347);
-          ink(null, '#acfaff', 2);
-        }
-        plant(1.87, 2.53, 0.67);
-        glow(540, 337, 54, '#68f9ff55');
-        for (let i = -3; i <= 3; i++) glow(540 + i * 21, 303 + Math.abs(i) * 10, 8, '#ffd890');
-        g.restore();
-        for (let i = 0; i < 4; i++) {
-          const [x, y] = points[i],
-            [X, Y] = points[(i + 1) % 4];
-          path(
-            [
-              [x, y],
-              [X, Y],
-              [X, Y - 20],
-              [x, y - 20],
-            ],
-            '#36ccd75c',
-            '#aefaff',
-          );
-          for (let k = 0; k < 4; k++) {
-            const a = x + ((X - x) * k) / 4,
-              b = y + ((Y - y) * k) / 4;
-            path(
-              [
-                [a, b],
-                [a, b - 21],
-              ],
-              null,
-              '#dbc890',
-              2.3,
-            );
-          }
-          path(
-            [
-              [x, y - 21],
-              [X, Y - 21],
-            ],
-            null,
-            '#71442c',
-            5,
-          );
-          path(
-            [
-              [x, y - 23],
-              [X, Y - 23],
-            ],
-            null,
-            '#ffdc89',
-            3,
-          );
-        }
-      }
-      function buildFloor() {
-        g.setTransform(1.5, 0, 0, 1.5, 0, 0);
-        g.lineJoin = 'round';
-        g.lineCap = 'round';
-        const m = -0.63,
-          M = 4.63,
-          L = M - m;
-        box(m, m, L, L, -55, 55, '#cab08d', '#4a4855', '#34384b');
-        for (const z of [-55, -48, -7]) boxRim(z);
-        function boxRim(z) {
-          path(
-            [P(m, M, z), P(M, M, z), P(M, m, z)],
-            null,
-            z === -7 ? '#ffe09b' : '#191f32',
-            z === -7 ? 3 : 5,
-          );
-        }
-        for (let a = 0; a < 16; a++)
-          for (let b = 0; b < 16; b++) {
-            const u = L / 16;
-            tile(m + a * u, m + b * u, u, u, (a + b) % 2 ? '#e2c6a2' : '#ecd4b5', 0, '#c8ae8e', 0.9);
-          }
-        for (const west of [true, false]) {
-          const W = (a, b) => (west ? P(b, a) : P(a, b));
-          const wall = (z, h, fill) =>
-            path(
-              [
-                W(m, m).map((v, i) => v - i * z),
-                W(M, m).map((v, i) => v - i * z),
-                W(M, m).map((v, i) => v - i * (h + z)),
-                W(m, m).map((v, i) => v - i * (h + z)),
-              ],
-              fill,
-            );
-          wall(0, 78, west ? '#d7b48c' : '#f0d1a6');
-          wall(0, 34, west ? '#835438' : '#976043');
-          for (const z of [2, 29, 34, 73, 78]) wall(z, 3, z === 73 ? '#543435' : '#f0bd75');
-          for (let i = 0; i < 5; i++) {
-            local(
-              ...W(i, m),
-              () => {
-                rect(-40, -26, 80, 20, '#4e26281a', 0, '#d39c65');
-                if (west && i === 1) {
-                  rect(-32, -68, 64, 48, '#604131', 1, '#ffca72', 3);
-                  rect(-26, -62, 52, 36, '#396371');
-                  oval(6, -52, 7, 7, '#ffc664');
-                  path(
-                    [
-                      [-26, -26],
-                      [-15, -44],
-                      [0, -30],
-                      [12, -42],
-                      [26, -26],
-                    ],
-                    '#80ac92',
-                  );
-                }
-              },
-              west ? -0.5 : 0.5,
-            );
-          }
-          for (let i = -0.5; i <= 4.5; i++) {
-            const [x, y] = W(i, m);
-            glow(x, y - 42, 58, '#ffb52fd6');
-            glow(x, y, 52, '#ffb33778', 0.6);
-            rect(x - 4, y - 61, 8, 26, '#754024', 3);
-            rect(x - 6, y - 57, 12, 17, '#fffaad', 4, '#d08b34', 2);
-            glow(x, y - 49, 18, '#fffcab');
-          }
-        }
-        for (let i = 0; i < 5; i++) {
-          if (i !== 3) door(i, m, 201 + i);
-          if (i !== 4) door(i, M, i ? 205 + i : 210, true);
-        }
-        for (const [a, b] of edges) {
-          const [x, y] = xy(a),
-            [X, Y] = xy(b);
-          for (const [w, c] of [
-            [50, '#7a432e'],
-            [47, '#ffc371'],
-            [44, '#681431'],
-            [37, '#e19654'],
-            [35, '#912343'],
-          ])
-            path(
-              [
-                [x, y],
-                [X, Y],
-              ],
-              null,
-              c,
-              w,
-            );
-          for (let i = 1; i < 8; i++) {
-            const u = x + ((X - x) * i) / 8,
-              v = y + ((Y - y) * i) / 8;
-            path(
-              [
-                [u - 6, v],
-                [u, v - 3],
-                [u + 6, v],
-                [u, v + 3],
-              ],
-              '#bb4052',
-              '#ef9c6366',
-            );
-          }
-        }
-        for (const { x, y } of nodes)
-          local(...P(x, y), () => {
-            g.scale(1, 0.5);
-            g.rotate(Math.PI / 4);
-            rect(
-              -41,
-              -41,
-              82,
-              82,
-              grad(-40, 0, 39, 0, '#791839', '#aa3049', '#781634'),
-              18,
-              '#ffcb78',
-              3,
-            );
-            rect(-36, -36, 72, 72, null, 14, '#dfa159', 1.3);
-            oval(0, 0, 24, 24, '#63172d', '#db965d', 2);
-            for (let i = 0; i < 8; i++) {
-              g.rotate(Math.PI / 4);
-              path(
-                [
-                  [-5, 0],
-                  [0, i % 2 ? 21 : 13],
-                  [5, 0],
-                ],
-                i % 2 ? '#ffcf7c' : '#bd7746',
-              );
-            }
-            oval(0, 0, 5, 5, '#8e2841');
-          });
-        tile(2.72, -0.49, 0.56, 0.24, '#754835', 1, '#ecbc70', 2);
-        tile(3.72, 4.24, 0.56, 0.27, '#653985', 1, '#d9a2fc', 2);
-        tile(0.27, 1.69, 0.42, 0.64, '#7b293a', 1, '#ffcf85', 3);
-        atrium();
-        box(m, M - 0.05, L, 0.05, 0, 9, '#ffdda2', '#885236', '#593622');
-        box(M - 0.05, m, 0.05, L, 0, 9, '#ffe9b7', '#885236', '#593622');
-        // Parcel shelving and a low counter, set into the space beside B3.
-        local(
-          ...P(0.48, 1.94),
-          () => {
-            g.scale(0.88, 0.9);
-            glow(0, 0, 64, '#43233099', 0.43);
-            rect(-35, -68, 70, 68, '#5a4940', 1, '#e4c593', 3);
-            for (let y of [-3, -25, -47]) {
-              rect(-34, y, 68, 4, '#cac5bd');
-              for (let j = 0; j < 3; j++) {
-                const x = -32 + j * 22,
-                  h = 12 + ((j + 3 - y) % 7);
-                rect(x, y - h, 20, h, ['#e0a262', '#ae6332', '#fece8f'][j], 1, '#7b493a');
-                rect(x + 8, y - h, 4, h, '#ffda84');
-              }
-            }
-          },
-          -0.5,
-        );
-        box(0.55, 1.68, 0.14, 0.64, 0, 18, '#ffda96', '#9f6343', '#844537');
-        // Upholstered bench, reading lamp, wall charger and greenery.
-        box(3.38, 2.33, 0.26, 0.38, 0, 13, '#754932', '#52312a', '#4d2a28');
-        box(3.36, 2.31, 0.3, 0.42, 13, 7, '#28838a', '#15505d', '#153e47');
-        box(-0.54, 3.16, 0.26, 0.48, 0, 25, '#bd8251', '#734531', '#593127');
-        local(...P(-0.41, 3.4, 25), () => {
-          oval(0, 0, 10, 5, '#b2773b');
-          rect(-2, -27, 4, 27, '#71432c');
-          path(
-            [
-              [-13, -17],
-              [-8, -34],
-              [8, -34],
-              [13, -17],
-            ],
-            '#fff2a0',
-          );
-          glow(0, -21, 43, '#ffba46bf');
-        });
-        local(
-          ...P(-0.6, 4),
-          () => {
-            rect(-17, -51, 34, 48, '#213752', 4, '#a6e7ff', 3);
-            label('ϟ', 0, -32, '#71fffb', 27);
-            for (let i = 0; i < 6; i++) oval(12 + i * 4, -12 + i * 2, 6, 10, null, '#172336', 2);
-          },
-          -0.5,
-        );
-        for (const [x, y, s] of [
-          [-0.37, -0.28, 1.18],
-          [4.42, -0.33, 1.25],
-          [4.4, 3.53, 1],
-          [0.51, 4.10, 0.74],
-          [1.51, 0.14, 0.75],
-          [2.51, 4.14, 0.8],
-          [-0.37, 2.53, 0.86],
-          [4.4, 1.8, 1],
-          [0.48, 1.42, 0.7],
-        ])
-          plant(x, y, s);
-        g = canvas.getContext('2d');
-        g.setTransform(1.5, 0, 0, 1.5, 0, 0);
-        g.lineCap = g.lineJoin = 'round';
-      }
-      buildFloor();
-      g.drawImage(bg, 0, 0, 1080, 700);
-      // Robot and transient objects. Animation never consumes simulation randomness.
-      const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-      const mix = (a, b, u) => a + (b - a) * u,
-        clamp = (x) => Math.max(0, Math.min(1, x));
-      const smooth = (u) => (reduce.matches ? +(u >= 0.5) : u * u * (3 - 2 * u));
-      function parcel(x, y, d) {
-        local(x, y, () => {
-          path(
-            [
-              [-15, -8],
-              [0, -16],
-              [15, -8],
-              [0, 0],
-            ],
-            colors[d],
-            '#fff0ce',
-          );
-          path(
-            [
-              [-15, -8],
-              [0, 0],
-              [0, 14],
-              [-15, 6],
-            ],
-            d ? '#9460d2' : '#e19335',
-          );
-          path(
-            [
-              [15, -8],
-              [0, 0],
-              [0, 14],
-              [15, 6],
-            ],
-            d ? '#613898' : '#ad5d28',
-          );
-          path(
-            [
-              [-8, -12],
-              [8, -4],
-              [8, 9],
-            ],
-            null,
-            '#fff0b7',
-            4,
-          );
-        });
-      }
-      function bot(x, y, b, h, d, dir, time, ghost = false, power = 1, stop = 0) {
-        local(x, y, () => {
-          if (ghost) g.globalAlpha = 0.6;
-          const c = ghost ? '#c9adff' : stop ? '#ff405c' : rings[b];
-          glow(0, 1, 47, '#170f22e0', 0.47);
-          g.globalAlpha *= b === 2 ? 0.78 + Math.sin(time / 140) * 0.21 : 1;
-          oval(0, 0, 32, 16, null, c, 4);
-          glow(0, 0, 40, c + '80', 0.6);
-          g.globalAlpha = ghost ? 0.6 : 1;
-          for (const i of [-1, 1]) rect(i * 15 - 6, -11, 12, 14, '#111724', 4, '#465065', 2);
-          const shell = grad(-24, 0, 24, 0, '#8d9caf', '#edf4f9', '#ffffff', '#b9cce1', '#8191a5');
-          oval(0, -9, 25, 12, '#152137');
-          rect(-25, -43, 50, 33, shell, 9);
-          oval(0, -15, 25, 12, shell);
-          oval(0, -32, 25, 13, '#162031');
-          rect(-25, -45, 50, 15, '#152136', 5);
-          oval(0, -45, 25, 12, '#20304a');
-          g.globalAlpha *= power;
-          const dx = Math.cos(dir) * 15,
-            dy = Math.sin(dir) * 5;
-          glow(dx, -34 + dy, 21, ghost ? '#ad78ff' : '#31eeff93', 0.56);
-          rect(dx - 9, -37 + dy, 18, 6, ghost ? '#ecdfff' : '#56ffff', 3);
-          g.globalAlpha = ghost ? 0.6 : 1;
-          oval(0, -47, 26, 13, shell);
-          oval(0, -51, 26, 13, '#f6fcff', '#8fa6bc', 1.8);
-          oval(0, -52, 21, 10, '#3b4b61');
-          oval(0, -55, 11, 6, '#111c31');
-          oval(0, -59, 11, 5, '#768da5');
-          oval(8 * Math.cos(time / 200), -58 + 3 * Math.sin(time / 200), 2, 2, '#54f9ff');
-          if (h) parcel(0, -67, d);
-          if (ghost) label('VI', 0, -12, '#5e29a9', 12);
-        });
-      }
-      function obstacle(x, y, kind, u) {
-        local(x, y, () => {
-          g.globalAlpha = clamp(5 * (1 - u));
-          glow(0, 0, 29, '#230f20c9', 0.5);
-          if (kind === 3) {
-            path(
-              [
-                [-17, 0],
-                [0, -36],
-                [17, 0],
-              ],
-              '#ffcf32',
-              '#996300',
-              2,
-            );
-            label('!', 0, -12, '#452716', 18);
-          } else if (kind === 2) {
-            g.translate(15 * (u - 0.5), 0);
-            oval(0, -47, 9, 10, '#31263a');
-            rect(-10, -38, 20, 26, '#29324c', 7);
-            for (const k of [-1, 1])
-              path(
-                [
-                  [k * 4, -16],
-                  [k * (6 + Math.sin(u * 10) * 5), 0],
-                ],
-                null,
-                '#21263c',
-                7,
-              );
-          } else {
-            for (const k of [-1, 1]) oval(k * 13, 0, 5, 5, '#181423');
-            rect(-19, -36, 38, 31, null, 8, '#e7b569', 4);
-            rect(-21, -8, 42, 6, '#503746');
-            if (kind) rect(-15, -27, 30, 21, '#bc6537', 4, '#ffb25c');
-            else for (let i = 0; i < 3; i++) rect(-17, -15 - 8 * i, 34, 8, '#def1ff', 3, '#8999ac');
-          }
-          oval(0, -69, 14, 14, '#fa3655', '#fff', 2);
-          label('!', 0, -68, 'white', 20);
-        });
-      }
-      function scenery(time, lift, drop, charge) {
-        door(3, -0.63, 204, false, drop[0]);
-        door(4, 4.63, 209, true, drop[1]);
-        local(
-          ...P(3.52, 2.03),
-          () => {
-            g.scale(0.76, 0.79);
-            const steel = grad(-37, 0, 37, 0, '#535968', '#e2edf3', '#7c909e', '#f6ffff', '#687584');
-            rect(-40, -79, 80, 79, steel, 3, '#384459', 2);
-            rect(-32, -63, 64, 63, '#141c2b');
-            for (const k of [-1, 1]) rect(k < 0 ? -31 : 1 + 29 * lift, -62, 30 - 29 * lift, 62, steel);
-            rect(-18, -77, 36, 13, '#1c3040', 2);
-            label('▴ 2 ▾', 0, -70, '#dbffff', 12);
-            rect(-21, -98, 42, 16, '#16604e', 2, '#bbffe2');
-            label('EXIT', 0, -90, '#e2ffea', 11);
-            glow(0, -62, 35, '#d0faff8a', 0.45);
-          },
-          -0.5,
-        );
-        const [x, y] = P(0, 4),
-          c = charge ? '#43ffa2' : '#49cdff';
-        glow(x, y, 75, c + 'a8', 0.52);
-        oval(x, y, 49, 24, '#162c41', c, 4);
-        oval(x, y, 41, 20, null, c, 2);
-        label('ϟ', x, y, c, 29);
-        for (let i = 0; i < 3; i++)
-          oval(
-            540,
-            347,
-            14 + ((i * 7 + time / 120) % 21),
-            7 + ((i * 7 + time / 120) % 21) / 2,
-            null,
-            '#acfcff65',
-          );
-        glow(540, 388, 65, '#54fffd' + Math.round(35 + 15 * Math.sin(time / 380)).toString(16), 0.33);
-      }
-      function signage() {
-        tag('Room 204', 846, 139, colors[0], 17);
-        tag('Room 209', 621, 619, colors[1], 17);
-        tag('D / DOCK', 109, 376, '#79dcff');
-        tag('STORE', 372, 165, '#ffdb92');
-        tag('LIFT', 722, 362, '#e1f4ff', 14);
-      }
-      function pose(from, ev, u, heading, time, ghost = false) {
-        const { node, b, h, d } = from;
-        const a = ev?.a,
-          o = ev?.out,
-          goal = o?.node || node;
-        const [X, Y] = xy(node),
-          [tx, ty] = xy(goal);
-        const v = smooth(clamp((u - 0.2) / 0.8)),
-          stop = a < 4 && !o.moved && u > 0.2 && u < 1;
-        const x = mix(X, tx, v) + (stop && !reduce.matches ? Math.sin(u * 33) * 3 : 0),
-          y = mix(Y, ty, v);
-        const end = a < 4 ? ((a - 0.5) * Math.PI) / 2 : heading;
-        const angle =
-          heading + Math.atan2(Math.sin(end - heading), Math.cos(end - heading)) * smooth(clamp(u * 5));
-        bot(
-          x,
-          y,
-          v >= 0.95 ? (o?.b ?? b) : b,
-          a === 5 && u > 0 ? 0 : a === 4 && v === 1 ? 1 : h,
-          d,
-          angle,
-          time,
-          ghost,
-          o?.b === 3 ? 1 - v : 1,
-          stop,
-        );
-        if (!ghost && a === 4 && u > 0 && v < 1)
-          parcel(mix(400, x, v), mix(210, y - 67, v) - Math.sin(v * Math.PI) * 54, d);
-        if (!ghost && a === 5 && u > 0 && v < 1) {
-          const [doorX, doorY] = d ? P(4, 4.63, -26) : P(3, -0.63, 32);
-          parcel(mix(x, doorX, v), mix(y - 67, doorY, v), d);
-        }
-        if (stop && !ghost) {
-          const [xx, yy] = xy(nodes[node.to[a]]);
-          obstacle((X + xx) / 2, (Y + yy) / 2, ev.kind, u);
-        }
-        return [x, y];
-      }
+buildFloor();
+const smooth=(v)=>v;
+function pose(from){const [x,y]=xy(from.node);oval(x,y,24,12,inkBlack);return [x,y]}
+function scenery(){}
+function signage(){}
+const rings=[inkBlack,inkBlack,signal,'#838282'];
+const tag=plate;
       // UI. Inline icons and formatting shared by playback, charts and the inspector.
 const icons={play:'M6 4l13 8-13 8z',pause:'M8 5v14m8-14v14',phase:'M4 6l6 6-6 6m9-12 6 6-6 6'};
 const icon=k=>icons[k]?`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${icons[k]}"/></svg>`:'';
@@ -1770,8 +1325,8 @@ if (e.code === 'Space' || e.key === 'ArrowRight' || e.key.toLowerCase() === 'r')
         } else if (/^[1-5]$/.test(e.key)) $('speed').selectedIndex = +e.key - 1;
       });
       function paint(time, u) {
-        g.clearRect(0, 0, 1080, 700);
-        g.drawImage(bg, 0, 0, 1080, 700);
+
+        g.drawImage(bg, 0, -22, 1080, 700);
         const o = ev.out,
           a = ev.a,
           motion = phase < 3 ? 0 : phase === 3 ? u : 1;
