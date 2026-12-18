@@ -454,7 +454,7 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
       #simulator:focus {
         outline: 0;
       }
- .simhead{gap:0 16px;margin-bottom:16px}.simhead .tabs{gap:16px} #helper{margin-left:auto}
+ .simhead{display:grid;grid-template-columns:auto 1fr;gap:0 16px;margin-bottom:16px}.simhead .tabs{gap:16px;justify-content:flex-end}#helper{grid-column:1/-1} #helper{margin-left:auto}
 #training{min-height:min(740px,calc(100svh - 160px))}
       .tabs button,
       .tabs button[aria-pressed],
@@ -707,44 +707,7 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
         color: inherit;
       }
 
-      .phase {
-        border-top: 1px solid var(--line);
-        color: var(--ink-2);
-        font-size: 0.875rem;
-        line-height: 1.4;
-      }
-      .phaseTop {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 12px;
-      }
-      .phaseTop .num {
-        font-size: 1.6rem;
-        min-width: 1.42em;
-        white-space: nowrap;
-      }
-      .phaseTop span:last-child {
-        margin-left: auto;
-        text-align: right;
-        font-size: 0.8125rem;
-      }
-      .phaseTop .overline {
-        color: inherit;
-        letter-spacing: 0.05em;
-      }
-      .phase.live {
-        background: var(--ink);
-        color: var(--bg);
-        padding-bottom: 12px;
-      }
-      .phase .explain,
-      .state {
-        padding: 0 12px 12px;
-      }
-      .state {
-        gap: 8px;
-      }
+
       .chip,
       .tag {
         border: 1px solid currentColor;
@@ -811,24 +774,7 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
       .chosen i {
         background: var(--ink);
       }
-      .best .track:before {
-        content: 'GREEDY';
-        position: absolute;
-        top: -14px;
-        left: 0;
-        font-size: 10px;
-        letter-spacing: 0.05em;
-        border: 1px solid;
-        border-radius: 9999px;
-        padding: 0 4px;
-        line-height: 1.1;
-      }
-      .best .track {
-        margin-top: 12px;
-      }
-      .best.qrow {
-        min-height: 32px;
-      }
+
       .flash i {
         animation: adjust 0.6s var(--motion);
       }
@@ -1621,9 +1567,60 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
  #play svg{display:none}
  .caption{height:100px}
 }
-@media(max-width:768px){#helper{text-align:left}.simhead .tabs{gap:4px}.simhead .tabs button{font-size:12px}}
+@media(max-width:768px){.simhead{display:flex}#helper{text-align:left}.simhead .tabs{gap:4px}.simhead .tabs button{font-size:12px}}
 
-    </style>
+    #simulator{scroll-margin-top:-32px}
+#simulator :is(.simhead,.trace .heading){margin-top:0;padding:0}
+#app,#training{min-height:min(760px,100svh - 160px)}
+.trace{grid-column:span 5;background:white;border:1px solid var(--line);padding:0 22px;display:flex;flex-direction:column;position:sticky;top:calc(var(--nav-h) + 16px);height:min(630px,100svh - var(--nav-h) - 116px);max-height:calc(100svh - var(--nav-h) - 32px);font-size:14px;line-height:1.35}
+.trace .heading{flex:none;height:72px;gap:4px}
+.trace h3,.trace h4{font:600 24px/1 var(--display);letter-spacing:-.035em}
+#counter{display:block;font-size:12px;color:var(--ink-2);margin-top:3px}
+.trace .tabs{gap:6px}
+.trace .tabs button{padding-inline:4px}
+#rail{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;border-block:1px solid var(--line);padding-block:10px;flex:none}
+#rail .overline{display:block;color:var(--ink-2);margin:0 6px 5px}
+#rail button{position:relative;display:block;text-align:left;width:100%;border-color:transparent;color:var(--ink-2);background:none;border-radius:3px;cursor:default}
+#rail button:enabled{cursor:pointer;color:var(--ink);box-shadow:inset 0 0 0 1px var(--mute-2)}
+#rail button[aria-current=step]{background:var(--ink);color:white;box-shadow:none}
+#rail button[aria-current=step]:after{content:'';position:absolute;top:16px;right:10px;background:var(--signal);width:7px;height:7px;border-radius:50%}
+#rail button:enabled[aria-current=false]:is(:hover,:focus-visible):after{content:attr(data-result);position:absolute;bottom:100%;left:0;background:var(--ink);color:white;padding:6px;z-index:1}
+#phases{flex:1;min-height:0;padding:16px 0}
+#phases.detailed{overflow-y:auto}
+#phases article{animation:arrive .3s var(--motion)}
+@keyframes arrive{from{opacity:.15;transform:translateY(4px)}}
+.trace h4{display:flex;align-items:center;gap:16px;margin:0 0 12px}
+.trace .num{font-size:56px}
+.visual{margin:14px 0;font-size:14px}
+.visual .big{display:inline-block;font:600 28px/1.1 var(--display);margin-right:12px}
+.visual .track{height:3px}
+.flash.track{margin:12px 0}
+.flash.track i{background:var(--signal);height:4px}
+#phases summary{display:flex;align-items:center;cursor:pointer;min-height:40px;font-weight:700}
+#phases summary:after{content:' +';margin-left:6px}
+#phases details[open] summary:after{content:'−'}
+#phases details{color:var(--ink-2);font-size:12px}
+.qrow{grid-template-columns:65px 1fr 60px 60px;min-height:18px;font-size:12px;line-height:1.3}
+.qrow.basic{grid-template-columns:65px 1fr 56px}
+.best .track:after{content:'GREEDY';position:absolute;right:0;top:50%;transform:translateY(-50%);background:white;color:var(--ink);padding-left:6px;font-size:12px}
+.qrow .track{margin-right:60px}
+.best .track:after{right:-60px}
+#log{flex:none;border-top:1px solid var(--line)}
+#log summary{height:44px}
+#log .scroll{position:absolute;left:0;right:0;bottom:44px;background:white;border-block:1px solid var(--line);padding:12px;max-height:45%}
+#rows:empty:before{content:'No completed actions yet.'}
+@media(max-height:800px) and (min-width:1025px){
+.trace .heading{height:60px}#rail{padding-block:6px}#phases{padding-block:10px}.trace h4{margin-bottom:6px}.visual{margin:10px 0}.draw{margin-block:12px}
+}
+@media(max-height:759px){.trace .num{font-size:40px}}
+@media(max-width:1120px){.trace{padding:0 12px}#rail{gap:6px}#rail button{padding:4px}}
+@media(max-width:1024px){
+.sim,.trace{grid-column:1/-1}
+.trace{position:relative;top:auto;height:624px;max-height:none}
+}
+@media(max-width:440px){.trace h3{font-size:20px}.trace .tabs{gap:2px}#rail button[aria-current=step]:after{display:none}.trace .heading{height:68px}.trace .num{font-size:40px}.qrow{gap:2px;grid-template-columns:56px 1fr 46px 48px}}
+
+</style>
   </head>
   <body>
     <script id="engine">
@@ -2055,15 +2052,12 @@ blockquote{max-width:19ch;margin:72px auto;text-align:center;text-wrap:balance}
 <small>Changing the seed trains a new reproducible policy.</small>
 <button id="help">Guide &amp; shortcuts</button><button id="restore">Show start hint again</button></div></div>
             </div>
-            <section class="trace" aria-labelledby="traceTitle">
-              <div class="heading">
-                <h3 id="traceTitle">Decision panel</h3>
-                <span id="counter" class="overline"></span>
-              </div>
-              <div id="phases"></div>
-
-              <details id="log">
-                <summary>Step log <span id="logcount"></span></summary>
+<section id="now" class="trace" aria-labelledby="traceTitle">
+<div class="heading"><div><h3 id="traceTitle">Now deciding</h3><span id="counter"></span></div>
+<div class="tabs" role="group" aria-label="Explanation level"><button id="simple">Simple</button><button id="detailed">Detailed</button></div></div>
+<div id="rail"><div id="group0"><span class="overline">Decide</span></div><div id="group1"><span class="overline">Act</span></div><div id="group2"><span class="overline">Learn</span></div></div>
+<div id="phases"></div>
+<details id="log"><summary>Previous steps, <span id="logcount">0</span></summary>
                 <div class="scroll">
                   <table>
                     <thead>
@@ -3374,24 +3368,9 @@ For each training episode
         pct = (n) => f(n * 100, 1) + '%';
       const tip = (value, title) => '<span class="term" tabindex="0" data-tip="' + title + '" title="' + title + '">' + value + '</span>';
       const tuple = (o) => [o.node.name, batteries[o.b], o.h ? 'Carrying' : 'Empty tray', rooms[o.d]];
-      const chips = (o) =>
-        '<div class="state">' +
-        tuple(o)
-          .map((x) => '<span class="chip">' + x + '</span>')
-          .join('') +
-        '</div>';
-      const short = (o) => o.node.name + ' · ' + batteries[o.b] + ' · ' + (o.h ? 'Parcel' : 'Empty');
+
       const via = (e) => (e.explore ? 'Explore' : 'Exploit');
-      const titles = [
-        'Observe state',
-        'Evaluate Q(s, a)',
-        'Epsilon-greedy decision',
-        'Act',
-        'Environment dice',
-        'Reward',
-        'Q-learning update',
-        'Next state',
-      ];
+const titles=['Observe','Evaluate','Choose','Move','Dice','Reward','Update','Next'];
       const durations = [450, 520, 850, 750, 720, 550, 1150, 450];
       const isOn = (id) => $(id)?.checked ?? $(id)?.getAttribute('aria-pressed') === 'true';
       const press = (id, v) => $(id).setAttribute('aria-pressed', v);
@@ -3432,50 +3411,18 @@ For each training episode
         updateSlice = () => {};
       const demo = () => mode === 'demo',
         speed = () => +$('speed').value;
-      function bars(s, mark, change) {
-        const valid = states[s].valid,
-          width = Math.max(1, ...valid.map((a) => Math.abs(q[s * 8 + a])), Math.abs(change?.old || 0));
-        const W = (x) => (Math.abs(x) / width) * 100 + '%';
-        return (
-          '<div class="qrow qhead"><span>Action</span><span>|Q|</span><span>Q-value</span><span>Visits</span></div>' +
-          actions
-            .map((name, a) => {
-              const j = s * 8 + a,
-                v = q[j],
-                ok = valid.includes(a),
-                hit = j === change?.j;
-              return (
-                '<div class="qrow ' +
-                (!ok
-                  ? 'invalid'
-                  : a === mark
-                    ? 'best'
-                    : mark != null && s === state.s && phase >= 2 && ev.a === a
-                      ? 'chosen'
-                      : '') +
-                (hit ? ' flash' : '') +
-                '" title="' +
-                (ok
-                  ? 'Q(' + s + ', ' + name + ') = ' + v + ' · N = ' + n[j]
-                  : 'Unavailable in this state') +
-                '"><span>' +
-                name +
-                (a === mark ? '<span class="sr"> Greedy</span>' : '') +
-                '</span>' +
-                '<span class="track"><i style="width:' +
-                (ok ? W(v) : 0) +
-                ';--old:' +
-                W(change?.old || 0) +
-                '"></i></span><span>' +
-                (ok ? f(v) : '—') +
-                '</span><span>' +
-                (ok ? fmt(n[j]) : '—') +
-                '</span></div>'
-              );
-            })
-            .join('')
-        );
-      }
+function bars(s,mark,full=true,snapshot=false){
+ const valid=states[s].valid;
+ const values=snapshot?ev.before:q.slice(s*8,s*8+8);
+ const counts=snapshot?ev.counts:n.slice(s*8,s*8+8);
+ const lo=Math.min(0,...valid.map(a=>values[a])),hi=Math.max(...valid.map(a=>values[a]));
+ return (full?'<div class="qrow qhead"><span>Action</span><span>Relative</span><span>Estimate</span><span>Visits</span></div>':'')+actions.map((name,a)=>{
+ const ok=valid.includes(a), value=values[a];
+ if(!ok&&(!full||(!snapshot&&!$('invalid').checked)))return '';
+ const width=hi===lo?100:5+95*(value-lo)/(hi-lo);
+ return `<div class="qrow ${full?'':'basic'} ${!ok?'invalid':a===mark?'best':''}" title="${ok?name+' · Q = '+value+' · N = '+counts[a]:'Unavailable in this state'}"><span>${move(a)}${a===mark?'<span class="sr"> Greedy</span>':''}</span><span class="track"><i style="width:${ok?width:0}%"></i></span><span>${ok?f(value,full?3:2):'—'}</span>${full?'<span>'+(ok?fmt(counts[a]):'—')+'</span>':''}</div>`;
+ }).join('');
+}
       function hud(o) {
         const old=Array.from($('hud').querySelectorAll('b'),el=>el.textContent);
         canvas.setAttribute(
@@ -3503,23 +3450,12 @@ For each training episode
  function numberLine(draw, threshold) {
         return `<div class="draw" aria-hidden="true"><b style="width:${threshold * 100}%"></b><i style="left:${draw * 100}%"></i></div>`;
       }
-      function dice(e) {
-        if (e.a >= 4) return 'No movement draws for ' + actions[e.a] + '.';
-        if (clean && demo()) return 'Deterministic route · traffic and drain disabled';
-        const roll = (name, u, t, yes, no) =>
-          name +
-          ' ' +
-          tip(f(u, 5), u) +
-          (u < t ? ' &lt; ' : ' ≥ ') +
-          t +
-          ' · ' +
-          (u < t ? yes : no) +
-          numberLine(u, t);
-        return (
-          roll('Move', e.m, C.success, 'Clear', 'Blocked, safety stop') +
-          (e.out.moved ? roll('Battery', e.b, pDrain, 'Drained', 'Unchanged') : '')
-        );
-      }
+function dice(e){
+ if(e.a>=4)return '<b>No dice for this action</b>';
+ if(clean&&demo())return 'Guaranteed move · battery steady';
+ const roll=(name,u,t)=>name+(detailed?' '+tip(f(u,5),u)+(u<t?' &lt; ':' ≥ ')+t:'')+numberLine(u,t);
+ return roll('Move',e.m,C.success)+roll(e.out.moved?'Battery':'Battery · unused',e.b,pDrain);
+}
       function ledger(a, o) {
         return (
           '<table class="ledger"><tbody>' +
@@ -3582,152 +3518,93 @@ For each training episode
           '</div>'
         );
       }
-      function panel() {
-        const { a, u, eps, explore, greedy, out: o, uq } = ev,
-          s = state.s;
-        const marked = phase >= 6 && !demo() ? best(q, s).a : greedy.a;
-        hud(phase >= 4 ? o : state);
-        const flip = tip(f(u, 5), u) + (explore ? ' &lt; ' : ' ≥ ') + tip(f(eps, 5), eps);
-        const choice = via(ev) + ' · ' + actions[a];
-        const reward =
-          'Step ' +
-          C.stepCost +
-          (a === 7 ? ' · Wait ' + C.waitExtra : '') +
-          (o.b === 3 ? ' · Depletion ' + C.depletion : '') +
-          (a === 5 ? ' · Delivery +' + C.DELIVERY_REWARD : '') +
-          ' = ' +
-          o.r;
-        const result =
-          a >= 4 ? 'No dice' : o.moved ? (o.drain ? 'Moved · drain' : 'Moved · steady') : 'Blocked';
-        const brief = [
-          'State ' + s + ' / ' + (states.length - 1),
-          actions[marked],
-          choice,
-          actions[a],
-          result,
-          'r = ' + o.r,
-          demo() ? 'Q frozen' : 'ΔQ ' + f(uq.value - uq.old),
-          o.end || 'Continue · ' + o.next,
-        ];
-        const detail = [
-          chips(state),
-          bars(s, marked, phase === 6 && !demo() ? uq : null),
-          'ε = ' +
-            f(eps, 5) +
-            ' · u = ' +
-            flip +
-            ' · ' +
-            `<span class="tag ${explore ? 'explore' : ''}">${via(ev)}</span>` +
-            (greedy.k > 1 ? ' · ' + greedy.k + ' tied, random tie-break' : '') +
-            numberLine(u, eps) +
-            (explore && a !== greedy.a
-              ? q[s * 8 + a] < greedy.max
-                ? 'Exploration chose a lower estimate'
-                : 'Exploration chose another tied action'
-              : ''),
-          state.node.name + ' → ' + (a < 4 ? nodes[state.node.to[a]].name : actions[a]),
-          dice(ev),
-          ledger(a, o),
-          arithmetic(ev),
-          chips(o),
-        ];
-        $('counter').textContent = 'Phase ' + (phase + 1) + ' / 8';
-        $('phases').innerHTML = titles
-          .map(
-            (t, i) =>
-              '<div class="phase ' +
-              (phase === i ? 'live' : phase > i ? 'done' : '') +
-              '"><div class="phaseTop"><span class="num">0' +
-              (i + 1) +
-              '</span>' +
-              '<b class="overline">' +
-              t +
-              '</b>' +
-              '<span title="' +
-              (i === 0 ? '((node × 3 + battery) × 2 + carrying) × 2 + room' : t) +
-              '">' +
-              (i <= phase || i === 1 ? brief[i] : '—') +
-              '</span></div>' +
-              (i === 1 || i === phase || i === 0
-                ? '<div class="' +
-                  ([1, 2, 4, 5].includes(i) ? 'sheet' : i >= 2 ? 'explain' : '') +
-                  '">' +
-                  detail[i] +
-                  '</div>'
-                : '') +
-              '</div>',
-          )
-          .join('');
-        const context =
-          'At ' +
-          state.node.name +
-          ' with ' +
-          batteries[state.b].toLowerCase() +
-          ' battery, ' +
-          (state.h ? 'carrying a parcel for ' : 'collecting a parcel for ') +
-          rooms[state.d] +
-          '. ';
-        const captions = [
-          context.trim(),
-          actions[greedy.a] +
-            ' has the highest estimate at ' +
-            state.node.name +
-            ' with Q = ' +
-            f(greedy.max, 2) +
-            '.',
-          'Draw ' + flip + ' · ' + choice + '.',
-          choice + ' from ' + state.node.name + '.',
-          a >= 4
-            ? 'No movement draws for ' + actions[a] + '.'
-            : clean && demo()
-              ? 'Traffic and drain are disabled for this route.'
-              : o.moved
-                ? 'The move succeeds and the battery ' + (o.drain ? 'drops one level.' : 'stays steady.')
-                : 'Blocked · the robot stops safely at ' + state.node.name + '.',
-          reward + '.',
-          demo()
-            ? 'The trained policy runs with Q frozen.'
-            : 'With target ' +
-              f(uq.target) +
-              ', ' +
-              actions[a] +
-              ' changes from ' +
-              f(uq.old) +
-              ' to ' +
-              f(uq.value) +
-              '.',
-          state.node.name +
-            ' → ' +
-            o.node.name +
-            ' · ' +
-            choice +
-            ' · ' +
-            result +
-            ' · Reward ' +
-            o.r +
-            ' · ' +
-            (o.end || 'Continue') +
-            '.',
-        ];
-        $('narrate').innerHTML = captions[phase];
-        $('narrate').title =
-          phase >= 2
-            ? context +
-              'Best Q was ' +
-              actions[greedy.a] +
-              ' (' +
-              f(greedy.max, 4) +
-              '). Draw ' +
-              u +
-              ' with ε = ' +
-              eps +
-              '. ' +
-              choice
-            : context;
+let detailed=preference('level')==='detailed', review=null;
+const why=[
+ 'The same location can call for different actions when the battery or parcel changes.',
+ 'An estimate includes future points, so the shortest route may lose to a safer one.',
+ 'The exploration rate (ε) sets how often the robot tries a random action.',
+ 'A direction is a request. Traffic can still stop the move.',
+ 'Only a successful move can drain the battery.',
+ 'Each step costs a point, so faster deliveries earn more.',
+ 'The robot learns from the gap between expected and actual results.',
+ 'The new situation becomes the starting point for the next decision.'
+];
+const stateName=s=>s<0?'Terminal':`State ${s+1} of ${states.length}`;
+const move=a=>actions[a].replace('Move ','');
+const ticks=titles.map((title,i)=>{
+ const button=document.createElement('button');
+ button.textContent=`${i+1}  ${title}`;
+ button.onclick=()=>{
+ playback(false);
+ review=i===phase?null:i;
+ panel();
+ };
+ $('group'+(i<3?0:i<6?1:2)).append(button);
+ return button;
+});
+for(const id of ['simple','detailed'])$(id).onclick=()=>{
+ detailed=id==='detailed';
+ preference('level',id);
+ panel();
+};
+function panel(){
+ const {a,u,eps,explore,greedy,out:o,uq}=ev, i=review??phase;
+ const from=state.node.name,to=a<4?nodes[state.node.to[a]].name:from;
+ const tie=greedy.k>1?greedy.k+' estimates tied. A random draw broke the tie.':'One action has the highest estimate.';
+ const reason=['one step',a===7?'waiting':'',o.b===3?'battery empty':'',a===5?'delivery bonus':''].filter(Boolean).join(', ');
+ const result=a>=4?'No dice for this action.':demo()&&clean?'Traffic and battery drain are off.':!o.moved?'Blocked by traffic. The robot stopped safely.':'The move worked. Battery '+(o.drain?'dropped a level.':'stayed steady.');
+ const outcome=o.end||'Continue',action=actions[a], frozen='Learning is paused. The policy is fixed.';
+ const digits=f(u,2)===f(eps,2)?5:2;
+ const captions=[
+ `At ${from} with ${batteries[state.b].toLowerCase()} battery, ${state.h?'carrying':'collecting'} a parcel for ${rooms[state.d]}.`,
+ `${actions[greedy.a]} looks best here (estimate ${f(greedy.max,2)}).`,
+ demo()?'The robot takes the best-known move.':`Rolled ${f(u,digits)}, ${explore?'below':'at or above'} the exploration rate ${f(eps,digits)}, so it ${explore?'tries something new':'takes the best-known move'}.`,
+ `${action} from ${from}.`, result,
+ `Reward ${o.r} points for ${reason}.`,
+ demo()?frozen:`The estimate for ${move(a)} at ${from} moves from ${f(uq.old,3)} to ${f(uq.value,3)}.`,
+ `Now at ${o.node.name}. ${outcome}.`
+ ];
+ const prompts=[
+ 'Read the floor position, battery, parcel and destination.',
+ 'Which move looks best? Longer bars mean better estimates.',
+ demo()?'The finished policy always uses its highest estimate.':'Should the robot try something new?',
+ a<4?`Aim for ${to}, one pad to the ${move(a).toLowerCase()}.`:['Collect the parcel at the store.','Hand the parcel to the guest.','Restore the battery at the dock.','Stay on this pad for one step.'][a-4],
+ a>=4?'Only travel needs a traffic check.':demo()&&clean?'The route is deterministic.':'A dot inside the shaded range triggers the event.',
+ 'Count the points earned or lost on this turn.',
+ demo()?'Testing leaves every estimate unchanged.':uq.error===0?'Exactly as expected. The estimate stays the same.':uq.error>0?'Better than expected, so the estimate rises.':'Worse than expected, so the estimate falls.',
+ o.end?'The delivery attempt is over.':'The robot can make another decision.'
+ ];
+ const results=[from,move(greedy.a),via(ev),move(a),a>=4?'No dice':!o.moved?'Blocked':o.drain?'Battery down':'Clear',o.r+' points',demo()?'Fixed':f(uq.value),outcome];
+ hud(i>=4?o:state);
+ $('narrate').textContent=captions[i];
+ $('counter').textContent=`Step ${stepNo+1} · Phase ${i+1} of 8`;
+ press('simple',!detailed);press('detailed',detailed);
+ ticks.forEach((button,k)=>{
+ button.disabled=k>phase;
+ button.setAttribute('aria-current',k===i?'step':'false');
+ button.dataset.result=results[k];
+ button.setAttribute('aria-label',button.textContent+(k<phase?' · '+results[k]:''));
+ });
+ const width=v=>50+48*v/Math.max(1,Math.abs(uq.old),Math.abs(uq.value));
+ const visuals=[
+ ()=>`<strong class="big">${from}</strong>${detailed?tip(stateName(state.s),'1 + ((node × 3 + battery) × 2 + parcel) × 2 + room. Inputs start at zero.') : ''}`,
+ ()=>bars(state.s,greedy.a,detailed,true)+(detailed?'<p>'+tie+'</p>':''),
+ ()=>`<b class="tag">${via(ev)}</b> ${action}${numberLine(u,eps)}`+(detailed?`ε = ${tip(f(eps,5),eps)} · u = ${tip(f(u,5),u)}<br>${tie} ${explore&&a!==greedy.a?ev.before[a]<greedy.max?'Exploration chose a lower estimate.':'Exploration chose another tied action.':''}`:''),
+ ()=>`<strong class="big">${move(a)}</strong> ${detailed?from+' → '+to:''}`,
+ ()=>dice(ev),
+ ()=>detailed?ledger(a,o):`<strong class="big">${o.r>0?'+':''}${o.r}</strong> ${reason}`,
+ ()=>demo()?'<strong>Fixed policy</strong>':detailed?arithmetic(ev):`<b>${f(uq.old)} → ${f(uq.value)}</b><span class="flash track"><i style="--old:${width(uq.old)}%;width:${width(uq.value)}%"></i></span>`,
+ ()=>`<strong class="big">${outcome}</strong>`+(detailed?`<p>${stateName(o.next)} · ${tuple(o).join(' / ')} · ${o.end||'Continue'} · ${o.r} points</p>`:'')
+ ];
+ const body=$('phases');
+ body.classList.toggle('detailed',detailed);
+ body.innerHTML=`<article><h4><span class="num">0${i+1}</span>${titles[i]}</h4>
+ <p>${prompts[i]}</p><div class="visual">${visuals[i]()}</div>
+ <details><summary>Why?</summary>${demo()&&i===6?'A fixed policy lets us measure what training achieved.':why[i]}</details></article>`;
+ body.scrollTop=0;
+ updateSlice();extra();
+}
 
-        updateSlice();
-        extra();
-      }
       function prepare() {
         const eps = demo() ? 0 : epsilon(ep),
           tie = traffic(),
@@ -3742,6 +3619,8 @@ For each training episode
         const out = outcome(state.s, a);
         ev = {
           ...opt,
+ before:q.slice(state.s*8,state.s*8+8),
+ counts:n.slice(state.s*8,state.s*8+8),
           a,
           eps,
           out,
@@ -3755,7 +3634,7 @@ For each training episode
           const ga = best(optimal.q, ghost.s, tie).a;
           ghostEv = { a: ga, out: outcome(ghost.s, ga) };
         }
-        phase = elapsed = 0;
+        review=null;phase = elapsed = 0;
         pausedAt = null;
         panel();
       }
@@ -3799,7 +3678,7 @@ For each training episode
         finished = false;
         $('summary').hidden = true;
         $('rows').innerHTML = '';
-        $('logcount').textContent = '(0)';
+        $('logcount').textContent = '0';
         prepare();
         refreshStats();
       }
@@ -3827,7 +3706,7 @@ For each training episode
           playback(true);
         };
       }
-      function advance(skip = false) {
+      function advance(skip = false) {review=null;
         if (finished) {
           reset(true);
           return;
@@ -3869,13 +3748,13 @@ For each training episode
                 .join('') +
               '</tr>',
           );
-          $('logcount').textContent = '(' + (stepNo + 1) + ')';
+          $('logcount').textContent = stepNo+1;
           if (o.end) finish();
           else if (single) playback(false);
         }
         if (!skip || finished || !playing) panel();
       }
-      function run(once = false) {
+      function run(once = false) {if(review!==null){review=null;panel()}
         if (finished) reset(true);
         if (phase === 7) advance();
         playback(true, once);
@@ -4195,7 +4074,7 @@ $('help').onclick=()=>{closeMenu();$('guide').showModal()};
           selector('level', batteries.slice(0, 3), 'Battery') +
           selector('held', ['Empty tray', 'Carrying'], 'Parcel') +
           selector('room', rooms, 'Room') +
-          '</div><div id="values"></div><p class="muted">Click any pad to inspect it. Battery, parcel and room also control the floor overlays.</p></div></section>'
+          '</div><label><input type="checkbox" id="invalid">Show invalid actions</label><div id="values"></div><p class="muted">Click any pad to inspect it. Battery, parcel and room also control the floor overlays.</p></div></section>'
         );
       }
       function inspect() {
