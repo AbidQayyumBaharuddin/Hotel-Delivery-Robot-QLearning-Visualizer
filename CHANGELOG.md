@@ -11,8 +11,8 @@ and [Semantic Versioning](https://semver.org/).
 
 ### Security
 
+- Use GitHub Issues for public contact and private vulnerability reporting for security concerns.
 - Run privacy checks in CI, before Pages deployment and during local verification. Findings report locations only.
-
 - Removed the personal address from merge authorship before importing the history. The source repository stays private.
 - Excluded local keys and common operating system files. Restricted private sync to an existing, verified destination.
 

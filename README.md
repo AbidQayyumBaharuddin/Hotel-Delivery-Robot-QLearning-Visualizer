@@ -131,7 +131,7 @@ The robot optimizes **discounted return**, which gives less weight to rewards fu
 
 Open the downloaded `index.html` in a modern browser. Training runs locally. The default seed is `2123`.
 
-To sync your work privately, see [Private development](CONTRIBUTING.md#private-development). To serve a local checkout, run the following commands from its root.
+For Git identity and contribution checks, see [Commit privacy](CONTRIBUTING.md#commit-privacy). To serve a local checkout, run the following commands from its root.
 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1
