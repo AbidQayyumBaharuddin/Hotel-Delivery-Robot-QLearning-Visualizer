@@ -10,6 +10,7 @@ and [Semantic Versioning](https://semver.org/).
 - The sync script creates a private GitHub repository, verifies visibility and Pages status before each push, and sends only main. Tags and releases stay local during development.
 - Moved the Pages workflow outside the active workflows directory for future use.
 - Updated setup instructions for private iterations and removed the live demo, public download and external badge links.
+- Define neutral interface tokens, Fontshare stacks, a single event colour and three scene fabrics outside the simulation engine.
 
 ## [1.0.0] - 2026-12-18
 
