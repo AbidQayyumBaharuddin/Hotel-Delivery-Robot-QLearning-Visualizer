@@ -19,3 +19,4 @@ and [Semantic Versioning](https://semver.org/).
 - Pair traffic and battery draws for ghost playback and testing, show full routes and recompute optimal performance when drain changes.
 - Animate nine fixed-alpha backups with exact intermediate values and show how arrival affects decisions one episode at a time.
 - Preserve partial motion on pause, extend the safety stop through the traffic draw, and keep the current episode and active phase visible at smaller widths.
+- Generate six offline screenshots and a looping route animation from the live simulation with Playwright and FFmpeg.
