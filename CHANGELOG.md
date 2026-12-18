@@ -12,3 +12,4 @@ and [Semantic Versioning](https://semver.org/).
 - Add seeded Q-learning, paired evaluation, Bellman backups and the separate Junction J example for reproducible comparisons.
 - Verify connectivity, rewards, TD arithmetic, convergence, reproducibility and clean delivery paths against the inline engine.
 - Add the MIT license with the repository owner as copyright holder.
+- Draw the hotel slab, patterned corridors, illuminated rooms, furnishings and glass atrium from the same coordinates used by the model.
