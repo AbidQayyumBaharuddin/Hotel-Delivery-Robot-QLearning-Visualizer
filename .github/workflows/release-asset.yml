@@ -1,0 +1,42 @@
+name: Standalone release asset
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published version (vX.Y.Z)
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  attach:
+    if: github.event_name == 'release' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      GH_REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Attach the exact standalone page from the tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = false
+          gh api "repos/$GH_REPO/contents/index.html?ref=refs/tags/$TAG" \
+            -H 'Accept: application/vnd.github.raw+json' > index.html
+          test -s index.html
+          digest="sha256:$(sha256sum index.html | cut -d' ' -f1)"
+          remote_digest() {
+            gh release view "$TAG" --json assets --jq '.assets[] | select(.name=="index.html") | .digest'
+          }
+          if [[ -z "$(remote_digest)" ]]; then
+            gh release upload "$TAG" index.html
+          fi
+          test "$(remote_digest)" = "$digest"
+          echo "Verified index.html $digest"
