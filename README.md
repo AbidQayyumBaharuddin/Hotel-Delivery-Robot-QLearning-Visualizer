@@ -2,31 +2,35 @@
 
 # Indoor Delivery Robot · Q-Learning Visualizer
 
-[![Version 1.1.0](https://img.shields.io/badge/release-v1.1.0-111111?style=flat-square&labelColor=111111)](https://github.com/AbidQayyumBaharuddin/Hotel-Delivery-Robot-QLearning-Visualizer/tree/v1.1.0)
+[![Version 1.2.0](https://img.shields.io/badge/release-v1.2.0-111111?style=flat-square&labelColor=111111)](https://github.com/AbidQayyumBaharuddin/Hotel-Delivery-Robot-QLearning-Visualizer/releases/tag/v1.2.0)
 [![MIT License](https://img.shields.io/badge/license-MIT-111111?style=flat-square&labelColor=111111)](LICENSE)
 [![Browser HTML](https://img.shields.io/badge/browser-HTML-111111?style=flat-square&labelColor=111111)](index.html)
 
 Watch a hotel robot learn to collect a parcel, find the right door and avoid running out of charge. Pause on a single decision to see how a reward changes its next move.
 
-[Download the standalone HTML](https://github.com/AbidQayyumBaharuddin/Hotel-Delivery-Robot-QLearning-Visualizer/raw/refs/heads/main/index.html) · [Quick start](#start) · [Results](#results) · [Model](docs/ENVIRONMENT.md) · [Changelog](CHANGELOG.md)
+[Open the live demo](https://abidqayyumbaharuddin.github.io/Hotel-Delivery-Robot-QLearning-Visualizer/) · [Download the standalone HTML](https://github.com/AbidQayyumBaharuddin/Hotel-Delivery-Robot-QLearning-Visualizer/releases/download/v1.2.0/index.html) · [Quick start](#start) · [Results](#results) · [Model](docs/ENVIRONMENT.md) · [Changelog](CHANGELOG.md)
 
-The simulation runs fully offline; fonts load from Fontshare and fall back to system sans.
+The simulation runs fully offline. Fonts load from Fontshare and fall back to system sans.
 
 ## Visual design
 
-The Swiss typography and monochrome controls keep the decision table readable beside a cutaway hotel. Brass-edged ivory runners trace the legal routes. A hatched sign identifies room 209 and a solid plaque marks room 204.
+The Swiss typography and monochrome controls keep the current decision readable beside a cutaway hotel. Brass-edged ivory runners trace the legal routes. A hatched sign identifies room 209 and a solid plaque marks room 204.
 
 ![Diamond-tufted oxblood walls, walnut parquet, an open atrium and a white-topped robot](docs/assets/scene.png)
 
-Set `CONFIG.SCENE.velvet` to `'oxblood'` (default), `'emerald'` or `'midnight'` in [index.html](index.html) and reload. The fabric setting changes the walls, ottoman and rug. `CONFIG.WORD` sets the [five-layer title](docs/assets/hero.png).
+Set `CONFIG.SCENE.velvet` to `'oxblood'` (default), `'emerald'` or `'midnight'` in [index.html](index.html) and reload. The fabric setting changes the walls and ottoman. `CONFIG.WORD` sets the [five-layer title](docs/assets/hero.png).
 
 ## See it in action
 
-In **Learning Replay**, choose checkpoint **1** and press **Play**. Compare the robot’s choices with episode **100,000**. **Phase Step** advances one row of the decision panel at a time.
+Start with [Learning Replay](https://abidqayyumbaharuddin.github.io/Hotel-Delivery-Robot-QLearning-Visualizer/#replay). Open **Explore**, choose checkpoint **1** and press **Play**. Compare the robot’s choices with episode **100,000**. **Next phase** pauses at each decision. Select an outlined phase to review it.
 
-![Episode 50,000 with the target, TD error and updated Q-value](docs/assets/replay.png)
+The **Now deciding** card follows three stages. The robot decides, acts and learns. **Simple** explains each change in words. **Detailed** shows the draws, visit counts and arithmetic.
 
-In **Greedy Policy Demo**, enable **Deterministic route** and choose **R204** to reproduce this trip.
+![The same update in Simple and Detailed](docs/assets/levels.png)
+
+![Episode 50,000 with the estimate changing after one action](docs/assets/replay.png)
+
+In [Greedy Policy Demo](https://abidqayyumbaharuddin.github.io/Hotel-Delivery-Robot-QLearning-Visualizer/#demo), open **Explore**, enable **Deterministic route** and choose **R204** to reproduce this trip.
 
 ![The courier picks up a black gift box and takes it to room 204](docs/assets/delivery.gif)
 
@@ -37,7 +41,7 @@ In **Greedy Policy Demo**, enable **Deterministic route** and choose **R204** to
 <details>
 <summary>Compare the trained robot and the optimal policy</summary>
 
-![Paired route strips with the Value Iteration ghost and a state inspector](docs/assets/paired.png)
+![Paired route strips with the Value Iteration ghost](docs/assets/paired.png)
 
 </details>
 
@@ -106,8 +110,12 @@ Trips start at A5. Each room is equally likely. Delivery, depletion or 200 actio
 
 - Isometric hotel with an open atrium, animated doors and traffic stops
 - Seeded, in-browser Q-learning over 288 states and 936 valid state-action pairs
-- Eight phases, a state selector, a step log and the Junction J walkthrough
-- Two live learning curves and replay from any of 100,000 episodes
+- Eight visible phase labels, one active explanation and a collapsible step log
+- **Layers** for heat, arrows, visits and pad addresses. **Settings** for the seed, guide and hint
+- **Explore** for checkpoints, routes and the estimate inspector
+- Switchable training curves and a replay timeline covering 100,000 episodes
+- A [three-move example](https://abidqayyumbaharuddin.github.io/Hotel-Delivery-Robot-QLearning-Visualizer/#td) showing how a reward changes earlier decisions
+- A [two-second border animation](docs/assets/button.png) confined to the start link, with a static reduced-motion treatment
 - Value Iteration, an optimal benchmark computed from the known probabilities
 - A battery experiment with paired tests for both rooms
 - One offline HTML file with no runtime dependencies
@@ -124,7 +132,7 @@ Trips start at A5. Each room is equally likely. Delivery, depletion or 200 actio
 
 The robot optimizes **discounted return**, which gives less weight to rewards further in the future. A safer detour can improve success while its extra steps reduce return. Try **0.10** under **Method** and return to **Results**. Optimal delivery success averages about 97% across rooms.
 
-![The 2,000-episode average reward and delivery rate rise as exploration falls](docs/assets/curves.png)
+![Delivery success over a moving window of 2,000 episodes and a policy comparison](docs/assets/curves.png)
 
 <a id="start"></a>
 ## Quick start
@@ -149,7 +157,7 @@ Open [localhost on port 8000](http://localhost:8000/).
 | R | Reset the current trial |
 | 1, 2, 3, 4, 5 | 0.5×, 1×, 2×, 4×, Turbo |
 
-**Tips** · Click a pad to inspect it. The bar lengths show magnitude, so compare the signed numbers when values are negative. Choose **Follow robot** to restore the live view. Use **Deterministic route** for a clean path, then switch it off to see traffic.
+**Tips** · Click a pad to inspect it. Longer bars indicate better estimates, even when all values are negative. Choose **Follow robot** to restore the live view. Use **Deterministic route** for a clean path, then switch it off to see traffic.
 
 <a id="custom"></a>
 ## Customise it
