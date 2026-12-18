@@ -162,6 +162,49 @@ details[open]>summary:after{content:'−'}
 .journey .lit,.badgeCell{background:var(--ink);color:var(--bg)}
 .lit small{color:inherit}
 
+.phase{border-top:1px solid var(--line);color:var(--ink-2);font-size:.875rem;line-height:1.4}
+.phaseTop{display:flex;align-items:center;gap:12px;padding:12px}
+.phaseTop .num{font-size:1.6rem;width:1.2em}
+.phaseTop span:last-child{margin-left:auto;text-align:right;font-size:.8125rem}
+.phaseTop .overline{color:inherit;letter-spacing:.05em}
+.phase.live{background:var(--ink);color:var(--bg);padding-bottom:12px}
+.phase .explain,.state{padding:0 12px 12px}
+.state{gap:8px}
+.chip,.tag{border:1px solid currentColor;border-radius:9999px;padding:3px 8px;display:inline-block;letter-spacing:.04em}
+.tag{background:var(--ink);color:white;border-color:var(--ink)}
+.tag.explore{background:none;border-style:dashed;color:var(--ink)}
+.sheet,.math{background:white;color:var(--ink);padding:12px}
+.sheet{margin:0 8px}
+.qrow{display:grid;align-items:center;grid-template-columns:minmax(68px,1.2fr) 1fr minmax(58px,.8fr) minmax(44px,.65fr);text-align:right;gap:6px;min-height:24px;font-size:.8125rem}
+.qrow span:first-child{text-align:left}
+.qhead{font-size:.75rem;color:var(--ink-2)}
+.qrow.invalid{color:var(--mute-2);text-decoration:line-through}
+.track,.draw{display:block;position:relative;height:1px;background:var(--line)}
+.track i{display:block;height:2px;background:var(--echo-1)}
+.best{font-weight:700}
+.best i,.chosen i{background:var(--ink)}
+.best .track:before{content:"GREEDY";position:absolute;top:-14px;left:0;font-size:10px;letter-spacing:.05em;border:1px solid;border-radius:9999px;padding:0 4px;line-height:1.1}
+.best .track{margin-top:12px}
+.best.qrow{min-height:32px}
+.flash i{animation:adjust .6s var(--motion)}
+@keyframes adjust{from{width:var(--old)}}
+.draw{margin:16px 4px;background:var(--ink)}
+.draw b{display:block;position:absolute;bottom:0;border-right:1px dashed;height:12px;background:#1112}
+.draw i{position:absolute;width:8px;height:8px;background:var(--ink);transform:translate(-50%,-50%);border-radius:50%}
+.draw i:after{content:"";position:absolute;left:3px;height:12px;width:1px;background:inherit}
+.math div,.ledger td{padding-block:6px;border-bottom:1px solid var(--line)}
+.math div:last-child{border:0;font-weight:bold}
+.negative{border-bottom:2px solid var(--signal);font-weight:700}
+.math .negative{color:var(--signal);font-size:1.1875rem}
+.ledger tr:last-child{font-weight:bold}
+#inspector .qrow{min-height:32px;font-size:.875rem}
+#inspector .qhead{font-size:.75rem}
+.split>*{grid-column:span 6}
+#analytics>.panel #values{max-width:800px}
+#analytics h2,#windows h2{font-size:1.5rem}
+#values{margin:12px 0 16px}
+
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 </style>
   </head>
   <body>
@@ -1249,7 +1292,7 @@ const icon=k=>icons[k]?`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${i
           width = Math.max(1, ...valid.map((a) => Math.abs(q[s * 8 + a])), Math.abs(change?.old || 0));
         const W = (x) => (Math.abs(x) / width) * 100 + '%';
         return (
-          '<div class="qrow qhead"><span>Action</span><span>Magnitude |Q|</span><span>Q-value</span><span>Visits</span></div>' +
+          '<div class="qrow qhead"><span>Action</span><span>|Q|</span><span>Q-value</span><span>Visits</span></div>' +
           actions
             .map((name, a) => {
               const j = s * 8 + a,
@@ -1258,7 +1301,7 @@ const icon=k=>icons[k]?`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${i
                 hit = j === change?.j;
               return (
                 '<div class="qrow ' +
-                (!ok ? 'invalid' : a === mark ? 'best' : '') +
+                (!ok ? 'invalid' : a === mark ? 'best' : mark!=null && s===state.s && phase>=2 && ev.a===a ? 'chosen' : '') +
                 (hit ? ' flash' : '') +
                 '" title="' +
                 (ok
@@ -1266,7 +1309,7 @@ const icon=k=>icons[k]?`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${i
                   : 'Unavailable in this state') +
                 '"><span>' +
                 name +
-                (a === mark ? ' ★' : '') +
+                (a===mark?'<span class="sr"> Greedy</span>':'') +
                 '</span>' +
                 '<span class="track"><i style="width:' +
                 (ok ? W(v) : 0) +
@@ -1282,51 +1325,29 @@ const icon=k=>icons[k]?`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${i
             .join('')
         );
       }
-      function hud(o) {
-        const pairs = [
-          ['Episode', fmt(demo() ? trial + 1 : ep), 'Training checkpoint or demo number'],
-          ['Step', stepNo + 1, 'Action number in this delivery'],
-          [
-            'Destination',
-            '<span class="' + (o.d ? 'purple' : 'gold') + '">' + rooms[o.d] + '</span>',
-            'Delivery room',
-          ],
-          [
-            'Battery',
-            '<span class="' +
-              ['mint', 'gold', 'negative', 'muted'][o.b] +
-              '">' +
-              icon('battery') +
-              ' ' +
-              batteries[o.b] +
-              '</span>',
-            'Battery level after successful moves',
-          ],
-          ['Parcel', icon('box') + (o.h ? 'On tray' : 'Empty'), 'Carrying status'],
-          ['Epsilon', f(ev.eps, 3), 'Random action probability at this episode'],
-        ];
-        $('hud').innerHTML = pairs
-          .map(([k, v, t]) => '<div title="' + t + '"><small>' + k + '</small><b>' + v + '</b></div>')
-          .join('');
-      }
-      function dice(e) {
-        if (e.a >= 4) return 'No movement draws for ' + actions[e.a] + '.';
-        if (clean && demo()) return 'Deterministic route · traffic and drain disabled';
-        return (
-          'Move ' +
-          tip(f(e.m, 5), e.m) +
-          (e.out.moved ? ' &lt; ' : ' ≥ ') +
-          C.success +
-          (e.out.moved ? ' · clear' : ' · blocked, safety stop') +
-          (e.out.moved
-            ? '<br>Battery ' +
-              tip(f(e.b, 5), e.b) +
-              (e.out.drain ? ' &lt; ' : ' ≥ ') +
-              pDrain +
-              (e.out.drain ? ' · drained' : ' · unchanged')
-            : '')
-        );
-      }
+function hud(o){
+ const level=['H','M','L','E'][o.b];
+ canvas.setAttribute('aria-label',`Level 2, rotated ${rotation*90} degrees. Robot at ${o.node.name}, ${batteries[o.b]} battery, ${o.h?'carrying a parcel':'empty tray'}, destination ${rooms[o.d]}. C3 is an open atrium. Use the Q-table inspector to select a node.`);
+ $('hud').innerHTML=[
+ ['Episode',fmt(demo()?trial+1:ep),'Training checkpoint or demo number'],
+ ['Step',stepNo+1,'Action in this delivery'],
+ ['Destination',rooms[o.d],'Delivery room'],
+ ['Battery',`<span class="${o.b>=2?'negative':''}">${level} · ${batteries[o.b]}</span>`,'Battery level after successful moves'],
+ ['Carrying',o.h?'Parcel':'No','Carrying status'],['Epsilon',f(ev.eps),'Exploration rate']
+ ].map(([k,v,t])=>`<div title="${t}"><small>${k}</small><b>${v}</b></div>`).join('');
+}
+function numberLine(draw,threshold){
+ return `<div class="draw" aria-hidden="true"><b style="width:${threshold*100}%"></b><i style="left:${draw*100}%"></i></div>`;
+}
+function dice(e){
+ if(e.a>=4)return 'No movement draws for '+actions[e.a]+'.';
+ if(clean&&demo())return 'Deterministic route · traffic and drain disabled';
+ const roll=(name,u,t,yes,no)=>name+' '+tip(f(u,5),u)+(u<t?' &lt; ':' ≥ ')+t+' · '+(u<t?yes:no)+numberLine(u,t);
+ return roll('Move',e.m,C.success,'Clear','Blocked, safety stop')+(e.out.moved?roll('Battery',e.b,pDrain,'Drained','Unchanged'):'');
+}
+function ledger(a,o){
+ return '<table class="ledger"><tbody>'+[['Step cost',C.stepCost],['Wait penalty',a===7?C.waitExtra:0],['Depletion',o.b===3?C.depletion:0],['Delivery',a===5?C.DELIVERY_REWARD:0],['Total',o.r]].map(([name,v])=>`<tr><td>${name}</td><td>${v>0?'+':''}${v}</td></tr>`).join('')+'</tbody></table>';
+}
       function arithmetic(e) {
         if (demo()) return 'Q frozen · no visits or estimates change during testing.';
         const { count, rate, old, future, target, error, value } = e.uq;
@@ -1352,7 +1373,7 @@ const icon=k=>icons[k]?`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${i
             ' − (' +
             f(old, 5) +
             ') = ' +
-            f(error, 5) +
+            (error>0?'+':'')+f(error, 5) +
             '</span>',
           'Q new = ' + f(old, 5) + ' + ' + f(rate, 5) + ' × (' + f(error, 5) + ') = ' + f(value, 5),
         ];
@@ -1392,7 +1413,7 @@ const icon=k=>icons[k]?`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${i
           a >= 4 ? 'No dice' : o.moved ? (o.drain ? 'Moved · drain' : 'Moved · steady') : 'Blocked';
         const brief = [
           'State ' + s + ' / ' + (states.length - 1),
-          '★ ' + actions[marked],
+          actions[marked],
           choice,
           actions[a],
           result,
@@ -1408,21 +1429,16 @@ const icon=k=>icons[k]?`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${i
             ' · u = ' +
             flip +
             ' · ' +
-            (explore ? '<span class="die">⚄</span> Random action' : 'Best known action') +
-            (greedy.k > 1 ? ' · ' + greedy.k + ' tied, random tie-break' : '') +
-            '<div class="coin" title="Gold explores, blue exploits. Marker shows the draw."><div style="width:' +
-            eps * 100 +
-            '%"></div><i style="left:' +
-            u * 100 +
-            '%"></i></div>' +
+            `<span class="tag ${explore?'explore':''}">${via(ev)}</span>`+
+(greedy.k>1?' · '+greedy.k+' tied, random tie-break':'')+numberLine(u,eps)+
             (explore && a !== greedy.a
               ? q[s * 8 + a] < greedy.max
-                ? 'Exploration: not the best-known move'
+                ? 'Exploration chose a lower estimate'
                 : 'Exploration chose another tied action'
               : ''),
           state.node.name + ' → ' + (a < 4 ? nodes[state.node.to[a]].name : actions[a]),
           dice(ev),
-          reward,
+          ledger(a,o),
           arithmetic(ev),
           chips(o),
         ];
@@ -1432,17 +1448,17 @@ const icon=k=>icons[k]?`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${i
             (t, i) =>
               '<div class="phase ' +
               (phase === i ? 'live' : phase > i ? 'done' : '') +
-              '"><div class="phaseTop"><span class="num">' +
+              '"><div class="phaseTop"><span class="num">0' +
               (i + 1) +
               '</span>' +
-              t +
+              '<b class="overline">'+t+'</b>' +
               '<span title="' +
               (i === 0 ? '((node × 3 + battery) × 2 + carrying) × 2 + room' : t) +
               '">' +
               (i <= phase || i === 1 ? brief[i] : '—') +
               '</span></div>' +
               (i === 1 || i === phase || i === 0
-                ? '<div class="' + (i >= 2 ? 'explain' : '') + '">' + detail[i] + '</div>'
+                ? '<div class="' + ([1,2,4,5].includes(i)?'sheet':i>=2?'explain':'') + '">' + detail[i] + '</div>'
                 : '') +
               '</div>',
           )
@@ -1456,36 +1472,16 @@ const icon=k=>icons[k]?`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${i
           (state.h ? 'carrying a parcel for ' : 'collecting a parcel for ') +
           rooms[state.d] +
           '. ';
-        const captions = [
-          context + 'The robot checks its options.',
-          context + actions[greedy.a] + ' has the best Q (' + f(greedy.max, 2) + ').',
-          'Draw ' + flip + '. ' + choice + '.',
-          choice + ' from ' + state.node.name + '.',
-          dice(ev).replace('<br>', '. '),
-          reward + '.',
-          demo()
-            ? 'Q frozen. The robot follows its trained policy.'
-            : 'The target is ' +
-              f(uq.target) +
-              '. ' +
-              actions[a] +
-              ' changes from ' +
-              f(uq.old) +
-              ' to ' +
-              f(uq.value) +
-              '.',
-          state.node.name +
-            ' → ' +
-            o.node.name +
-            ' · ' +
-            choice +
-            ' · ' +
-            result +
-            ' · Reward ' +
-            o.r +
-            '. ' +
-            (o.end || 'Continue to the next decision.'),
-        ];
+const captions=[
+ context.trim(),
+ actions[greedy.a]+' has the highest estimate at '+state.node.name+' with Q = '+f(greedy.max,2)+'.',
+ 'Draw '+flip+' · '+choice+'.',
+ choice+' from '+state.node.name+'.',
+ a>=4?'No movement draws for '+actions[a]+'.':clean&&demo()?'Traffic and drain are disabled for this route.':o.moved?'The move succeeds and the battery '+(o.drain?'drops one level.':'stays steady.'):'Blocked · the robot stops safely at '+state.node.name+'.',
+ reward+'.',
+ demo()?'The trained policy runs with Q frozen.':'With target '+f(uq.target)+', '+actions[a]+' changes from '+f(uq.old)+' to '+f(uq.value)+'.',
+ state.node.name+' → '+o.node.name+' · '+choice+' · '+result+' · Reward '+o.r+' · '+(o.end||'Continue')+'.'
+];
         $('narrate').innerHTML = captions[phase];
         $('narrate').title =
           phase >= 2
@@ -1501,18 +1497,7 @@ const icon=k=>icons[k]?`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${i
               '. ' +
               choice
             : context;
-        const phases = $('phases'),
-          active = phases.querySelector('.live');
-        phases.scrollTop =
-          phase < 3
-            ? 0
-            : Math.max(
-                0,
-                active.getBoundingClientRect().bottom -
-                  phases.getBoundingClientRect().bottom +
-                  phases.scrollTop +
-                  8,
-              );
+
         updateSlice();
         extra();
       }
