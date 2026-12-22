@@ -1222,8 +1222,8 @@
       .tile small,
       #curves text,
       .tile th {
-        color: #494949;
-        fill: #494949;
+        color: var(--ink-2);
+        fill: var(--ink-2);
       }
       #log[open] summary:after,
       .disclose[open] summary:after {
@@ -3026,7 +3026,7 @@
                     stroke="currentColor"
                     stroke-width="7"
                   />
-                  <circle id="needle" cx="54" cy="186" r="6" />
+                  <circle id="needle" fill="currentColor" cx="54" cy="186" r="6" />
                 </svg>
                 <b class="display" id="eps"></b><span class="overline">Epsilon</span>
               </div>
@@ -5313,7 +5313,7 @@ For each training episode
             const target = y(k ? ref[3] / 100 : ref[2]);
             if (isOn('reference'))
               html +=
-                axis(inset, target, W, target, 'var(--mute-2)', 'stroke-dasharray="4 4"') +
+                axis(inset, target, W, target, 'var(--mute)', 'stroke-dasharray="4 4"') +
                 text(inset + 4, target + (k ? -5 : 30), 'Report ' + ref[2 + k] + (k ? '%' : ''));
             if (isOn('scheduleToggle'))
               html += series((e) => base - 259 * epsilon(e), 'var(--mute)', 'stroke-dasharray="6 4"');
