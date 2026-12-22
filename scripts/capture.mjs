@@ -46,6 +46,32 @@ try {
       style: '.mast{visibility:hidden}',
     });
   }
+  // Include both colour cuts and the actual sticky header during the scroll.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.waitForSelector('#evaluate:enabled');
+  await page.mouse.move(0, 0);
+  const band = await page.locator('#results').boundingBox();
+  await page.screenshot({
+    path: root + 'results.png',
+    fullPage: true,
+    clip: { x: 0, y: Math.round(band.y) - 300, width: 1440, height: Math.round(band.height) + 670 },
+    style: '.mast{visibility:hidden}',
+  });
+  const start = band.y - 500;
+  const end = band.y + band.height - 340;
+  for (let i = 0; i <= 60; i++) {
+    const t = Math.max(0, Math.min(1, (i - 6) / 48));
+    const y = start + (end - start) * (1 - Math.cos(t * Math.PI)) / 2;
+    await page.evaluate((top) => scrollTo(0, top), y);
+    await page.screenshot({ path: temp + '/scroll-' + i + '.png' });
+  }
+  execFileSync('ffmpeg', [
+    '-loglevel', 'error', '-y', '-framerate', '10', '-i', temp + '/scroll-%d.png',
+    '-filter_complex',
+    'scale=720:-1:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse=dither=bayer:diff_mode=rectangle',
+    '-loop', '0', root + 'results.gif',
+  ]);
+  await page.evaluate(() => scrollTo(0, 0));
   await page.setViewportSize({ width: 1440, height: 940 });
   await shot('hero', '.hero');
   const box = await page.locator('.btn-beam').boundingBox();

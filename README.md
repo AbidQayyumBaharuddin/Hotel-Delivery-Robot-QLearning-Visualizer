@@ -2,13 +2,13 @@
 
 # Indoor Delivery Robot · Q-Learning Visualizer
 
-[![Version 1.2.0](https://img.shields.io/badge/release-v1.2.0-111111?style=flat-square&labelColor=111111)](https://github.com/AbidQayyumBaharuddin/Hotel-Delivery-Robot-QLearning-Visualizer/releases/tag/v1.2.0)
+[![Version 1.3.0](https://img.shields.io/badge/release-v1.3.0-111111?style=flat-square&labelColor=111111)](https://github.com/AbidQayyumBaharuddin/Hotel-Delivery-Robot-QLearning-Visualizer/releases/tag/v1.3.0)
 [![MIT License](https://img.shields.io/badge/license-MIT-111111?style=flat-square&labelColor=111111)](LICENSE)
 [![Browser HTML](https://img.shields.io/badge/browser-HTML-111111?style=flat-square&labelColor=111111)](index.html)
 
 Watch a hotel robot learn to collect a parcel, find the right door and avoid running out of charge. Pause on a single decision to see how a reward changes its next move.
 
-[Open the live demo](https://abidqayyumbaharuddin.github.io/Hotel-Delivery-Robot-QLearning-Visualizer/) · [Download the standalone HTML](https://github.com/AbidQayyumBaharuddin/Hotel-Delivery-Robot-QLearning-Visualizer/releases/download/v1.2.0/index.html) · [Quick start](#start) · [Results](#results) · [Model](docs/ENVIRONMENT.md) · [Changelog](CHANGELOG.md)
+[Open the live demo](https://abidqayyumbaharuddin.github.io/Hotel-Delivery-Robot-QLearning-Visualizer/) · [Download the standalone HTML](https://github.com/AbidQayyumBaharuddin/Hotel-Delivery-Robot-QLearning-Visualizer/releases/download/v1.3.0/index.html) · [Quick start](#start) · [Results](#results) · [Model](docs/ENVIRONMENT.md) · [Changelog](CHANGELOG.md)
 
 The simulation runs fully offline. Fonts load from Fontshare and fall back to system sans.
 
@@ -123,6 +123,12 @@ Trips start at A5. Each room is equally likely. Delivery, depletion or 200 actio
 <a id="results"></a>
 ## Results
 
+[Open Training results](https://abidqayyumbaharuddin.github.io/Hotel-Delivery-Robot-QLearning-Visualizer/#results) to see the live seed and the latest moving averages. Click the curve or focus it and use the arrow keys to choose an episode. **Watch it learn** takes you back to Learning Replay at that episode.
+
+[![The light simulator gives way to charcoal training results, then the light Method section](docs/assets/results.png)](docs/assets/results.gif)
+
+[Watch the page scroll from Simulator through Results to Method](docs/assets/results.gif).
+
 **Success over 20,000 tests per room and policy.** The browser columns use seed 2123. The reference columns describe a separate training and evaluation run. The policies can agree on these trials while differing in other states.
 
 | Room | Browser Q-learning | Browser optimal | Reference Q-learning | Reference optimal |
@@ -132,7 +138,7 @@ Trips start at A5. Each room is equally likely. Delivery, depletion or 200 actio
 
 The robot optimizes **discounted return**, which gives less weight to rewards further in the future. A safer detour can improve success while its extra steps reduce return. Try **0.10** under **Method** and return to **Results**. Optimal delivery success averages about 97% across rooms.
 
-![Delivery success over a moving window of 2,000 episodes and a policy comparison](docs/assets/curves.png)
+[Inspect the training curves and policy table at episode 50,000](docs/assets/curves.png).
 
 <a id="start"></a>
 ## Quick start

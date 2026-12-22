@@ -5,6 +5,17 @@ and [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-22
+
+### Changed
+
+- Results uses a full-width charcoal surface between the light Simulator and Method sections. The live seed sits above the heading and **Watch it learn** opens Learning Replay.
+
+### Fixed
+
+- Replaced hard-coded Results text colours with scoped tokens so chart labels, table headings and reference values stay legible.
+- Aligned the Results link target with the bottom of the sticky navigation bar.
+
 ## [1.2.0] - 2026-12-18
 
 ### Added
