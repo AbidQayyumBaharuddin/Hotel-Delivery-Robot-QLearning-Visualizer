@@ -14,6 +14,8 @@
     <style>
       :root {
         --bg: #f2f2f2;
+        --results-bg: #1e1e1e;
+        --inverse-ink: var(--ink);
         --surface: #fff;
         --ink: #111;
         --ink-2: #5c5c5c;
@@ -38,6 +40,31 @@
         color-scheme: light;
         scroll-behavior: smooth;
         scroll-padding-top: 96px;
+      }
+      .surface-dark {
+        --bg: var(--results-bg);
+        --surface: #262626;
+        --ink: #f6f6f6;
+        --ink-2: #b5b5b5;
+        --mute: #838282;
+        --mute-2: #5c5c5c;
+        --line: rgba(246, 246, 246, 0.12);
+        --line-strong: var(--ink);
+        --axis: color-mix(in srgb, var(--ink) 25%, transparent);
+        --tooltip-line: color-mix(in srgb, var(--ink) 40%, transparent);
+        --echo-1: #4a4a4a;
+        --echo-2: #424242;
+        --echo-3: #3a3a3a;
+        --echo-4: #333333;
+        --signal: #ff5a36;
+        color-scheme: dark;
+        background: var(--bg);
+        color: var(--ink);
+      }
+      .surface-dark::selection,
+      .surface-dark ::selection {
+        background: var(--ink);
+        color: var(--inverse-ink);
       }
       * {
         box-sizing: border-box;
@@ -2936,7 +2963,7 @@
           <div id="example" hidden></div>
         </div>
       </section>
-      <section id="results" class="band" aria-labelledby="resultsTitle">
+      <section id="results" class="band surface-dark" aria-labelledby="resultsTitle">
         <div class="wrap">
           <div class="heading">
             <h2 id="resultsTitle">Training <em>results</em></h2>
