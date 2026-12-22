@@ -401,7 +401,7 @@
         letter-spacing: 0.06em;
       }
       .mast nav a:hover {
-        color: var(--mute-2);
+        color: var(--ink-2);
       }
       .wordmark {
         font-size: clamp(1.125rem, 1.75vw, 1.5rem);
@@ -978,6 +978,8 @@
         clip-path: inset(50%);
       }
       #results {
+        /* Cancel the extra clearance in root scroll padding at the colour cut. */
+        scroll-margin-top: -16px;
         padding-top: min(128px, var(--section));
       }
       .results-head .heading {
