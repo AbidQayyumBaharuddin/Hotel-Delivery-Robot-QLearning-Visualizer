@@ -15,7 +15,8 @@
       :root {
         --bg: #f2f2f2;
         --results-bg: #1e1e1e;
-        --inverse-ink: var(--ink);
+        --on-ink: var(--bg);
+        --light-ink: var(--ink);
         --surface: #fff;
         --ink: #111;
         --ink-2: #5c5c5c;
@@ -45,6 +46,7 @@
         --bg: var(--results-bg);
         --surface: #262626;
         --ink: #f6f6f6;
+        --on-ink: var(--light-ink);
         --ink-2: #b5b5b5;
         --mute: #838282;
         --mute-2: #5c5c5c;
@@ -61,10 +63,29 @@
         background: var(--bg);
         color: var(--ink);
       }
+      .surface-dark :is(select, input, option) {
+        background-color: var(--surface);
+        border-color: var(--ink-2);
+        color: var(--ink);
+      }
+      .surface-dark progress {
+        appearance: none;
+        border: 0;
+        background: var(--echo-1);
+      }
+      .surface-dark progress::-webkit-progress-bar {
+        background: var(--echo-1);
+      }
+      .surface-dark progress::-webkit-progress-value {
+        background: var(--ink);
+      }
+      .surface-dark progress::-moz-progress-bar {
+        background: var(--ink);
+      }
       .surface-dark::selection,
       .surface-dark ::selection {
         background: var(--ink);
-        color: var(--inverse-ink);
+        color: var(--on-ink);
       }
       * {
         box-sizing: border-box;
@@ -232,7 +253,7 @@
       button:hover,
       .button:hover {
         background: var(--ink);
-        color: var(--bg);
+        color: var(--on-ink);
       }
       button.primary:hover,
       a.primary:hover,
@@ -1025,15 +1046,15 @@
         transition: transform 0.4s var(--motion);
       }
       .tile:is(:hover, :focus) .graphic,
-      #trainingCharts:hover #charts,
-      .benchmark:hover #bench {
+      #trainingCharts:is(:hover, :focus-within) #charts,
+      .benchmark:is(:hover, :focus-within) #bench {
         transform: scale(1.05);
       }
       .fill {
         position: absolute;
         inset: auto 0 0;
-        background: var(--echo-3);
-        border-top: 1px solid var(--line-strong);
+        background: var(--echo-1);
+        border-top: 1px solid var(--ink);
         z-index: -1;
       }
       .graphic b {
@@ -1078,8 +1099,8 @@
       #bench {
         width: 100%;
       }
-      #bench td {
-        padding-block: 16px;
+      .benchmark tbody tr:nth-child(odd) td:first-child {
+        font-weight: 700;
       }
       #trainingCharts {
         min-height: 500px;
@@ -1114,10 +1135,11 @@
         background: var(--surface);
         padding: 12px;
         font-size: 0.875rem;
-        border-color: var(--line-strong);
+        border-color: var(--tooltip-line);
         pointer-events: none;
       }
       #windows .panel {
+        background: var(--surface);
         padding: 24px;
       }
       #windows .padded {
@@ -1246,9 +1268,6 @@
       #log[open] summary:after,
       .disclose[open] summary:after {
         content: '−';
-      }
-      #curves:focus-visible {
-        outline-offset: 1px;
       }
       #bench,
       #charts {
@@ -1512,8 +1531,8 @@
         #trainingCharts {
           padding: 12px;
         }
-        .tile:hover #charts,
-        .benchmark:hover #bench {
+        #trainingCharts:is(:hover, :focus-within) #charts,
+        .benchmark:is(:hover, :focus-within) #bench {
           transform: none;
         }
         .dial .graphic b {
@@ -1538,8 +1557,8 @@
       }
       @media (prefers-reduced-motion: reduce) {
         .tile:is(:hover, :focus) .graphic,
-        #trainingCharts:hover #charts,
-        .benchmark:hover #bench,
+        #trainingCharts:is(:hover, :focus-within) #charts,
+        .benchmark:is(:hover, :focus-within) #bench,
         .cta:hover svg,
         a:hover .cta svg {
           transform: none;
@@ -5305,7 +5324,7 @@ For each training episode
         if (width !== chartWidth) {
           chartWidth = width;
           const W = width - inset,
-            axis = (x, y, X, Y, stroke = 'var(--line)', extra = '') =>
+            axis = (x, y, X, Y, stroke = 'var(--axis)', extra = '') =>
               `<path d="M${x} ${y}L${X} ${Y}" stroke="${stroke}" ${extra}/>`;
           const text = (x, y, str, align = 'start') =>
             `<text x="${x}" y="${y}" text-anchor="${align}">${str}</text>`;
@@ -5346,7 +5365,7 @@ For each training episode
             html += series((e) => y(mean(k, e)));
           }
           for (const e of Object.keys(data.snapshots))
-            html += axis(xPos(e), 290, xPos(e), 296, 'var(--ink-2)');
+            html += axis(xPos(e), 290, xPos(e), 296);
           for (let j = 0; j <= 4; j += width < 370 ? 2 : 1) {
             const e = Math.max(1, (j * C.episodes) / 4);
             html += text(xPos(e), 313, j ? fmt(e) : '1', 'middle');
