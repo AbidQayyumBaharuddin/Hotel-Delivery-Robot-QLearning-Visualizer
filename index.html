@@ -956,8 +956,26 @@
         overflow: hidden;
         clip-path: inset(50%);
       }
+      #results {
+        padding-top: min(128px, var(--section));
+      }
+      .results-head .heading {
+        align-items: baseline;
+        margin-top: 16px;
+      }
+      #resultsTitle {
+        font-size: clamp(2.25rem, 5vw, 3.75rem);
+      }
+      .results-head a {
+        text-decoration: underline 1px currentColor;
+        text-underline-offset: 8px;
+      }
+      .results-head a:hover {
+        color: var(--ink-2);
+        text-decoration-color: var(--mute-2);
+      }
       .showcase {
-        margin: 48px 0 32px;
+        margin: 96px 0 32px;
         align-items: center;
       }
       .tile {
@@ -1395,8 +1413,13 @@
         .gauge {
           width: min(100%, 360px);
         }
+        .results-head .heading {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 24px;
+        }
         .showcase {
-          margin-top: 32px;
+          margin-top: 48px;
         }
         .caption {
           height: 96px;
@@ -2965,10 +2988,13 @@
       </section>
       <section id="results" class="band surface-dark" aria-labelledby="resultsTitle">
         <div class="wrap">
-          <div class="heading">
-            <h2 id="resultsTitle">Training <em>results</em></h2>
-            <span class="overline" id="resultSeed"></span>
-          </div>
+          <header class="results-head">
+            <p class="overline">Live training data · <span id="resultSeed"></span></p>
+            <div class="heading">
+              <h2 id="resultsTitle">Training <em>results</em></h2>
+              <a href="#replay">Watch it learn</a>
+            </div>
+          </header>
           <div class="grid showcase">
             <article class="wide tile padded" id="trainingCharts">
               <div class="heading">
