@@ -31,6 +31,7 @@
         --display: 'Clash Display', 'Helvetica Neue', Helvetica, Arial, sans-serif;
         --body: 'Satoshi', 'Helvetica Neue', Helvetica, Arial, sans-serif;
         --motion: cubic-bezier(0.77, 0, 0.175, 1);
+        --page-width: 1440px;
         --gutter: 32px;
         --section: 160px;
         --radius: 2px;
@@ -119,7 +120,7 @@
       }
       .wrap {
         width: 100%;
-        max-width: 1440px;
+        max-width: var(--page-width);
         margin: auto;
         padding-inline: var(--gutter);
       }
@@ -137,6 +138,12 @@
       }
       .band {
         padding-block: var(--section);
+      }
+      .hero + .band::before {
+        content: '';
+        display: block;
+        width: calc(min(100%, var(--page-width)) - 2 * var(--gutter));
+        margin: auto;
         border-top: 1px solid var(--line);
       }
       .row,
@@ -484,8 +491,11 @@
         height: var(--nav-h);
       }
       #simulator {
-        padding-top: 32px;
+        padding-top: 0;
         scroll-margin-top: -32px;
+      }
+      #simulator > .wrap {
+        padding-top: 32px;
       }
       #helper {
         flex-basis: 100%;
@@ -2746,9 +2756,9 @@
         >
       </div>
     </header>
-    <main id="top" class="wrap">
+    <main id="top">
       <section class="hero" aria-labelledby="echo">
-        <div class="intro">
+        <div class="wrap intro">
           <h1 id="echo"></h1>
           <p>A hotel delivery robot teaches itself the floor plan, one reward at a time.</p>
           <div class="row">
@@ -2760,271 +2770,276 @@
         </div>
       </section>
       <section id="simulator" class="band" aria-labelledby="simTitle" tabindex="-1">
-        <div class="heading simhead">
-          <h2 id="simTitle">Simulator</h2>
-          <div class="tabs" role="group" aria-label="Mode">
-            <button id="replay" aria-pressed="true">Learning Replay</button>
-            <button id="demo" aria-pressed="false">Greedy Policy Demo</button>
-            <button id="td" aria-pressed="false">TD Example</button>
-          </div>
-          <p class="muted" id="helper">Watch the robot learn, checkpoint by checkpoint.</p>
-        </div>
-        <div id="training" role="status">
-          <div id="status">Training</div>
-          <progress aria-label="Training episodes" id="progress"></progress>
-        </div>
-        <div id="app" hidden>
-          <div class="layout">
-            <div class="sim">
-              <div class="hud" id="hud"></div>
-              <figure class="stage">
-                <figcaption class="level">Level 2 / Boutique Wing</figcaption>
-                <div class="viewTools">
-                  <button
-                    id="zoom"
-                    aria-pressed="false"
-                    aria-label="Enlarge floor"
-                    title="Enlarge floor"
-                  >
-                    +</button
-                  ><button id="leftView" aria-label="Rotate left" title="Rotate left (Q)">↶</button
-                  ><button id="rightView" aria-label="Rotate right" title="Rotate right (E)">↷</button>
-                </div>
-                <div id="viewport">
-                  <canvas
-                    id="world"
-                    width="1620"
-                    height="1050"
-                    role="img"
-                    aria-label="Level 2, hotel floor"
-                  ></canvas>
-                </div>
-
-                <div id="summary" class="panel padded" hidden></div>
-              </figure>
-
-              <p class="caption" id="narrate" aria-live="polite" aria-atomic="true"></p>
-              <div id="hint">
-                <span
-                  >Press Play. Watch the robot on the left. The card on the right explains each decision.
-                  Switch to Detailed for the arithmetic.</span
-                ><button aria-label="Dismiss start hint" id="dismiss">×</button>
-              </div>
-              <div class="tools" id="tools">
-                <button id="play" class="primary" title="Space">Play</button>
-                <button id="step" title="Right arrow">Next action</button>
-                <button id="phase" title="Shift + right arrow">Next phase</button>
-                <button id="reset" title="R">Reset</button>
-                <div id="tempo" class="tabs" role="group" aria-label="Playback speed"></div>
-                <select id="speed" hidden aria-label="Playback speed">
-                  <option value=".5">0.5×</option>
-                  <option value="1" selected>1×</option>
-                  <option value="2">2×</option>
-                  <option value="4">4×</option>
-                  <option value="100">Turbo</option>
-                </select>
-
-                <button
-                  id="layers"
-                  aria-label="Layers"
-                  title="Layers"
-                  aria-expanded="false"
-                  aria-controls="layerMenu"
-                >
-                  Layers
-                </button>
-                <div class="popup" id="layerMenu" hidden>
-                  <label
-                    ><input type="checkbox" id="heat" /><span
-                      >Value heatmap<small>Brighter pads have higher estimates.</small></span
-                    ></label
-                  ><label
-                    ><input type="checkbox" id="policy" /><span
-                      >Policy arrows<small>Arrows point to the best-known move.</small></span
-                    ></label
-                  ><label
-                    ><input type="checkbox" id="visits" /><span
-                      >Visit counts<small>Darker rings mean more visits.</small></span
-                    ></label
-                  ><label
-                    ><input type="checkbox" id="labels" /><span
-                      >Node labels<small>Show the address of each pad.</small></span
-                    ></label
-                  >
-                </div>
-                <button
-                  id="settings"
-                  aria-label="Settings"
-                  title="Settings"
-                  aria-expanded="false"
-                  aria-controls="settingsMenu"
-                >
-                  Settings
-                </button>
-                <div class="popup" id="settingsMenu" hidden>
-                  <label
-                    >Seed
-                    <input
-                      type="number"
-                      id="seed"
-                      min="0"
-                      max="4294967295"
-                      value="2123"
-                      title="Changing the seed trains a new reproducible policy"
-                  /></label>
-
-                  <small>Changing the seed trains a new reproducible policy.</small>
-                  <button id="help">Guide &amp; shortcuts</button
-                  ><button id="restore">Show start hint again</button>
-                </div>
-              </div>
+        <div class="wrap">
+          <div class="heading simhead">
+            <h2 id="simTitle">Simulator</h2>
+            <div class="tabs" role="group" aria-label="Mode">
+              <button id="replay" aria-pressed="true">Learning Replay</button>
+              <button id="demo" aria-pressed="false">Greedy Policy Demo</button>
+              <button id="td" aria-pressed="false">TD Example</button>
             </div>
-            <section id="now" class="trace" aria-labelledby="traceTitle">
-              <div class="heading">
-                <div>
-                  <h3 id="traceTitle">Now deciding</h3>
-                  <span id="counter"></span>
-                </div>
-                <div class="tabs" role="group" aria-label="Explanation level">
-                  <button id="simple">Simple</button><button id="detailed">Detailed</button>
-                </div>
-              </div>
-              <div id="rail">
-                <div id="group0"><span class="overline">Decide</span></div>
-                <div id="group1"><span class="overline">Act</span></div>
-                <div id="group2"><span class="overline">Learn</span></div>
-              </div>
-              <div id="phases"></div>
-              <details id="log">
-                <summary>Previous steps, <span id="logcount">0</span></summary>
-                <div class="scroll">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>t</th>
-                        <th>State</th>
-                        <th>Action</th>
-                        <th>Choice</th>
-                        <th>r</th>
-                        <th>Next</th>
-                        <th>TD error</th>
-                      </tr>
-                    </thead>
-                    <tbody id="rows"></tbody>
-                  </table>
-                </div>
-              </details>
-            </section>
+            <p class="muted" id="helper">Watch the robot learn, checkpoint by checkpoint.</p>
           </div>
-          <details id="explore" class="disclose">
-            <summary>Explore <small id="drawerHint"></small></summary>
-            <div id="modeControls"></div>
-            <div id="analytics"></div>
-          </details>
+          <div id="training" role="status">
+            <div id="status">Training</div>
+            <progress aria-label="Training episodes" id="progress"></progress>
+          </div>
+          <div id="app" hidden>
+            <div class="layout">
+              <div class="sim">
+                <div class="hud" id="hud"></div>
+                <figure class="stage">
+                  <figcaption class="level">Level 2 / Boutique Wing</figcaption>
+                  <div class="viewTools">
+                    <button
+                      id="zoom"
+                      aria-pressed="false"
+                      aria-label="Enlarge floor"
+                      title="Enlarge floor"
+                    >
+                      +</button
+                    ><button id="leftView" aria-label="Rotate left" title="Rotate left (Q)">↶</button
+                    ><button id="rightView" aria-label="Rotate right" title="Rotate right (E)">↷</button>
+                  </div>
+                  <div id="viewport">
+                    <canvas
+                      id="world"
+                      width="1620"
+                      height="1050"
+                      role="img"
+                      aria-label="Level 2, hotel floor"
+                    ></canvas>
+                  </div>
+
+                  <div id="summary" class="panel padded" hidden></div>
+                </figure>
+
+                <p class="caption" id="narrate" aria-live="polite" aria-atomic="true"></p>
+                <div id="hint">
+                  <span
+                    >Press Play. Watch the robot on the left. The card on the right explains each decision.
+                    Switch to Detailed for the arithmetic.</span
+                  ><button aria-label="Dismiss start hint" id="dismiss">×</button>
+                </div>
+                <div class="tools" id="tools">
+                  <button id="play" class="primary" title="Space">Play</button>
+                  <button id="step" title="Right arrow">Next action</button>
+                  <button id="phase" title="Shift + right arrow">Next phase</button>
+                  <button id="reset" title="R">Reset</button>
+                  <div id="tempo" class="tabs" role="group" aria-label="Playback speed"></div>
+                  <select id="speed" hidden aria-label="Playback speed">
+                    <option value=".5">0.5×</option>
+                    <option value="1" selected>1×</option>
+                    <option value="2">2×</option>
+                    <option value="4">4×</option>
+                    <option value="100">Turbo</option>
+                  </select>
+
+                  <button
+                    id="layers"
+                    aria-label="Layers"
+                    title="Layers"
+                    aria-expanded="false"
+                    aria-controls="layerMenu"
+                  >
+                    Layers
+                  </button>
+                  <div class="popup" id="layerMenu" hidden>
+                    <label
+                      ><input type="checkbox" id="heat" /><span
+                        >Value heatmap<small>Brighter pads have higher estimates.</small></span
+                      ></label
+                    ><label
+                      ><input type="checkbox" id="policy" /><span
+                        >Policy arrows<small>Arrows point to the best-known move.</small></span
+                      ></label
+                    ><label
+                      ><input type="checkbox" id="visits" /><span
+                        >Visit counts<small>Darker rings mean more visits.</small></span
+                      ></label
+                    ><label
+                      ><input type="checkbox" id="labels" /><span
+                        >Node labels<small>Show the address of each pad.</small></span
+                      ></label
+                    >
+                  </div>
+                  <button
+                    id="settings"
+                    aria-label="Settings"
+                    title="Settings"
+                    aria-expanded="false"
+                    aria-controls="settingsMenu"
+                  >
+                    Settings
+                  </button>
+                  <div class="popup" id="settingsMenu" hidden>
+                    <label
+                      >Seed
+                      <input
+                        type="number"
+                        id="seed"
+                        min="0"
+                        max="4294967295"
+                        value="2123"
+                        title="Changing the seed trains a new reproducible policy"
+                    /></label>
+
+                    <small>Changing the seed trains a new reproducible policy.</small>
+                    <button id="help">Guide &amp; shortcuts</button
+                    ><button id="restore">Show start hint again</button>
+                  </div>
+                </div>
+              </div>
+              <section id="now" class="trace" aria-labelledby="traceTitle">
+                <div class="heading">
+                  <div>
+                    <h3 id="traceTitle">Now deciding</h3>
+                    <span id="counter"></span>
+                  </div>
+                  <div class="tabs" role="group" aria-label="Explanation level">
+                    <button id="simple">Simple</button><button id="detailed">Detailed</button>
+                  </div>
+                </div>
+                <div id="rail">
+                  <div id="group0"><span class="overline">Decide</span></div>
+                  <div id="group1"><span class="overline">Act</span></div>
+                  <div id="group2"><span class="overline">Learn</span></div>
+                </div>
+                <div id="phases"></div>
+                <details id="log">
+                  <summary>Previous steps, <span id="logcount">0</span></summary>
+                  <div class="scroll">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>t</th>
+                          <th>State</th>
+                          <th>Action</th>
+                          <th>Choice</th>
+                          <th>r</th>
+                          <th>Next</th>
+                          <th>TD error</th>
+                        </tr>
+                      </thead>
+                      <tbody id="rows"></tbody>
+                    </table>
+                  </div>
+                </details>
+              </section>
+            </div>
+            <details id="explore" class="disclose">
+              <summary>Explore <small id="drawerHint"></small></summary>
+              <div id="modeControls"></div>
+              <div id="analytics"></div>
+            </details>
+          </div>
+          <div id="example" hidden></div>
         </div>
-        <div id="example" hidden></div>
       </section>
       <section id="results" class="band" aria-labelledby="resultsTitle">
-        <div class="heading">
-          <h2 id="resultsTitle">Training <em>results</em></h2>
-          <span class="overline" id="resultSeed"></span>
-        </div>
-        <div class="grid showcase">
-          <article class="wide tile padded" id="trainingCharts">
-            <div class="heading">
-              <h3>Training curves</h3>
-              <small id="windowLabel"></small>
-            </div>
-            <div class="stats" id="stats"></div>
-            <div class="row" id="metrics">
-              <div class="tabs" role="group" aria-label="Training metric">
-                <button id="successMetric" aria-pressed="true">Success rate</button
-                ><button id="rewardMetric" aria-pressed="false">Total reward</button>
+        <div class="wrap">
+          <div class="heading">
+            <h2 id="resultsTitle">Training <em>results</em></h2>
+            <span class="overline" id="resultSeed"></span>
+          </div>
+          <div class="grid showcase">
+            <article class="wide tile padded" id="trainingCharts">
+              <div class="heading">
+                <h3>Training curves</h3>
+                <small id="windowLabel"></small>
               </div>
-              <button id="scheduleToggle" aria-pressed="false">Epsilon schedule</button
-              ><button id="reference" aria-pressed="true">Report reference</button>
-            </div>
-            <div id="charts">
-              <svg
-                id="curves"
-                role="slider"
-                tabindex="0"
-                aria-label="Training episode"
-                aria-describedby="chartHelp"
-                aria-valuemin="1"
-                aria-valuenow="1"
-              ></svg>
-              <div id="hover" class="panel" hidden></div>
-            </div>
-            <small id="chartHelp"
-              >Click the chart or use the arrow keys to select a replay episode.</small
-            >
-          </article>
-          <figure class="narrow tile gauge" tabindex="0">
-            <div class="graphic">
-              <div class="fill" id="fill"></div>
-              <b class="display" id="success"></b><span id="gaugeLabel"></span>
-            </div>
-            <figcaption class="veil" id="reportRate"></figcaption>
-          </figure>
-          <figure class="tile dial" tabindex="0">
-            <div class="graphic">
-              <svg viewBox="0 0 240 240" aria-hidden="true">
-                <path
-                  id="track"
-                  d="M54 186A93.34 93.34 0 1 1 186 186"
-                  fill="none"
-                  stroke="var(--echo-1)"
-                  pathLength="100"
-                />
-                <use href="#track" stroke-width="9" stroke-dasharray=".24 1.76" />
-                <path
-                  id="arc"
-                  d="M54 186A93.34 93.34 0 1 1 186 186"
-                  pathLength="100"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="7"
-                />
-                <circle id="needle" cx="54" cy="186" r="6" />
-              </svg>
-              <b class="display" id="eps"></b><span class="overline">Epsilon</span>
-            </div>
-            <figcaption class="veil" id="schedule"></figcaption>
-          </figure>
-          <article class="tile padded benchmark">
-            <div class="heading">
-              <h3>Policy comparison</h3>
-              <span class="overline" id="testDrain"></span>
-            </div>
-            <p id="finding" aria-live="polite"></p>
-            <p class="muted" id="benchNote"></p>
-            <progress id="testProgress" max="1" hidden aria-label="Testing policies"></progress>
-            <div class="scroll" id="bench"></div>
-            <button id="reports" aria-pressed="false">Show report values</button>
-            <button class="primary" id="evaluate" disabled>Run test episodes</button>
-          </article>
+              <div class="stats" id="stats"></div>
+              <div class="row" id="metrics">
+                <div class="tabs" role="group" aria-label="Training metric">
+                  <button id="successMetric" aria-pressed="true">Success rate</button
+                  ><button id="rewardMetric" aria-pressed="false">Total reward</button>
+                </div>
+                <button id="scheduleToggle" aria-pressed="false">Epsilon schedule</button
+                ><button id="reference" aria-pressed="true">Report reference</button>
+              </div>
+              <div id="charts">
+                <svg
+                  id="curves"
+                  role="slider"
+                  tabindex="0"
+                  aria-label="Training episode"
+                  aria-describedby="chartHelp"
+                  aria-valuemin="1"
+                  aria-valuenow="1"
+                ></svg>
+                <div id="hover" class="panel" hidden></div>
+              </div>
+              <small id="chartHelp"
+                >Click the chart or use the arrow keys to select a replay episode.</small
+              >
+            </article>
+            <figure class="narrow tile gauge" tabindex="0">
+              <div class="graphic">
+                <div class="fill" id="fill"></div>
+                <b class="display" id="success"></b><span id="gaugeLabel"></span>
+              </div>
+              <figcaption class="veil" id="reportRate"></figcaption>
+            </figure>
+            <figure class="tile dial" tabindex="0">
+              <div class="graphic">
+                <svg viewBox="0 0 240 240" aria-hidden="true">
+                  <path
+                    id="track"
+                    d="M54 186A93.34 93.34 0 1 1 186 186"
+                    fill="none"
+                    stroke="var(--echo-1)"
+                    pathLength="100"
+                  />
+                  <use href="#track" stroke-width="9" stroke-dasharray=".24 1.76" />
+                  <path
+                    id="arc"
+                    d="M54 186A93.34 93.34 0 1 1 186 186"
+                    pathLength="100"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="7"
+                  />
+                  <circle id="needle" cx="54" cy="186" r="6" />
+                </svg>
+                <b class="display" id="eps"></b><span class="overline">Epsilon</span>
+              </div>
+              <figcaption class="veil" id="schedule"></figcaption>
+            </figure>
+            <article class="tile padded benchmark">
+              <div class="heading">
+                <h3>Policy comparison</h3>
+                <span class="overline" id="testDrain"></span>
+              </div>
+              <p id="finding" aria-live="polite"></p>
+              <p class="muted" id="benchNote"></p>
+              <progress id="testProgress" max="1" hidden aria-label="Testing policies"></progress>
+              <div class="scroll" id="bench"></div>
+              <button id="reports" aria-pressed="false">Show report values</button>
+              <button class="primary" id="evaluate" disabled>Run test episodes</button>
+            </article>
+          </div>
+          <details class="disclose">
+            <summary>Compare training windows</summary>
+            <p id="coverage"></p>
+            <div id="windows"></div>
+          </details>
         </div>
-        <details class="disclose">
-          <summary>Compare training windows</summary>
-          <p id="coverage"></p>
-          <div id="windows"></div>
-        </details>
       </section>
       <section class="band" id="method" aria-labelledby="methodTitle">
-        <h2 id="methodTitle">The <em>method</em></h2>
-        <blockquote>A robot that finds the shortest route from <em>reward</em> alone.</blockquote>
-        <h3>In three steps</h3>
-        <div class="grid" id="principles"></div>
-        <div class="grid">
-          <article>
-            <h3 class="overline">Q-Learning update</h3>
-            <div class="display formula">Q(s, a) ← Q(s, a) + αδ</div>
-            <p class="target">δ = r + γ max<sub>a′</sub> Q(s′, a′) − Q(s, a)</p>
-            <dl id="terms"></dl>
-          </article>
-          <div>
-            <pre>
+        <div class="wrap">
+          <h2 id="methodTitle">The <em>method</em></h2>
+          <blockquote>A robot that finds the shortest route from <em>reward</em> alone.</blockquote>
+          <h3>In three steps</h3>
+          <div class="grid" id="principles"></div>
+          <div class="grid">
+            <article>
+              <h3 class="overline">Q-Learning update</h3>
+              <div class="display formula">Q(s, a) ← Q(s, a) + αδ</div>
+              <p class="target">δ = r + γ max<sub>a′</sub> Q(s′, a′) − Q(s, a)</p>
+              <dl id="terms"></dl>
+            </article>
+            <div>
+              <pre>
 Start with Q = 0 and N = 0
 For each training episode
   Start at the dock with a full battery
@@ -3036,48 +3051,49 @@ For each training episode
     δ ← r + γV − Q(s, a)
     Q(s, a) ← Q(s, a) + αδ
     s ← s′</pre
-            >
-            <details class="disclose">
-              <summary>Why Q-Learning</summary>
-              <ul>
-                <li>
-                  <b>Model-free.</b> The robot can learn from a trip without knowing the traffic or
-                  battery probabilities.
-                </li>
-                <li>
-                  <b>Small state space.</b> Every legal state and action fits in a table. Each estimate
-                  can be inspected.
-                </li>
-                <li>
-                  <b>Off-policy.</b> Even when the robot explores, the update uses the best estimated
-                  next action.
-                </li>
-              </ul>
-            </details>
-          </div>
-          <article>
-            <h3>What if the battery lasted longer?</h3>
-            <p>Compare 0.25 and 0.10 to see how battery design limits deliveries.</p>
-            <p class="muted">
-              Change the drain probability per successful move. Both policies face the same traffic. The
-              demo resets and the learned Q-table stays fixed.
-            </p>
-          </article>
-          <div>
-            <div id="experiment" class="controls" inert>
-              <label
-                >Battery drain <input id="drain" type="range" min="0" max=".5" step=".01" /><b
-                  id="prob"
-                ></b
-              ></label>
-              <button id="lowDrain">0.10</button><button id="normalDrain">Restore</button
-              ><small id="iteration"></small>
+              >
+              <details class="disclose">
+                <summary>Why Q-Learning</summary>
+                <ul>
+                  <li>
+                    <b>Model-free.</b> The robot can learn from a trip without knowing the traffic or
+                    battery probabilities.
+                  </li>
+                  <li>
+                    <b>Small state space.</b> Every legal state and action fits in a table. Each estimate
+                    can be inspected.
+                  </li>
+                  <li>
+                    <b>Off-policy.</b> Even when the robot explores, the update uses the best estimated
+                    next action.
+                  </li>
+                </ul>
+              </details>
             </div>
+            <article>
+              <h3>What if the battery lasted longer?</h3>
+              <p>Compare 0.25 and 0.10 to see how battery design limits deliveries.</p>
+              <p class="muted">
+                Change the drain probability per successful move. Both policies face the same traffic. The
+                demo resets and the learned Q-table stays fixed.
+              </p>
+            </article>
+            <div>
+              <div id="experiment" class="controls" inert>
+                <label
+                  >Battery drain <input id="drain" type="range" min="0" max=".5" step=".01" /><b
+                    id="prob"
+                  ></b
+                ></label>
+                <button id="lowDrain">0.10</button><button id="normalDrain">Restore</button
+                ><small id="iteration"></small>
+              </div>
 
-            <a class="cta" href="#results">Compare results</a>
+              <a class="cta" href="#results">Compare results</a>
+            </div>
           </div>
+          <dl class="grid" id="facts"></dl>
         </div>
-        <dl class="grid" id="facts"></dl>
       </section>
       <dialog id="guide" class="panel">
         <h2>How to read a decision</h2>
