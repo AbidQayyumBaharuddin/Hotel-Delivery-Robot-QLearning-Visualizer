@@ -51,3 +51,11 @@ The sticky card reserves space for its header, the three groups of ticks and a 4
 ## 010 · Limit ambient motion to the start link
 
 A two-second conic gradient repaints a small ring inside the black pill. Visibility and intersection observers pause rotation when the page or link is hidden. Reduced motion keeps a fixed angle. A static ring covers older browsers and system colors replace the glow in forced colors. Paused playback redraws the floor only when the view changes.
+
+## 011 · Scope the Results palette to one section
+
+The light Simulator and Method sections share controls, tables and typography with Results. Repeating their styles for a second palette would make it easy to miss a state such as a pressed button or a new SVG label. The Results section sets `color-scheme: dark` and redefines the inherited colour tokens in `.surface-dark`. SVG marks use those tokens or `currentColor`. Change `--results-bg` to adjust the band independently of the footer. Each section keeps its content in the same inner grid wrapper as the navigation.
+
+Use `--ink` and `--ink-2` for text, including ticks, report values and small labels. Reserve `--mute` and `--mute-2` for decoration or large text that passes contrast on its actual background. Check contrast after tile opacity is applied. Essential graphics and WCAG large text need at least 3:1, and smaller text needs 4.5:1. The replay link uses `--ink-2` on hover because `--mute-2` against charcoal gives only 2.49:1. Its underline can use the darker grey.
+
+Compare the [previous layout](assets/results-v1.2.png) with the [charcoal section](assets/results.png).
